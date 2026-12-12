@@ -1,51 +1,82 @@
 # review/I/40.toml
 [statement]
 scope = "full"
-note = "`Prop40.general` takes equal bases anywhere on one straight line, `Prop40.join` gives AD parallel to the bases' line; `Prop40` keeps BC, CE end to end."
-companions = ["I.40 general", "I.40 join", "I.40 special"]
-fingerprint = "sha256:52e7cf8ad9eff8f3"
+note = "`Prop40` takes equal bases anywhere on one straight line; `Prop40.join` names AD; `Prop40.special` keeps the bases end to end."
+companions = ["I.40 join", "I.40 special"]
+fingerprint = "sha256:fa5c97b5a405e61d"
 
 [route]
-kind = "euclid"
-note = "Heath prints the whole proposition in brackets, as an interpolation (vol. 1, p. 338). The proof follows I.39's reductio with I.38 for I.37: assuming AD is not parallel to BE makes F distinct from D, and either order on CD contradicts equal areas. `Prop40.general` follows the same reductio for equal bases anywhere on one straight line, including coincident vertices."
+kind = "modified"
+note = "Here \"Euclid\" names the text Heath prints, which Heiberg showed to be an interpolation (Heath, vol. 1, p. 338). Euclid's reductio on L (I.38 gives equal areas, impossible in either order on ED), with three departures: (1) under \"For let AD be joined;\" the statement, kept as it stands, does not ask that A and D be distinct, so where they coincide the Lean cites I.31 (`Prop31.line`) to draw their common parallel; (2) under \"For, if not, let AF be drawn through A parallel to BE [I. 31], and let FE be joined.\" the Lean cites I.30 (`Prop30.meet_onRay`), for which Heath gives no reference here, to prove that K meets the ray ED at G (Euclid's AF meets CD at F), where Euclid reads the meeting off his figure; (3) under the same sentence the Lean cites no Postulate 1 for FE itself: FE, the Lean's GF, is joined by Postulate 1 inside `OnRay.eq_of_area_eq`, by which the Lean shows that G is D."
+
+[[route.citation_departures]]
+keys = ["extra:294f2eebf4a9:Prop31"]
+reason = "The statement does not ask that A and D be distinct. Where they coincide there is no AD to join, and the Lean draws their common parallel by I.31; Euclid takes the two points distinct. The statement is kept as it stands."
+
+[[route.citation_departures]]
+keys = ["extra:a4c327a8f5d5:Prop30"]
+reason = "The Lean proves by I.30 that the parallel AF meets CD at F. Euclid reads the meeting off his figure, and Heath gives no reference to I.30 here."
+
+[[route.citation_departures]]
+keys = ["missing:a4c327a8f5d5:Postulate1"]
+reason = "Euclid joins FE under this sentence. The Lean cites no Postulate 1 beneath it: FE, the Lean's GF, is joined by Postulate 1 inside `OnRay.eq_of_area_eq`, by which the Lean shows that G is D."
 
 [[passage]]
-at = "I say that they are also in the same parallels"
+at = "Let ABC, CDE be equal triangles"
+kind = "case"
+note = "The second triangle is DEF, on EF. BC and EF may be apart, touching, overlapping or one, named either way on L."
+
+[[passage]]
+at = "I say that they are also in the same parallels."
 kind = "given"
-note = "The statement gives the goal, AD parallel to BE. The distinct vertices A and D name AD; its parallelism remains to be proved, so nothing is drawn here."
+note = "The sentence announces the goal, which the statement gives and the proof below proves, so no Lean is needed beneath it. The goal is a parallel containing A and D, whether the vertices differ or coincide."
+
+[[passage]]
+at = "For let AD be joined"
+kind = "case"
+note = "If A and D coincide, I.31 draws their common parallel. Otherwise Postulate 1 joins AD."
 
 [[passage]]
 at = "For, if not, let AF be drawn through A parallel to BE"
 kind = "helper"
-helper = "Prop30.meet"
-note = "Euclid draws AF parallel to BE and takes its meeting with CD at F from the figure. The Lean draws the parallel by I.31 (`Prop31.line`) and proves the meeting by I.30 (`Prop30.meet`). The formal proof does not need Euclid's join of FE: FE is named by its ends, as a side of the triangle FCE, so the Lean draws nothing for it and does not call Postulate 1."
+helper = "Prop30.meet_onRay"
+note = "K is drawn parallel through A by `Prop31.line`; `Prop30.meet_onRay` (I.30, unreferenced in Heath) finds G on the ray ED. The base line L gives the triangle GEF."
 
 [[passage]]
 at = "But the triangle ABC is equal to the triangle DCE"
 kind = "case"
-note = "If F lies between C and D, FCE is less than DCE; if F lies beyond D, DCE is less than FCE. Both contradict the equal areas, and the same-side condition excludes the opposite ray."
+note = "G between E and D makes GEF less than DEF; beyond D, DEF is less. The same side excludes the opposite ray; the supposition excludes G = D."
 
 [[passage]]
 at = "Therefore AF is not parallel to BE"
 kind = "grouped"
-note = "The preceding contradiction rules out the supposed parallel through A meeting CD away from D."
+note = "The equal areas contradict either strict comparison on ED, excluding a parallel through A missing D."
 
 [[passage]]
 at = "Similarly we can prove that neither is any other straight line except AD"
 kind = "grouped"
-note = "The same reductio excludes any proposed parallel through A meeting CD away from D, in either order, so AD is parallel to BE; the closing sentences need no Lean of their own."
+note = "The reductio proves that AD is parallel to L, which carries both bases; the closing sentences return this common parallel."
 
 [figure]
-case = "the bases BC and CE meeting at C, with F on CD between C and D, as in Heath's figure"
-note = "Heath draws AD level and AF sloping; our drawing puts AF level, as the proof supposes. Like Heath's, this figure draws Euclid's impossible supposition: AF parallel to BE with F strictly between C and D, while the triangles ABC and DCE on equal bases BC and CE are assumed equal in area. Their drawn areas are unequal."
+case = "bases BC and CE meeting at C, with F between C and D, as in Heath's figure"
+note = "As in Heath's figure, AD is drawn level with BE, so that the triangles ABC and DCE are equal, as supposed, and the supposed parallel AF slopes to F on CD, short of D: the proof shows it is not parallel."
 
 [review]
 stage = "full"
-commit = "6552a1440"
-reviewer = "Claude Opus 5.5, independent reader"
-run = "card 220, cross-family sign-off: original proof by OpenAI Codex at a5c335ca; closing reductio rewritten at 2a80d18a; Prop40.general and Prop40.join proved at 3ab01e89, Prop40.special already proved at 17fddffc, and all three moved at 100528e2; the author families of these later proofs are unrecorded; current file read by GPT-6 Astra (Codex) at 3ddb107d and Claude Opus 5.5; ship XS, reader XS-r-I40-I43, independent re-read at 78fb461d; issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r3; read-through 03 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), independent re-read at ece9c2d71 (reader RT-s2x); card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482c, at f9d627547; card #482, the coordinator's ruling on joins (28 October 2026): read in full by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), reader G2-r482k, at a6253fb01; cards #763 to #769, ship AC: read-through 02's items mended, written by Claude, read in full by Claude Opus 5.5, an independent reader who wrote none of it, reader AC-rdI-r1, at 6552a1440"
-lean = "sha256:8b2cc0c1aad177f1"
-text = "sha256:9371b9550db7670d"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:50b4289d8837f6f2"
+gate = "claude 97 CLEAR (cut at 6b955ead); astra 97 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 97 CLEAR; astra 97 CLEAR."
+lean = "sha256:50b4289d8837f6f2"
+text = "sha256:6532809a0971e998"
+page = "sha256:bb9de090cf0cd4a5"
+lemmas = "sha256:ac343bc7b042fbfb"
+unread = []
+verdict = "sha256:461863ddf1a7d5cc"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

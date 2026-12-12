@@ -1,0 +1,175 @@
+name = "v1"
+version = "0.1.0"
+defaultTargets = ["v1"]
+
+# bz begin
+[[lean_lib]]
+name = "TestsBZ"
+
+[[lean_exe]]
+name = "bz-test"
+root = "TestsBZMain"
+
+# bz end
+[[lean_lib]]
+name = "Base"
+
+[[lean_lib]]
+name = "Links"
+
+[[lean_lib]]
+name = "Fidelity"
+
+[[lean_lib]]
+name = "Verify"
+
+[[lean_lib]]
+name = "V1"
+
+[[lean_exe]]
+name = "v1"
+root = "Main"
+
+[[lean_exe]]
+name = "v1-test"
+root = "TestSelection"
+# render begin
+# tagwrite begin
+needs = ["v1:exe", "views-test:exe", "tagwrite-test:exe"]
+# tagwrite end
+# render end
+
+# tagwrite begin
+[[lean_lib]]
+name = "TestsTagWrite"
+
+[[lean_exe]]
+name = "tagwrite-test"
+root = "TestsTagWriteMain"
+needs = ["v1:exe"]
+
+# tagwrite end
+# I0 step 07 (partestreview fix 04): the test families as a library, and the parallel runner
+[[lean_lib]]
+name = "Tests"
+
+[[lean_exe]]
+name = "v1-test-par"
+root = "TestParallel"
+needs = ["v1-test:exe"]
+
+# E1 v2 worked example: the hole tests (also run by v1-test) and the old E15 reference for parity
+[[lean_lib]]
+name = "E1Check"
+
+[[lean_exe]]
+name = "e1-holes"
+root = "E1HolesMain"
+
+[[lean_exe]]
+name = "e15-parity"
+root = "E15Parity"
+
+# I0 (MERGE-RULES M9): B1b's adversarial suite, run by v1-test (Tests.lean imports it)
+[[lean_lib]]
+name = "TestsB1b"
+
+# wave W05 begin
+[[lean_lib]]
+name = "TestsW05"
+# wave W05 end
+
+# wave W05 focused test runner begin
+[[lean_exe]]
+name = "w05-test"
+root = "TestsW05Main"
+needs = ["v1:exe"]
+# wave W05 focused test runner end
+
+# wave W01 begin
+[[lean_lib]]
+name = "TestsW01"
+# wave W01 end
+
+# wave W03 begin
+[[lean_lib]]
+name = "TestsW03"
+# wave W03 end
+
+# wave W07 begin
+[[lean_lib]]
+name = "TestsW07"
+# wave W07 end
+
+# wave W07 focused test runner begin
+[[lean_exe]]
+name = "w07-test"
+root = "TestsW07Main"
+needs = ["v1:exe"]
+# wave W07 focused test runner end
+
+# wave W08 begin
+[[lean_lib]]
+name = "TestsW08"
+# wave W08 end
+
+# wave W12 begin
+[[lean_lib]]
+name = "TestsW12"
+[[lean_exe]]
+name = "w12-test"
+root = "TestsW12Main"
+# wave W12 end
+
+# a37 begin
+[[lean_lib]]
+name = "TestsA37"
+# a37 end
+
+# restamp begin
+[[lean_lib]]
+name = "RestampTests"
+
+[[lean_exe]]
+name = "v1-restamp-test"
+root = "RestampTestMain"
+# restamp end
+# render begin
+[[lean_lib]]
+name = "TestsViews"
+
+[[lean_exe]]
+name = "views-test"
+root = "TestsViewsMain"
+# render end
+# wave N1 begin
+[[lean_lib]]
+name = "TestsN1"
+# wave N1 end
+
+# ck begin
+[[lean_lib]]
+name = "TestsCk"
+
+[[lean_exe]]
+name = "ck-test"
+root = "CkTestMain"
+needs = ["v1:exe"]
+
+[[lean_exe]]
+name = "ck-lemmas"
+root = "CkLemmasMain"
+
+[[lean_lib]]
+name = "TestsCk22"
+# ck end
+# namewrite begin
+
+[[lean_lib]]
+name = "TestsSignoffWrite"
+
+[[lean_exe]]
+name = "signoff-test"
+root = "TestsSignoffWriteMain"
+needs = ["v1:exe"]
+# namewrite end

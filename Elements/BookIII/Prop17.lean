@@ -5,7 +5,6 @@ import Elements.BookI.Prop04
 import Elements.BookI.Prop11
 import Elements.BookIII.Prop01
 import Elements.BookIII.Prop16
-import Elements.BookI.Prop13
 
 /-!
 # Book III, Proposition 17
@@ -16,8 +15,9 @@ carries it out.
 
 `Prop17` is Euclid's worked configuration: the given point A outside the circle, and B the
 point of contact. His enunciation says "a given point"; from a point within the circle no
-straight line touches it, and a point on the circumference Euclid leaves to III.16's porism,
-as Heath explains (vol. 2, p. 44). The companion after it, `Prop17.general`, takes every
+straight line touches it, and a point on the circumference Euclid leaves out, "doubtless",
+Heath says, because III.16's porism so directly indicates the construction (vol. 2, p. 44). The
+companion after it, `Prop17.general`, takes every
 point not within the circle: outside it, by Euclid's construction, or on it, where the
 straight line drawn at right angles to the radius touches by III.16's porism.
 
@@ -53,26 +53,17 @@ theorem Prop17 {A : Point} {BCD : Circle} (hA : OutsideCircle A BCD) :
   obtain ⟨D, hD, hD_L, hEDA⟩ := line_circle_between (centre_inside hE) hE_L hA hA_L
   obtain ⟨AFG, hE_AFG, hA_AFG⟩ := Postulate3 E A hEA
   -- from D let DF be drawn at right angles to EA,
-  /- I.11 draws the perpendicular through D. Its point F' need not be on AFG, so we take F
-     where the perpendicular, produced beyond D, meets that circle. -/
+  /- The perpendicular at D [I. 11], carried to the circle AFG, meets it at F
+     (`Prop1.perpendicular_chord`, the step of III.1's construction): D is within AFG,
+     being nearer the centre than A is. -/
   have hED : E ≠ D := (ne_of_centre_of_on hE hD).symm
-  obtain ⟨Q, hQ, -⟩ := exists_off_line hEA []
-  obtain ⟨F', hF'Q, hF'⟩ := BookI.Prop11 hEA ⟨L, hE_L, hA_L, hD_L⟩ hQ
-  have hF'_L : ¬ OnLine F' L := hF'Q.triangle.off_line hE_L hA_L
-  have hEDF' : ∠ E D F' = ∟ := hF' E ⟨L, hE_L, hA_L, hE_L⟩ hED
-  have hDF' : D ≠ F' := fun e => hF'_L (e ▸ hD_L)
-  obtain ⟨N, hD_N, hF'_N⟩ := Postulate1 D F' hDF'
   have hD_in : InsideCircle D AFG :=
     InsideCircle.of_between_centre hE_AFG hA_AFG hEDA
-  obtain ⟨F, hF, hF_N, hFDF'⟩ :=
-    line_circle_beyond hD_in hD_N hF'_N hDF'.symm
-  have hE_N : ¬ OnLine E N := fun h =>
-    hF'_L ((line_unique hED h hD_N hE_L hD_L) ▸ hF'_N)
-  have hF_L : ¬ OnLine F L := fun h =>
-    hF'_L ((line_unique (ne_of_between hFDF').symm hD_N hF_N hD_L h) ▸ hF'_N)
+  obtain ⟨F, -, hF, -, -, hDF, -, hF_EA⟩ := Prop1.perpendicular_chord hEDA hD_in
+  have hF_L : ¬ OnLine F L := fun h => hF_EA ⟨L, hE_L, hA_L, h⟩
   -- and let EF, AB be joined;
   /- F is farther from E than D is, so EF leaves BCD at B between E and F. -/
-  have hEF : E ≠ F := fun e => hE_N (e ▸ hF_N)
+  have hEF : E ≠ F := fun e => hF_L (e ▸ hE_L)
   have hED_EF : ‖E D‖ < ‖E F‖ := by
     rw [← Definition15 hE_AFG hA_AFG hF]
     exact len_lt_of_inside hE_AFG hA_AFG hD_in
@@ -104,13 +95,7 @@ theorem Prop17 {A : Point} {BCD : Circle} (hA : OutsideCircle A BCD) :
   -- therefore the angle EDF is equal to the angle EBA.
   have hEDF_EBA : ∠ E D F = ∠ E B A := hEBA_EDF.symm
   -- But the angle EDF is right;
-  /- F lies on the other side of D from F'; the angle adjacent to a right angle
-     is right (I.13, `adjacent_eq_of_right`). -/
-  have hEDF : ∠ E D F = ∟ := by
-    have hF'DE : ∠ F' D E = ∟ := by
-      rw [angle_symm hDF'.symm hED]
-      exact hEDF'
-    rw [← adjacent_eq_of_right hF'_N hF_N (between_symm hFDF') hE_N hF'DE, hF'DE]
+  have hEDF : ∠ E D F = ∟ := hDF
   -- therefore the angle EBA is also right.
   have hEBA : ∠ E B A = ∟ := hEDF_EBA.symm.trans hEDF
   -- Now EB is a radius;
@@ -130,9 +115,9 @@ A not within it, there is a point X such that the straight line AX touches the c
 meets the circle, and does not cut it. A may be outside the circle, and then the point of
 contact is another point (Euclid's case, `Prop17`); or on it, and then the point of
 contact is A itself: the proof draws AX at right angles to the radius EA (I.11), and it
-touches by III.16's porism. Euclid leaves that case out, Heath explains, because III.16's
-porism so directly indicates its construction (vol. 2, p. 44); the construction is not on
-Euclid's page. -/
+touches by III.16's porism. Euclid leaves that case out, "doubtless", Heath says, because
+III.16's porism so directly indicates its construction (vol. 2, p. 44); the construction is
+not on Euclid's page. -/
 theorem Prop17.general {A : Point} {BCD : Circle}
     (hA : ¬ InsideCircle A BCD) :
     ∃ X : Point, Touches A X BCD := by
@@ -144,7 +129,7 @@ theorem Prop17.general {A : Point} {BCD : Circle}
     obtain ⟨L, hE_L, hA_L⟩ := Postulate1 E A hEA
     /- Choose Q off EA, then draw AX at right angles to EA on Q's side by I.11. -/
     obtain ⟨Q, hQ, -⟩ := exists_off_line hEA []
-    obtain ⟨X, hXQ, hX⟩ := BookI.Prop11 hEA ⟨L, hE_L, hA_L, hA_L⟩ hQ
+    obtain ⟨X, hXQ, hX⟩ := BookI.Prop11.construction hEA ⟨L, hE_L, hA_L, hA_L⟩ hQ
     have hEAX : ∠ E A X = ∟ := hX E ⟨L, hE_L, hA_L, hE_L⟩ hEA
     /- X is off EA, since it lies on Q's side; AX touches the circle by III.16's porism. -/
     exact ⟨X, Prop16.porism hE hon hXQ.triangle hEAX⟩

@@ -4,61 +4,66 @@ scope = "full"
 fingerprint = "sha256:dd20d32592101253"
 
 [route]
-kind = "euclid"
-# Brief 0009, question 4: the owner approved this reading, as prototyped, on 20 October 2026
-# (docs/briefs/0002-decisions.md, 20 October 2026); its finishing is tracked in #150.
-note = "I.7 is cited inside the hypothetical placement as a proved statement asserting no existence, although its proof uses constructions."
+kind = "modified"
+note = "Euclid's argument, with one step argued another way: at \"the point C will also coincide with F\", where Euclid gives the reason \"because BC is equal to EF\", the Lean takes the coincidence from the rule of superposition, which lets the proof suppose the triangle ABC applied to DEF, with B on E and C on F, EF being given equal to BC. I.7 then makes the corner supposed coincide with D, as Euclid argues."
 
 [[passage]]
 at = "For, if the triangle ABC be applied to the triangle DEF"
 kind = "helper"
 helper = "Tacit.superposition"
-note = "After naming EF and proving D off it, the Lean reasons over symbols for the hypothetical placement of BCA, with B on E, C' on the ray from E through F and G on D's side of EF. `Tacit.superposition` keeps every side and angle there and exports only the angle equality about the given triangles, with no constructed point."
+note = "After naming EF and proving D off it, the Lean applies `Tacit.superposition` to the two given triangles, ABC named from B as BCA and DEF named from E as EFD: EF is equal to BC, DE to AB and FD to CA. To prove the one equality of angles, the rule lets the proof suppose ABC applied to DEF, B on E and C on F, with A at some G on D's side of EF, Euclid's G, and the sides, the angles and the area of ABC kept; it gives no point. This proof uses the two sides that meet at G, the angle between them, and the side of EF that G is on."
 
 [[passage]]
 at = "the point C will also coincide with F"
-kind = "helper"
-helper = "Superposition.Derives.ray_unique"
-note = "Inside the placement, EC' equals BC and hence EF. `Superposition.Derives.ray_unique`, using the law proved by `OnRay.eq_of_len_eq`, makes C' coincide with F."
+kind = "different"
+note = "Euclid gives his reason, \"because BC is equal to EF\". The Lean argues the step another way: the rule of superposition supposes C on F, EF being given equal to BC, and no step proves it."
 
 [[passage]]
 at = "Then, BC coinciding with EF"
 kind = "grouped"
-note = "The kept sides and the coincidence of C' with F give GE equal to DE and GF equal to DF. These are the two length premises for the following use of I.7; coincidence of the other sides is concluded there."
+note = "The kept sides give GE equal to AB, and so to DE, and GF equal to AC, and so to DF. These are the two length premises for the following use of I.7; the coincidence of the other sides is concluded there."
 
 [[passage]]
 at = "But they cannot be so constructed"
-kind = "grouped"
-helper = "Prop8.holds_prop7"
-note = "The placement puts G and D on the same side of EF, and `Prop8.holds_prop7` supplies I.7 for this named straight line. Our I.7 is stated positively, so its cited law makes G coincide with D in one step, carrying Euclid's reduction to the impossible and its conclusion together."
-
-[[passage]]
-at = "so that the angle BAC will also coincide with the angle EDF"
-kind = "carried"
-note = "The kept angle at G equals BAC, and the coincidences G with D and C' with F identify it with EDF. This equality alone leaves the hypothetical placement."
+kind = "helper"
+helper = "Prop7"
+note = "G and D are on the same side of EF, where the rule supposes G, each as far from E and from F as the other, so I.7 makes G coincide with D. Our I.7 is stated positively, so Euclid's reduction to the impossible and its conclusion are this one step."
 
 [figure]
 note = "This figure draws the impossible supposition: G distinct from D on the same side of EF, with EG supposed equal to ED and GF supposed equal to DF. I.7 rules out such a point."
 
+[[overlap]]
+rule = "Tacit.superposition"
+kind = "step"
+note = "Our rule of superposition assumes that the triangle laid down keeps its angles, as it keeps its sides and area. In I.8's proof, that the angle BAC is equal to the angle EDF rests on that assumption: I.7 shows that the corner laid down is D, and the kept angle then gives the conclusion (Common Notion 4). The rule is no proof that a figure moved keeps its angles; it is tied to I.4 and I.8 together (Audit/TiedRule.lean)."
+row_digest = "sha256:950f4a9d2fca1f54"
+
+[[overlap]]
+rule = "Tacit.superposition"
+kind = "equivalent"
+note = "Over the other axioms, the rule of superposition is exactly as strong as I.4 and I.8 together: the rule proves both propositions, each through its own proof that the corner laid down is the given corner, and gives neither at once; the two together prove the rule (`Audit.superposition_of_I4_I8`, in Audit/TiedRule.lean). The catalogue of overlaps records this as one row for the two propositions."
+row_digest = "sha256:a9998a534d7dbd27"
+
 [review]
 stage = "full"
-commit = "0328bcb6"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-run = "brief 0009 stage full, ship F2 question-2 re-read; card 312, the symbols given by Symbols.ofList (no numeral in the proof), written by Claude Opus 5.5 at f31cf9cf, read with the whole record by GPT-6 Astra (Codex), a reader of the family that did not write the proof (#220); ship F2, reader F2-312cx, independent re-read at f31cf9cf; axiom wave two (card 119) merged with main at 34ac8d88, which brought #406 (card 312): the merged record read whole with the Lean by GPT-6 Astra (Codex), the family that did not write the proof, reader F2-w2i48cx at 0328bcb6"
-lean = "sha256:a71a979b1e9d70c3"
-text = "sha256:4dca58f13ec494eb"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:10eccd7bceb35f8d"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+run = "Read whole by both families in the unit reads of 7 December 2026 and 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+lean = "sha256:10eccd7bceb35f8d"
+text = "sha256:2abe276aca72b1f1"
+page = "sha256:917d148b9d0460a5"
+lemmas = "sha256:a0ebd8ba15b90845"
+unread = []
+verdict = "sha256:0d4538484ad4564c"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"
 passages = "pass"
-# P13 applies to the represented derivation. Checked the six point symbols against A to F,
-# the line symbol against EF, and every given literal and guard against its proof.
-# Checked Atom/Lit/Metric.Holds, their holds_map bridges, Derives.sound and Rule.apply.
-# The BCA placement is EC'G, with C' on the ray EF, G on D's side of EF, all three lengths
-# and angles kept, and BA kept as the side through E and G. Checked the cited laws,
-# including holds_prop7 and SameSideOf.of_line for that EF,
-# after I.7 in the dependency order. Only the equality of BAC and EDF is exported as an
-# angle equality about the given figure, with no C', G or kept side.
 representations = "pass"
 commentary = "pass"
 figures = "pass"

@@ -26,8 +26,8 @@ before them, III.2's corollaries supplying the points of the circle on either si
 * a semicircle is two right angles, a circumference beyond which the centre lies is less,
   and one on the centre's side is greater: `Circumference.semicircle`,
   `Circumference.lt_semicircle`, `Circumference.gt_semicircle`;
-* a circumference cut at a point of it is the two circumferences it is cut into, for Book
-  IV, which adds them (I.32, III.21, III.22): `Circumference.add`.
+* a circumference cut at a point of it is the two circumferences it is cut into, for
+  III.27's part comparison and Book IV's additions (I.32, III.21, III.22): `Circumference.add`.
 
 Each docstring ends with the propositions the step cites; the certificate walks through
 it and records them.
@@ -76,7 +76,7 @@ theorem Circumference.centre (hG : Centre G α) (hB : OnCircle B α) (hC : OnCir
     (hGK : OppositeSidesOf G K B C) : circumference α B K C = ∠ B G C := by
   obtain ⟨A, hA, hAG⟩ := Prop2.sameSide hB hC hGK.triangle
   rw [Circumference.eq hA hB hC (hAG.trans_opposite hGK),
-    Prop20.special hG hA hB hC hAG.symm]
+    Prop20 hG hA hB hC hAG.symm]
 
 /-- **The whole circle.** A straight line BC cuts the circle into two circumferences,
 one on each side, and together they are four right angles. Measured at a point of each,
@@ -139,8 +139,7 @@ theorem Circumference.semicircle (hG : Centre G α) (hB : OnCircle B α) (hC : O
     rw [← h₂, angle_onRay_left (OnRay.of_between (between_symm hBGC)) hGCA.ne₂₃.symm]
   have hA : ∠ B A C = ∠ A B C + ∠ B C A := by rw [hsplit, e₁, e₂]
   /- The angles of the triangle ABC are two right angles [I. 32]. -/
-  obtain ⟨D, hBCD⟩ := produce hBCA.ne₁₂
-  obtain ⟨-, h32⟩ := BookI.Prop32 hBCA.cab hBCD
+  obtain ⟨-, h32⟩ := BookI.Prop32 hBCA.cab
   rw [← h32, angle_symm hBCA.ne₂₃ hBCA.ne₁₃, ← hA]
 
 /-- **A circumference beyond which the centre lies is less than a semicircle.** Its
@@ -150,8 +149,7 @@ theorem Circumference.lt_semicircle (hG : Centre G α) (hB : OnCircle B α)
     (hC : OnCircle C α) (hGK : OppositeSidesOf G K B C) : circumference α B K C < ∟ + ∟ := by
   rw [Circumference.centre hG hB hC hGK]
   have hGBC : Triangle G B C := hGK.triangle.cab
-  obtain ⟨D, hBCD⟩ := produce hGBC.ne₂₃
-  obtain ⟨-, h32⟩ := BookI.Prop32 hGBC hBCD
+  obtain ⟨-, h32⟩ := BookI.Prop32 hGBC
   have hpos : 0 < ∠ G B C + ∠ B C G :=
     lt_trans hGBC.angle_pos (CommonNotion5 hGBC.bca.angle_pos)
   have := CommonNotion5 (a := ∠ C G B) hpos
@@ -179,8 +177,8 @@ point A on the other side of BD from C, the whole is twice the angle BAD [III. 2
 angles of BCD make two right angles [I. 32], and the angles at A and C make two right angles
 [III. 22].
 
-Ground for Book IV, where IV.11 and IV.16 add circumferences; no proposition of Book III
-cites it. [I. 32, III. 2, III. 21, III. 22] -/
+Used by III.27 to compare a proper part with the whole, and by Book IV, where IV.11 and
+IV.16 add circumferences. [I. 32, III. 2, III. 21, III. 22] -/
 theorem Circumference.add {B C D K X Y : Point} {α : Circle} (hB : OnCircle B α)
     (hC : OnCircle C α) (hD : OnCircle D α) (hCK : SameSideOf C K B D)
     (hX : OppositeSidesOf X D B C) (hY : OppositeSidesOf Y B C D) :
@@ -194,8 +192,7 @@ theorem Circumference.add {B C D K X Y : Point} {α : Circle} (hB : OnCircle B �
     Circumference.eq hB hC hD hY.symm, Circumference.eq hA hB hD hAK]
   /- The three angles of the triangle CBD make two right angles. [I. 32] -/
   have hCBD : Triangle C B D := hCK.triangle.cab
-  obtain ⟨E, hBDE⟩ := produce hCBD.ne₂₃
-  have h32 : ∠ C B D + ∠ B D C + ∠ D C B = ∟ + ∟ := (BookI.Prop32 hCBD hBDE).2
+  have h32 : ∠ C B D + ∠ B D C + ∠ D C B = ∟ + ∟ := (BookI.Prop32 hCBD).2
   /- The angles at A and C of the quadrilateral ABCD also make two right angles. [III. 22] -/
   have h22 : ∠ B A D + ∠ D C B = ∟ + ∟ := (Prop22 hA hB hC hD hAC).2
   /- Take away the common angle DCB: the angles CBD and BDC together equal BAD. -/

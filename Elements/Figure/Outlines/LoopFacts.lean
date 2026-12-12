@@ -15,12 +15,11 @@ section 8, "Ray parity and the region"; D1, and D4 with its convex bridges). Not
 Zero cites a proposition of the *Elements*.
 
 * **Listing.** The sides of an outline read from another corner are the same sides in another
-  order; read the other way round, each side is read backwards. Boundary, crossing counts,
-  good rays and simplicity depend only on the sides up to order and direction (`transfer`).
+  order (`sides_rotate_perm`).
 * **A frame.** Three corners of a simple loop make a triangle (`simple_frame`): were all its
   corners on one straight line, each would lie between its neighbours, and a closed chain
   cannot run straight on all the way round. Finite avoidance (`triangle_point_avoiding`)
-  then finds a good ray inside that triangle, with no circle drawn.
+  then finds a good ray through a point inside that triangle.
 * **Convex outlines.** A point strictly within one side is off every other side's straight
   line, so at most two sides cross a straight line through no corner (`convex_at_most_two`).
   A good ray from a point strictly inside crosses exactly one side (`convex_count_inside`),
@@ -37,12 +36,12 @@ namespace LoopFacts
 /-! ## The sides of a list of corners -/
 
 /-- The first ends of a chain's segments are its points before the last. -/
-theorem segments_map_fst (a : Point) (l : List Point) (b : Point) :
-    (segments (a :: l ++ [b])).map Prod.fst = a :: l := by
-  induction l generalizing a with
+theorem segments_map_fst (A' : Point) (l : List Point) (B' : Point) :
+    (segments (A' :: l ++ [B'])).map Prod.fst = A' :: l := by
+  induction l generalizing A' with
   | nil => simp [segments]
   | cons d l ih =>
-    have he : segments (a :: d :: l ++ [b]) = (a, d) :: segments (d :: l ++ [b]) := rfl
+    have he : segments (A' :: d :: l ++ [B']) = (A', d) :: segments (d :: l ++ [B']) := rfl
     rw [he, List.map_cons, ih]
 
 /-- The first ends of the sides are the corners, in order. -/
@@ -85,13 +84,13 @@ theorem side_mem {ps : List Point} {s : Point × Point} (hs : s ∈ sides ps) :
     exact ⟨hm _ h₁, hm _ h₂⟩
 
 /-- Every point after the first ends a segment of a chain. -/
-theorem incoming_segment (a : Point) (l : List Point) {D : Point} (hD : D ∈ l) :
-    ∃ Z : Point, (Z, D) ∈ segments (a :: l) := by
-  induction l generalizing a with
+theorem incoming_segment (A' : Point) (l : List Point) {D : Point} (hD : D ∈ l) :
+    ∃ Z : Point, (Z, D) ∈ segments (A' :: l) := by
+  induction l generalizing A' with
   | nil => simp at hD
   | cons b l ih =>
     rcases List.mem_cons.mp hD with rfl | hD
-    · exact ⟨a, List.mem_cons_self⟩
+    · exact ⟨A', List.mem_cons_self⟩
     · obtain ⟨Z, hZ⟩ := ih b hD
       exact ⟨Z, List.mem_cons_of_mem _ hZ⟩
 
@@ -130,20 +129,8 @@ theorem sides_rotate_perm (ps qs : List Point) :
       rw [h₁, h₂]
       exact List.perm_append_comm
 
-/-- Reading a closed outline the other way round reverses its sides. -/
-theorem sides_reverse_perm (ps : List Point) :
-    (sides ps.reverse).Perm ((sides ps).map Prod.swap) := by
-  cases ps with
-  | nil => simp [sides]
-  | cons c cs =>
-    rw [List.reverse_cons]
-    refine (sides_rotate_perm cs.reverse [c]).trans ?_
-    have he : sides ([c] ++ cs.reverse) = segments ((c :: cs ++ [c]).reverse) := by
-      simp [sides]
-    rw [he, segments_reverse]
-    exact (List.reverse_perm _).map _
 
-/-! ## A loop read another way: reversed, or from another corner -/
+/-! ## A finite straight line read from either end, and its straight line -/
 
 /-- A finite straight line read from either end. -/
 theorem onFiniteLine_comm {X A B : Point} : OnFiniteLine X A B ↔ OnFiniteLine X B A := by
@@ -170,85 +157,13 @@ section Transfer
 variable {f : Point × Point → Point × Point} (hf : ∀ s, f s = s ∨ f s = s.swap)
 include hf
 
-/-- A side read either way has the same points. -/
-theorem finite_transfer (X : Point) (s : Point × Point) :
-    OnFiniteLine X (f s).1 (f s).2 ↔ OnFiniteLine X s.1 s.2 := by
-  rcases hf s with e | e <;> rw [e]
-  exact onFiniteLine_comm
 
-/-- A side read either way has the same ends. -/
-theorem ends_transfer (X : Point) (s : Point × Point) :
-    (X = (f s).1 ∨ X = (f s).2) ↔ (X = s.1 ∨ X = s.2) := by
-  rcases hf s with e | e <;> rw [e]
-  exact or_comm
 
-/-- A ray crosses a side read either way, or neither. -/
-theorem crosses_transfer (X Q : Point) (s : Point × Point) :
-    RayCrosses X Q (f s) ↔ RayCrosses X Q s := by
-  rcases hf s with e | e <;> rw [e]
-  constructor <;> rintro ⟨Y, hY, hb⟩ <;> exact ⟨Y, hY, between_symm hb⟩
 
-/-- **The same sides give the same figure.** If the sides of one list of corners are those of
-another, each read the same way or the other way, in some order, and the two lists have the
-same corners, then the boundary, the crossing counts and the good rays agree. -/
-theorem transfer {ps qs : List Point} (hperm : (sides qs).Perm ((sides ps).map f))
-    (hmem : ∀ V, V ∈ qs ↔ V ∈ ps) :
-    (∀ X, LoopBoundary qs X ↔ LoopBoundary ps X) ∧
-      (∀ X Q, crossingCount qs X Q = crossingCount ps X Q) ∧
-      (∀ X Q, GoodRay qs X Q ↔ GoodRay ps X Q) := by
-  refine ⟨fun X => ?_, fun X Q => ?_, fun X Q => ?_⟩
-  · unfold LoopBoundary
-    constructor
-    · rintro ⟨s, hs, hX⟩
-      obtain ⟨t, ht, rfl⟩ := List.mem_map.mp (hperm.mem_iff.mp hs)
-      exact ⟨t, ht, (finite_transfer hf X t).mp hX⟩
-    · rintro ⟨t, ht, hX⟩
-      exact ⟨f t, hperm.mem_iff.mpr (List.mem_map_of_mem ht), (finite_transfer hf X t).mpr hX⟩
-  · unfold crossingCount
-    rw [← List.countP_eq_length_filter, ← List.countP_eq_length_filter, hperm.countP_eq,
-      List.countP_map]
-    apply List.countP_congr
-    intro s _
-    simp only [Function.comp, decide_eq_true_eq]
-    exact crosses_transfer hf X Q s
-  · unfold GoodRay
-    constructor
-    · rintro ⟨hXQ, hV⟩
-      exact ⟨hXQ, fun V hVp => hV V ((hmem V).mpr hVp)⟩
-    · rintro ⟨hXQ, hV⟩
-      exact ⟨hXQ, fun V hVq => hV V ((hmem V).mp hVq)⟩
 
-/-- **The same sides give a simple loop again**, when the corners are as many and distinct. -/
-theorem simple_transfer {ps qs : List Point} (hperm : (sides qs).Perm ((sides ps).map f))
-    (hlen : qs.length = ps.length) (hnd : ps.Nodup → qs.Nodup) (h : SimpleLoop ps) :
-    SimpleLoop qs := by
-  obtain ⟨h3, hn, hne, hpw⟩ := h
-  refine ⟨hlen ▸ h3, hnd hn, ?_, ?_⟩
-  · intro s hs
-    obtain ⟨t, ht, rfl⟩ := List.mem_map.mp (hperm.mem_iff.mp hs)
-    intro he
-    rcases hf t with e | e <;> rw [e] at he
-    · exact hne t ht he
-    · exact hne t ht he.symm
-  · refine (List.Perm.pairwise_iff ?_ hperm).mpr ?_
-    · intro s t hst X hXs hXt
-      exact (hst X hXt hXs).symm
-    · rw [List.pairwise_map]
-      refine hpw.imp ?_
-      intro s t hst X hXs hXt
-      rw [ends_transfer hf, ends_transfer hf]
-      exact hst X ((finite_transfer hf X s).mp hXs) ((finite_transfer hf X t).mp hXt)
 
 end Transfer
 
-/-- The region is fixed by the boundary, the crossing counts and the good rays. -/
-theorem region_transfer {ps qs : List Point}
-    (hb : ∀ X, LoopBoundary qs X ↔ LoopBoundary ps X)
-    (hc : ∀ X Q, crossingCount qs X Q = crossingCount ps X Q)
-    (hg : ∀ X Q, GoodRay qs X Q ↔ GoodRay ps X Q) (X : Point) :
-    LoopRegion qs X ↔ LoopRegion ps X := by
-  unfold LoopRegion LoopInside
-  simp only [hb, hc, hg]
 
 /-! ## A frame of three corners -/
 
@@ -284,12 +199,12 @@ theorem triples_segments :
 /-- **Two consecutive sides on one straight line run straight on.** If they meet only at
 their common end, and their three ends are on one straight line, the common end is between
 the others: otherwise the sides would overlap. -/
-theorem straight_of_collinear {a b c : Point}
-    (hR : ∀ X : Point, OnFiniteLine X a b → OnFiniteLine X b c →
-      (X = a ∨ X = b) ∧ (X = b ∨ X = c))
-    (hab : a ≠ b) (hbc : b ≠ c) (hcol : Collinear a b c) : Between a b c := by
+theorem straight_of_collinear {A' B' C' : Point}
+    (hR : ∀ X : Point, OnFiniteLine X A' B' → OnFiniteLine X B' C' →
+      (X = A' ∨ X = B') ∧ (X = B' ∨ X = C'))
+    (hab : A' ≠ B') (hbc : B' ≠ C') (hcol : Collinear A' B' C') : Between A' B' C' := by
   obtain ⟨L, ha, hb, hc⟩ := hcol
-  have hac : a ≠ c := by
+  have hac : A' ≠ C' := by
     intro e
     subst e
     obtain ⟨X, -, haXb, -⟩ := exists_point_between ha hb hab []
@@ -298,24 +213,24 @@ theorem straight_of_collinear {a b c : Point}
     · exact ne_of_between (between_symm haXb) e.symm
   rcases between_cases hab hbc hac ha hb hc with h | h | h
   · exact h
-  · rcases (hR a (Or.inl rfl) (Or.inr (Or.inr h))).2 with e | e
+  · rcases (hR A' (Or.inl rfl) (Or.inr (Or.inr h))).2 with e | e
     · exact absurd e hab
     · exact absurd e hac
-  · rcases (hR c (Or.inr (Or.inr h)) (Or.inr (Or.inl rfl))).1 with e | e
+  · rcases (hR C' (Or.inr (Or.inr h)) (Or.inr (Or.inl rfl))).1 with e | e
     · exact absurd e hac.symm
     · exact absurd e hbc.symm
 
 /-- A chain whose consecutive triples all run straight on never comes back to a point
 behind its first step. -/
-theorem straight_chain_not_closed (x : Point) :
-    ∀ (m : List Point) (a b : Point), Between x a b →
-      (∀ t ∈ triples (a :: b :: m ++ [x]), Between t.1 t.2.1 t.2.2) → False
-  | [], a, b, hx, ht => by
-      have h := ht (a, b, x) (by simp [triples])
+theorem straight_chain_not_closed (X' : Point) :
+    ∀ (m : List Point) (A' B' : Point), Between X' A' B' →
+      (∀ t ∈ triples (A' :: B' :: m ++ [X']), Between t.1 t.2.1 t.2.2) → False
+  | [], A', B', hx, ht => by
+      have h := ht (A', B', X') (by simp [triples])
       exact not_between_of_between (between_symm hx) h
-  | c :: m, a, b, hx, ht => by
-      have h := ht (a, b, c) (by simp [triples])
-      refine straight_chain_not_closed x m b c
+  | c :: m, A', B', hx, ht => by
+      have h := ht (A', B', c) (by simp [triples])
+      refine straight_chain_not_closed X' m B' c
         (between_symm (between_of_between_right (between_symm h) (between_symm hx))) ?_
       intro t htm
       exact ht t (List.mem_cons_of_mem _ htm)
@@ -352,13 +267,13 @@ side is also a side read the other way. Read from its first end, a side's next c
 other end; were that the start of the reversed side, the corner after it would be the first
 end again, and the corners would repeat. -/
 theorem sides_no_swap {ps : List Point} (hlen : 3 ≤ ps.length) (hnd : ps.Nodup)
-    {a b : Point} (hab : (a, b) ∈ sides ps) (hba : (b, a) ∈ sides ps) : False := by
+    {A' B' : Point} (hab : (A', B') ∈ sides ps) (hba : (B', A') ∈ sides ps) : False := by
   obtain ⟨us, vs, rfl⟩ := List.append_of_mem (side_mem hab).1
-  have hperm := sides_rotate_perm us (a :: vs)
+  have hperm := sides_rotate_perm us (A' :: vs)
   have hab' := hperm.mem_iff.mp hab
   have hba' := hperm.mem_iff.mp hba
-  have hnd' : (a :: vs ++ us).Nodup := List.perm_append_comm.nodup_iff.mp hnd
-  have hlen' : 3 ≤ (a :: vs ++ us).length := by
+  have hnd' : (A' :: vs ++ us).Nodup := List.perm_append_comm.nodup_iff.mp hnd
+  have hlen' : 3 ≤ (A' :: vs ++ us).length := by
     simp only [List.length_append, List.length_cons] at hlen ⊢
     omega
   rw [List.cons_append] at hab' hba' hnd' hlen'
@@ -366,12 +281,12 @@ theorem sides_no_swap {ps : List Point} (hlen : 3 ≤ ps.length) (hnd : ps.Nodup
   rcases ws with _ | ⟨w, _ | ⟨x, rest⟩⟩
   · simp at hlen'
   · simp at hlen'
-  have h₁ : (a, w) ∈ sides (a :: w :: x :: rest) := by simp [sides, segments]
-  have h₂ : (w, x) ∈ sides (a :: w :: x :: rest) := by simp [sides, segments]
-  have hbw : (a, b) = (a, w) := sides_fst_inj hnd' hab' h₁ rfl
+  have h₁ : (A', w) ∈ sides (A' :: w :: x :: rest) := by simp [sides, segments]
+  have h₂ : (w, x) ∈ sides (A' :: w :: x :: rest) := by simp [sides, segments]
+  have hbw : (A', B') = (A', w) := sides_fst_inj hnd' hab' h₁ rfl
   rw [Prod.mk.injEq] at hbw
   rw [hbw.2] at hba'
-  have hax : (w, a) = (w, x) := sides_fst_inj hnd' hba' h₂ rfl
+  have hax : (w, A') = (w, x) := sides_fst_inj hnd' hba' h₂ rfl
   rw [Prod.mk.injEq] at hax
   simp only [List.nodup_cons, List.mem_cons, not_or] at hnd'
   exact hnd'.1.2.1 hax.2
@@ -538,13 +453,13 @@ theorem convex_no_middle (h : ConvexOutline cs) {r t u : Point × Point}
 
 /-- **At most two sides cross a straight line.** Of three crossing points on it, one would
 be between the others. -/
-theorem convex_at_most_two (h : ConvexOutline cs) {ℓ : Line} {r t u : Point × Point}
+theorem convex_at_most_two (h : ConvexOutline cs) {L' : Line} {r t u : Point × Point}
     (hr : r ∈ sides cs) (ht : t ∈ sides cs) (hu : u ∈ sides cs) (hrt : r ≠ t)
-    (hru : r ≠ u) (htu : t ≠ u) (cr : OppositeSides r.1 r.2 ℓ)
-    (ct : OppositeSides t.1 t.2 ℓ) (cu : OppositeSides u.1 u.2 ℓ) : False := by
-  obtain ⟨Yr, hYrℓ, hYr⟩ := cr.exists_between
-  obtain ⟨Yt, hYtℓ, hYt⟩ := ct.exists_between
-  obtain ⟨Yu, hYuℓ, hYu⟩ := cu.exists_between
+    (hru : r ≠ u) (htu : t ≠ u) (hCr : OppositeSides r.1 r.2 L')
+    (hCt : OppositeSides t.1 t.2 L') (hCu : OppositeSides u.1 u.2 L') : False := by
+  obtain ⟨Yr, hYrℓ, hYr⟩ := hCr.exists_between
+  obtain ⟨Yt, hYtℓ, hYt⟩ := hCt.exists_between
+  obtain ⟨Yu, hYuℓ, hYu⟩ := hCu.exists_between
   rcases between_cases (convex_crossing_ne h hr ht hrt hYr hYt)
       (convex_crossing_ne h ht hu htu hYt hYu) (convex_crossing_ne h hr hu hru hYr hYu)
       hYrℓ hYtℓ hYuℓ with hb | hb | hb
@@ -571,37 +486,37 @@ theorem triangle_convexRegion {A B C X : Point} (h : Triangle A B C) :
 
 /-! ## Crossings of a straight line, and of a ray -/
 
-/-- A finite straight line through a point of ℓ, with one end off it, joins points on
-opposite sides of ℓ. -/
-theorem crosses_of_between {A Y B : Point} {ℓ : Line} (hY : Between A Y B)
-    (hYℓ : OnLine Y ℓ) (hA : ¬ OnLine A ℓ) : OppositeSides A B ℓ :=
+/-- A finite straight line through a point of L', with one end off it, joins points on
+opposite sides of L'. -/
+theorem crosses_of_between {A Y B : Point} {L' : Line} (hY : Between A Y B)
+    (hYℓ : OnLine Y L') (hA : ¬ OnLine A L') : OppositeSides A B L' :=
   ⟨hA, fun hB => hA (on_line_of_between (between_symm hY) hB hYℓ), pasch3 hY hYℓ⟩
 
 /-- Starting from a point with some property, a chain that reaches a point without it has
 a segment that leaves the property. -/
 theorem segment_change_down {p : Point → Prop} :
-    ∀ (a : Point) (l : List Point), p a → (∃ e ∈ l, ¬ p e) →
-      ∃ s ∈ segments (a :: l), p s.1 ∧ ¬ p s.2
+    ∀ (A' : Point) (l : List Point), p A' → (∃ E ∈ l, ¬ p E) →
+      ∃ s ∈ segments (A' :: l), p s.1 ∧ ¬ p s.2
   | _, [], _, ⟨_, he, _⟩ => absurd he List.not_mem_nil
-  | a, b :: l, ha, ⟨e, he, hne⟩ => by
+  | A', b :: l, ha, ⟨E, he, hne⟩ => by
       by_cases hb : p b
-      · have he' : e ∈ l := by
+      · have he' : E ∈ l := by
           rcases List.mem_cons.mp he with e' | e'
           · exact absurd (e' ▸ hb) hne
           · exact e'
-        obtain ⟨s, hs, h₁, h₂⟩ := segment_change_down b l hb ⟨e, he', hne⟩
+        obtain ⟨s, hs, h₁, h₂⟩ := segment_change_down b l hb ⟨E, he', hne⟩
         exact ⟨s, List.mem_cons_of_mem _ hs, h₁, h₂⟩
-      · exact ⟨(a, b), List.mem_cons_self, ha, hb⟩
+      · exact ⟨(A', b), List.mem_cons_self, ha, hb⟩
 
 /-- Ending at a point with some property, a chain that passes a point without it has a
 segment that enters the property. -/
 theorem segment_change_up {p : Point → Prop} :
-    ∀ (l : List Point) (z : Point), p z → (∃ e ∈ l, ¬ p e) →
-      ∃ s ∈ segments (l ++ [z]), ¬ p s.1 ∧ p s.2
+    ∀ (l : List Point) (Z' : Point), p Z' → (∃ E ∈ l, ¬ p E) →
+      ∃ s ∈ segments (l ++ [Z']), ¬ p s.1 ∧ p s.2
   | [], _, _, ⟨_, he, _⟩ => absurd he List.not_mem_nil
-  | a :: l, z, hz, ⟨e, he, hne⟩ => by
-      by_cases hl : ∃ e ∈ l, ¬ p e
-      · obtain ⟨s, hs, h₁, h₂⟩ := segment_change_up l z hz hl
+  | a :: l, Z', hz, ⟨E, he, hne⟩ => by
+      by_cases hl : ∃ E ∈ l, ¬ p E
+      · obtain ⟨s, hs, h₁, h₂⟩ := segment_change_up l Z' hz hl
         refine ⟨s, ?_, h₁, h₂⟩
         cases l with
         | nil => simp [segments] at hs
@@ -609,9 +524,9 @@ theorem segment_change_up {p : Point → Prop} :
       · have ha : ¬ p a := by
           rcases List.mem_cons.mp he with e' | e'
           · exact e' ▸ hne
-          · exact absurd ⟨e, e', hne⟩ hl
+          · exact absurd ⟨E, e', hne⟩ hl
         cases l with
-        | nil => exact ⟨(a, z), by simp [segments], ha, hz⟩
+        | nil => exact ⟨(a, Z'), by simp [segments], ha, hz⟩
         | cons b l =>
           have hb : p b := Classical.byContradiction fun hb => hl ⟨b, List.mem_cons_self, hb⟩
           exact ⟨(a, b), List.mem_cons_self, ha, hb⟩
@@ -619,30 +534,30 @@ theorem segment_change_up {p : Point → Prop} :
 /-- **Two crossings**: if a straight line through no corner of a closed outline separates
 two of its corners, two different sides cross it. Going round from the first corner, the
 outline leaves that corner's side of the line and comes back to it. -/
-theorem two_crossings {ps : List Point} {ℓ : Line} (hoff : ∀ V ∈ ps, ¬ OnLine V ℓ)
-    {U V : Point} (hU : U ∈ ps) (hV : V ∈ ps) (hUV : OppositeSides U V ℓ) :
+theorem two_crossings {ps : List Point} {L' : Line} (hoff : ∀ V ∈ ps, ¬ OnLine V L')
+    {U V : Point} (hU : U ∈ ps) (hV : V ∈ ps) (hUV : OppositeSides U V L') :
     ∃ s ∈ sides ps, ∃ t ∈ sides ps, s ≠ t ∧
-      OppositeSides s.1 s.2 ℓ ∧ OppositeSides t.1 t.2 ℓ := by
+      OppositeSides s.1 s.2 L' ∧ OppositeSides t.1 t.2 L' := by
   cases ps with
   | nil => simp at hU
   | cons c cs =>
-    have hc : ¬ OnLine c ℓ := hoff c List.mem_cons_self
-    have hpc : SameSide c c ℓ := same_side_refl hc
-    have hex : ∃ e ∈ c :: cs, ¬ SameSide e c ℓ := by
-      by_cases hUc : SameSide U c ℓ
+    have hc : ¬ OnLine c L' := hoff c List.mem_cons_self
+    have hpc : SameSide c c L' := same_side_refl hc
+    have hex : ∃ e ∈ c :: cs, ¬ SameSide e c L' := by
+      by_cases hUc : SameSide U c L'
       · exact ⟨V, hV, fun hVc =>
           hUV.2.2 (same_side_trans (same_side_symm hUc) (same_side_symm hVc))⟩
       · exact ⟨U, hU, hUc⟩
-    have hex' : ∃ e ∈ cs ++ [c], ¬ SameSide e c ℓ := by
+    have hex' : ∃ e ∈ cs ++ [c], ¬ SameSide e c L' := by
       obtain ⟨e, he, hne⟩ := hex
       refine ⟨e, ?_, hne⟩
       rcases List.mem_cons.mp he with e' | e'
       · exact List.mem_append_right _ (List.mem_singleton.mpr e')
       · exact List.mem_append_left _ e'
     obtain ⟨s, hs, hs₁, hs₂⟩ :=
-      segment_change_down (p := fun W => SameSide W c ℓ) c (cs ++ [c]) hpc hex'
+      segment_change_down (p := fun W => SameSide W c L') c (cs ++ [c]) hpc hex'
     obtain ⟨t, ht, ht₁, ht₂⟩ :=
-      segment_change_up (p := fun W => SameSide W c ℓ) (c :: cs) c hpc hex
+      segment_change_up (p := fun W => SameSide W c L') (c :: cs) c hpc hex
     have hs' : s ∈ sides (c :: cs) := hs
     have ht' : t ∈ sides (c :: cs) := ht
     refine ⟨s, hs', t, ht', fun e => ht₁ (e ▸ hs₁), ?_, ?_⟩
@@ -653,16 +568,16 @@ theorem two_crossings {ps : List Point} {ℓ : Line} (hoff : ∀ V ∈ ps, ¬ On
 
 /-- A point of a ray's straight line, other than its start, is on the ray or behind its
 start. -/
-theorem onRay_or_behind {X Q Z : Point} {ℓ : Line} (hXQ : X ≠ Q) (hX : OnLine X ℓ)
-    (hQ : OnLine Q ℓ) (hZ : OnLine Z ℓ) (hZX : Z ≠ X) : OnRay Z X Q ∨ Between Z X Q := by
+theorem onRay_or_behind {X Q Z : Point} {L' : Line} (hXQ : X ≠ Q) (hX : OnLine X L')
+    (hQ : OnLine Q L') (hZ : OnLine Z L') (hZX : Z ≠ X) : OnRay Z X Q ∨ Between Z X Q := by
   by_cases hb : Between Z X Q
   · exact Or.inr hb
-  · exact Or.inl ⟨hXQ, hZX, ⟨ℓ, hX, hQ, hZ⟩, hb⟩
+  · exact Or.inl ⟨hXQ, hZX, ⟨L', hX, hQ, hZ⟩, hb⟩
 
 /-- Two different points of a straight line, on one side of a third, are in order from
 it. -/
-theorem order_from {X Y Z : Point} {ℓ : Line} (hX : OnLine X ℓ) (hY : OnLine Y ℓ)
-    (hZ : OnLine Z ℓ) (hXY : X ≠ Y) (hXZ : X ≠ Z) (hYZ : Y ≠ Z) (hn : ¬ Between Y X Z) :
+theorem order_from {X Y Z : Point} {L' : Line} (hX : OnLine X L') (hY : OnLine Y L')
+    (hZ : OnLine Z L') (hXY : X ≠ Y) (hXZ : X ≠ Z) (hYZ : Y ≠ Z) (hn : ¬ Between Y X Z) :
     Between X Y Z ∨ Between X Z Y := by
   rcases between_cases hXY hYZ hXZ hX hY hZ with hb | hb | hb
   · exact Or.inl hb
@@ -672,7 +587,7 @@ theorem order_from {X Y Z : Point} {ℓ : Line} (hX : OnLine X ℓ) (hY : OnLine
 /-! ## Counting the crossings -/
 
 /-- One side crossed, and no other: the crossing count is one. -/
-theorem crossingCount_eq_one {ps : List Point} (hnd : ps.Nodup) {X Q : Point}
+theorem crossing_count_eq_one {ps : List Point} (hnd : ps.Nodup) {X Q : Point}
     {s : Point × Point} (hs : s ∈ sides ps) (hc : RayCrosses X Q s)
     (huniq : ∀ t ∈ sides ps, RayCrosses X Q t → t = s) : crossingCount ps X Q = 1 := by
   unfold crossingCount
@@ -680,21 +595,21 @@ theorem crossingCount_eq_one {ps : List Point} (hnd : ps.Nodup) {X Q : Point}
     (fun t ht hqt => huniq t ht (by simpa using hqt))
 
 /-- Two sides crossed, and no other: the crossing count is two. -/
-theorem crossingCount_eq_two {ps : List Point} (hnd : ps.Nodup) {X Q : Point}
+theorem crossing_count_eq_two {ps : List Point} (hnd : ps.Nodup) {X Q : Point}
     {s t : Point × Point} (hs : s ∈ sides ps) (ht : t ∈ sides ps) (hst : s ≠ t)
     (hcs : RayCrosses X Q s) (hct : RayCrosses X Q t)
     (hall : ∀ u ∈ sides ps, RayCrosses X Q u → u = s ∨ u = t) :
     crossingCount ps X Q = 2 := by
   unfold crossingCount
   rw [← List.countP_eq_length_filter]
-  refine countP_two (sides_nodup hnd) hst fun u =>
+  refine count_p_two (sides_nodup hnd) hst fun u =>
     ⟨fun ⟨hu, hqu⟩ => hall u hu (by simpa using hqu), ?_⟩
   rintro (rfl | rfl)
   · exact ⟨hs, by simpa using hcs⟩
   · exact ⟨ht, by simpa using hct⟩
 
 /-- No side crossed: the crossing count is nought. -/
-theorem crossingCount_eq_zero {ps : List Point} {X Q : Point}
+theorem crossing_count_eq_zero {ps : List Point} {X Q : Point}
     (hnone : ∀ s ∈ sides ps, ¬ RayCrosses X Q s) : crossingCount ps X Q = 0 := by
   unfold crossingCount
   rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
@@ -754,7 +669,7 @@ theorem convex_count_inside (h : ConvexOutline cs) {X Q : Point} (hX : ConvexReg
         (on_line_of_between_ends hYt h₁ h₂) hb (hbd hs hYs))
   /- No other side is crossed by the ray. -/
   obtain ⟨r, hr, Y, hYray, hY⟩ := hray
-  refine crossingCount_eq_one h.2.1 hr ⟨Y, hYray, hY⟩ ?_
+  refine crossing_count_eq_one h.2.1 hr ⟨Y, hYray, hY⟩ ?_
   rintro u hu ⟨Z, hZray, hZ⟩
   refine Classical.byContradiction fun hur => ?_
   rcases order_from hXℓ (hYray.onLine hXℓ hQℓ) (hZray.onLine hXℓ hQℓ) hYray.2.1.symm
@@ -798,7 +713,7 @@ theorem convex_count_outside (h : ConvexOutline cs) {X Q : Point}
       · exact False.elim (hX (convex_region_between h (hbd ht hYt) (hbd hs hYs)
           (hYsray.between h')))
     right
-    refine crossingCount_eq_two h.2.1 hs ht (Ne.symm hts) ⟨Ys, hYsray, hYs⟩
+    refine crossing_count_eq_two h.2.1 hs ht (Ne.symm hts) ⟨Ys, hYsray, hYs⟩
       ⟨Yt, htray, hYt⟩ ?_
     rintro u hu ⟨Yu, hYuray, hYu⟩
     refine Classical.byContradiction fun hn => ?_
@@ -806,7 +721,7 @@ theorem convex_count_outside (h : ConvexOutline cs) {X Q : Point}
     exact convex_at_most_two h hs ht hu (Ne.symm hts) (Ne.symm hn.1) (Ne.symm hn.2) cs₁ ct
       (crosses_of_between hYu (hYuray.onLine hXℓ hQℓ) (hoff _ (side_mem hu).1))
   · left
-    exact crossingCount_eq_zero fun s hs hc => hany ⟨s, hs, hc⟩
+    exact crossing_count_eq_zero fun s hs hc => hany ⟨s, hs, hc⟩
 
 end LoopFacts
 

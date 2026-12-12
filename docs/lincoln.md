@@ -23,7 +23,7 @@ recollection helps identify the book; the edition remains a likelihood (Paul M. 
 ed., *A Portrait of Abraham Lincoln in Letters by His Oldest Son*, Chicago Historical
 Society, 1968, p. 47; quotation found through Glenn W. LaFantasie, ["Lincoln, Euclid, and the Satisfaction of Success"](https://quod.lib.umich.edu/j/jala/2629860.0041.104/--lincoln-euclid-and-the-satisfaction-of-success?rgn=main;view=fulltext),
 *Journal of the Abraham Lincoln Association* 41, no. 1 (2020): 24–46, p. 33, note 18).
-Stoicheia has the first three books so far.
+Stoicheia has the first three books in Lean so far, and Book I as an edition.
 
 William H. Herndon, Lincoln's law partner in Springfield, left several recollections of
 the study, and LaFantasie gives each its source. In a manuscript, "Lincoln and Strangers",

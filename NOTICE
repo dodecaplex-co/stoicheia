@@ -10,14 +10,22 @@ With great thanks to LeanEuclid
 
 Our tacit rules (Elements/Foundations/Tacit/) follow the System E of Jeremy
 Avigad, Edward Dean and John Mumma ("A formal system for Euclid's Elements",
-Review of Symbolic Logic 2(4), 2009), save two, which are ours: exists_centre
-(every circle has a centre), from Euclid's Definitions I.15 and I.16, and
-radius_ne_zero (a circle's radius is not nothing), from Postulate 3. While
-writing them we kept LeanEuclid's Lean rendering of System E open beside the
-paper the whole time, and we owe it a great deal:
+Review of Symbolic Logic 2(4), 2009), save one, which is ours and which we
+assume: exists_centre (every circle has a centre), which Euclid's Definitions
+I.15 and I.16 presuppose. That a circle's radius is not nothing, which
+Postulate 3 presupposes when it draws a circle with a distance, is proved
+from System E's Metric 1. Among the things System E assumes that we do not take (AXIOMS.md lists
+four) is Diagram-segment 2, that circles with one centre and equal radii are one circle. Two circles are the same circle
+here when they have the same points, and that circles which meet and are not
+the same circle have no common centre is proved, as in Euclid's III.5 and
+III.6. While writing the rules we kept LeanEuclid's Lean rendering of System E
+open beside the paper the whole time, and we owe it a great deal:
 
-  * the placement data within our restricted superposition rule follows
-    LeanEuclid's combined form of the placements in System E's two rules;
+  * our rule of superposition, an elimination rule whose supposed placement
+    keeps a triangle's sides and angles, follows LeanEuclid's combined form of
+    the placements in System E's two rules;
+    that the triangle laid down also keeps its area is our own addition and
+    our own assumption, not LeanEuclid's;
   * our Intersection rule 4 (circles_meet_of_on_inside_outside) uses
     LeanEuclid's corrected hypothesis ("on the circle"), which fixes a
     statement in the published paper that fails for a small circle lying
@@ -56,17 +64,17 @@ It is released under the MIT License:
 Texts and images
 ------------------------------------------------------------------------------
 
-heath/  T. L. Heath, The Thirteen Books of Euclid's Elements, vols. 1-2
-        (Cambridge University Press, 1908). Public domain. Transcribed from
-        the Internet Archive scans thirteenbookseu02heibgoog (vol. 1) and
-        thirteenbookseu00heibgoog (vol. 2), digitized by Google from copies
-        in the Stanford University Libraries.
+heath/  T. L. Heath, The Thirteen Books of Euclid's Elements, vol. 1
+        (Cambridge University Press, 1908). Public domain. Euclid's text of
+        Book I, transcribed from the Internet Archive scan
+        thirteenbookseu02heibgoog, digitized by Google from a copy in the
+        Stanford University Libraries.
 
 assets/ The logo is built on a detail of Raphael's The School of Athens
         (1509-1511), photographed by Marie-Lan Nguyen and shared on Wikimedia
         Commons as PD-Art (PD-old-100-expired). See assets/CREDITS.md.
 
 Our own prose and figures are licensed under CC BY 4.0: mishnah/,
-reading/, figures/, docs/, our parts of assets/, the README, CONTRIBUTING,
+reading/, figures/, docs/, our parts of assets/, the README,
 and the pages under book/ apart from Heath's text and the Lean. See
 LICENSE-PROSE.md.

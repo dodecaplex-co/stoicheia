@@ -1,25 +1,28 @@
 import Elements
+import Elements.BookIII.Cutting
 
 /-!
-# Cutting and contact within: the earlier statements recovered
+# Cutting and contact within, with circumference coincidence
 
-Two different circles that meet at two points each pass within the other.
-Of two different circles, if no point of the inner circle is outside the
-outer, some point of it is within the outer. These bridges recover the statements of
-III.5, III.6, III.11 and III.13 before the change to cutting and contact within in brief
-0008, section 7. Here the names ending in `today`, and `TouchesInternallyToday`, refer to
-those earlier statements, at `bd3b72a` on 19 October 2026.
+The names ending in `today` originally compared the statements at bd3b72a on
+19 October 2026. Since 14 November 2026 they instead audit those readings with
+"different" meaning non-coinciding circumferences (`¬ SameCircle`), including the
+internal contact definition `TouchesInternallyToday`. They no longer claim to recover
+inequality of opaque circle objects.
 
-The first bridge, `CirclesCut.of_meet`, with its step `CirclesCut.cut_point`, was proved
-here; since 26 October 2026 it is proved in `Elements/BookIII/Cutting.lean`, after III.8,
-for III.10's last step cites it with III.5. This file no longer proves a copy. It checks
-that each of the two theorems there has exactly the statement proved here before, and pins
-their axioms below with the others.
+Since the same day III.5, III.6 and III.11 to III.13 are stated with cutting and touching
+said at the point (`CirclesCutAt`, `CirclesTouchAt`, `TouchesInternallyAt`,
+`TouchesExternallyAt`). The audits below recover the earlier whole-circle readings from
+those statements: each earlier hypothesis gives the hypothesis at the point, since what
+holds of every point holds of those near the point of contact, and III.13's earlier form,
+with one point of contact and one common point, is its companions `Prop13.internally` and
+`Prop13.externally`.
 
-The bridges use III.7, III.8 and III.10 and rest on Diagram-segment 2. They belong after
-those propositions, and do not enter the proofs of III.5 and III.6. `lake build Audit`
-checks this file, including the axiom lists pinned below. The certificate imports none of
-it; it reaches `CirclesCut.of_meet` through III.10, which cites it.
+`CirclesCut.of_meet` remains in `Elements/BookIII/Cutting.lean`, with its two centres
+separated by `Prop6.combined`. The examples below check its migrated type. III.10
+closes by the combined III.5/6 directly. `within_point` uses that III.10 to find an
+interior point. Nothing here enters the certificate. `lake build Audit` checks the
+statements and the axiom pins.
 -/
 
 set_option warningAsError true
@@ -28,25 +31,29 @@ namespace Audit
 
 open Elements Elements.Tacit Elements.BookIII
 
-/-- The step of the crossing bridge, proved in `Elements/BookIII/Cutting.lean`, has exactly
-the statement this file proved before under the name cut_point. -/
+/-- The step of the crossing bridge, proved in `Elements/BookIII/Cutting.lean`, has the
+migrated statement: difference is non-coincidence of circumferences. -/
 example : type_of% @CirclesCut.cut_point =
-    ∀ {α β : Circle} {B C : Point}, α ≠ β → B ≠ C → OnCircle B α → OnCircle B β →
+    ∀ {α β : Circle} {B C : Point}, ¬ SameCircle α β → B ≠ C → OnCircle B α → OnCircle B β →
       OnCircle C α → OnCircle C β → ∃ P : Point, OnCircle P α ∧ InsideCircle P β := rfl
 
-/-- The crossing bridge, proved in `Elements/BookIII/Cutting.lean`, has exactly the
-statement this file proved before under the same name in its own namespace. -/
+/-- The crossing bridge, proved in `Elements/BookIII/Cutting.lean`, has the
+migrated statement, with non-coincidence of circumferences. -/
 example : type_of% @CirclesCut.of_meet =
-    ∀ {α β : Circle}, α ≠ β → CirclesMeet α β → CirclesCut α β := rfl
+    ∀ {α β : Circle}, ¬ SameCircle α β → CirclesMeet α β →
+      CirclesMeet α β ∧ (∃ P : Point, OnCircle P α ∧ InsideCircle P β) ∧
+        ∃ P : Point, OnCircle P β ∧ InsideCircle P α := rfl
 
-/-- The earlier statement of the crossing bridge, proved by the theorem in `Elements`. -/
-example {α β : Circle} (hne : α ≠ β) (h : CirclesMeet α β) : CirclesCut α β :=
+/-- The crossing bridge with difference read as non-coincidence. -/
+example {α β : Circle} (hne : ¬ SameCircle α β) (h : CirclesMeet α β) :
+    CirclesMeet α β ∧ (∃ P : Point, OnCircle P α ∧ InsideCircle P β) ∧
+      ∃ P : Point, OnCircle P β ∧ InsideCircle P α :=
   CirclesCut.of_meet hne h
 
 /-- For two different circles, if no point of the inner circle is outside
 the outer, some point of it is within the outer. Otherwise every point of it would be on
 the outer, and three of them would make the circles one (III.10). -/
-theorem within_point {α β : Circle} (hne : α ≠ β)
+theorem within_point {α β : Circle} (hne : ¬ SameCircle α β)
     (hnot : ∀ P : Point, OnCircle P β → ¬ OutsideCircle P α) :
     ∃ P : Point, OnCircle P β ∧ InsideCircle P α := by
   refine Classical.byContradiction fun h => ?_
@@ -61,88 +68,84 @@ theorem within_point {α β : Circle} (hne : α ≠ β)
   exact hne (Prop10 (on X hX) hX (on Y hY) hY (on Z hZ) hZ hXY hXZ hYZ)
 
 /-- Two different circles ABC and CDG meeting at two distinct points cannot have E
-as a common centre. This follows from the restated III.5 through the bridge. -/
-example {E : Point} {ABC CDG : Circle} (hne : ABC ≠ CDG) (hcut : CirclesMeet ABC CDG) :
-    ¬ (Centre E ABC ∧ Centre E CDG) :=
-  Prop5 (CirclesCut.of_meet hne hcut)
+as a common centre. Circles so placed cut one another at each point where they meet
+(`Prop13.circlesCut_iff`, through the bridge), and III.5 applies there. -/
+example {E : Point} {ABC CDG : Circle} (hne : ¬ SameCircle ABC CDG) (hcut : CirclesMeet ABC CDG) :
+    ¬ (Centre E ABC ∧ Centre E CDG) := by
+  obtain ⟨B, -, -, hB₁, hB₂, -, -⟩ := id hcut
+  exact Prop5 ((Prop13.circlesCut_iff hB₁ hB₂).mp (CirclesCut.of_meet hne hcut))
 
 /-- Two different circles ABC and CDG meeting at two distinct points cannot have E as a
-common centre. This recovers the earlier III.5 through the bridge, which obtains its
-centres internally. -/
-theorem III_5_today {E : Point} {ABC CDG : Circle} (hne : ABC ≠ CDG)
-    (hcut : CirclesMeet ABC CDG) : ¬ (Centre E ABC ∧ Centre E CDG) :=
-  fun ⟨h₁, h₂⟩ => Prop5 (CirclesCut.of_meet hne hcut) ⟨h₁, h₂⟩
+common centre. This recovers the earlier III.5 from III.5 and III.6 taken together
+(`Prop6.combined`): the circles are two and have a common point. -/
+theorem III_5_today {E : Point} {ABC CDG : Circle} (hne : ¬ SameCircle ABC CDG)
+    (hcut : CirclesMeet ABC CDG) : ¬ (Centre E ABC ∧ Centre E CDG) := by
+  obtain ⟨B, -, -, hB₁, hB₂, -, -⟩ := hcut
+  exact Prop6.combined hne hB₁ hB₂
 
 /-- The earlier contact within: the circles meet, are two, and no point of the inner
 circle is outside the outer. -/
 def TouchesInternallyToday (α β : Circle) (C : Point) : Prop :=
-  OnCircle C α ∧ OnCircle C β ∧ α ≠ β ∧ ∀ P : Point, OnCircle P β → ¬ OutsideCircle P α
+  OnCircle C α ∧ OnCircle C β ∧ ¬ SameCircle α β ∧ ∀ P : Point, OnCircle P β → ¬ OutsideCircle P α
+
+/-- The earlier contact within gives contact within at the point: what holds of every point
+of the inner circle holds of those near C. -/
+theorem TouchesInternallyToday.at {α β : Circle} {C : Point}
+    (h : TouchesInternallyToday α β C) : TouchesInternallyAt α β C := by
+  obtain ⟨γ, hγ⟩ := exists_circle_about C
+  exact ⟨h.1, h.2.1, h.2.2.1, γ, hγ, fun P _ => h.2.2.2 P⟩
 
 /-- If ABC and CDE touch at C under the earlier reading, either one within the other or
 without, they cannot have F as a common centre. For contact within the circles are
 different and no point of the inner is outside the outer; for contact without no point is
-within both. The restated III.6 and the bridge recover this conclusion; the bridge
-obtains any required centres internally. -/
+within both. Each gives contact at the point, and III.6 applies. -/
 theorem III_6_today {C F : Point} {ABC CDE : Circle}
     (htouch : TouchesInternallyToday ABC CDE C ∨ TouchesInternallyToday CDE ABC C ∨
-      TouchesExternally ABC CDE C) : ¬ (Centre F ABC ∧ Centre F CDE) := by
-  rintro ⟨h₁, h₂⟩
-  refine Prop6 (C := C) ?_ ⟨h₁, h₂⟩
-  rcases htouch with ⟨hC₁, hC₂, hne, hnot⟩ | ⟨hC₂, hC₁, hne, hnot⟩ | h
-  · exact Or.inl ⟨hC₁, hC₂, within_point hne hnot, hnot⟩
-  · exact Or.inr (Or.inl ⟨hC₂, hC₁, within_point hne hnot, hnot⟩)
-  · exact Or.inr (Or.inr h)
+      (OnCircle C ABC ∧ OnCircle C CDE ∧ ∀ P : Point, InsideCircle P ABC → ¬ InsideCircle P CDE)) :
+    ¬ (Centre F ABC ∧ Centre F CDE) := by
+  rcases htouch with h | h | h
+  · exact Prop6 h.at.touch
+  · exact Prop6 h.at.touch.symm
+  · exact Prop6 (TouchesExternallyAt.of_whole h).touch
 
 /-- Let F and G be the centres of ABC and ADE. If the circles are different, meet at A,
 and no point of ADE is outside ABC, then G lies between F and A. This recovers the earlier
-III.11 from III.11 read with the new contact within. F and G remain in the statement
+III.11 from III.11 stated with contact at the point. F and G remain in the statement
 because its conclusion orders them with A. -/
 theorem III_11_today {A F G : Point} {ABC ADE : Circle} (hF : Centre F ABC) (hG : Centre G ADE)
-    (htouch : TouchesInternallyToday ABC ADE A) : Between F G A := by
-  obtain ⟨hA₁, hA₂, hne, hnot⟩ := htouch
-  exact Prop11 hF hG ⟨hA₁, hA₂, within_point hne hnot, hnot⟩
+    (htouch : TouchesInternallyToday ABC ADE A) : Between F G A :=
+  Prop11 hF hG htouch.at
 
 /-- If ABDC and EBFD are different, meet at D, and no point of one is outside the other,
 any common point B equals D. If ACK and ABDC meet at A and no point is within both, any
-common point C equals A. This strengthens the earlier III.13 by obtaining centres
-internally. It still implies the earlier form with three supplied centres, since that
-form follows by ignoring those extra hypotheses. Contact without is unchanged. -/
+common point C equals A. This is the earlier III.13, which took one point of contact and
+one common point; it is recovered from III.13's companions `Prop13.internally` and
+`Prop13.externally`. It still implies the earlier form with three supplied centres, since
+that form follows by ignoring those extra hypotheses. -/
 theorem III_13_today {A B C D : Point} {ABDC EBFD ACK : Circle} :
     ((TouchesInternallyToday ABDC EBFD D ∨ TouchesInternallyToday EBFD ABDC D) →
       OnCircle B ABDC → OnCircle B EBFD → B = D) ∧
-    (TouchesExternally ACK ABDC A → OnCircle C ACK → OnCircle C ABDC → C = A) := by
-  obtain ⟨h₁, h₂⟩ := Prop13 (B := B) (C := C) (ABDC := ABDC) (EBFD := EBFD) (ACK := ACK)
-  refine ⟨fun h => h₁ ?_, h₂⟩
-  rcases h with ⟨hD₁, hD₂, hne, hnot⟩ | ⟨hD₁, hD₂, hne, hnot⟩
-  · exact Or.inl ⟨hD₁, hD₂, within_point hne hnot, hnot⟩
-  · exact Or.inr ⟨hD₁, hD₂, within_point hne hnot, hnot⟩
+    ((OnCircle A ACK ∧ OnCircle A ABDC ∧ ∀ P : Point, InsideCircle P ACK → ¬ InsideCircle P ABDC) →
+      OnCircle C ACK → OnCircle C ABDC → C = A) := by
+  refine ⟨fun h => Prop13.internally (h.elim (fun h => Or.inl h.at) (fun h => Or.inr h.at)),
+    fun h => Prop13.externally (TouchesExternallyAt.of_whole h)⟩
 
-/-- The recovered III.5 has exactly the earlier statement. -/
+/-- The III.5 audit has the earlier reading with difference now meaning non-coincidence. -/
 example : type_of% @III_5_today =
-    ∀ {E : Point} {ABC CDG : Circle}, ABC ≠ CDG → CirclesMeet ABC CDG →
+    ∀ {E : Point} {ABC CDG : Circle}, ¬ SameCircle ABC CDG → CirclesMeet ABC CDG →
       ¬ (Centre E ABC ∧ Centre E CDG) := rfl
 
 end Audit
 
 /-! ## What the bridges rest on
 
-These lists include Diagram-segment 2. They check the bridges' dependencies, separately
-from the lists for III.5 and III.6 below, whose proofs cite neither Diagram-segment 2 nor
-Circle 4, which is now a theorem proved from I.7 using Diagram-segment 2 (19 October 2026),
-and since 26 October 2026 rest on neither, through the proved rules they use or otherwise
-(below). The bridge through III.7
-and III.8 uses III.2 (`Prop2.within`) to order the points on the straight line through the
-centres, which `CirclesCut.cut_point` takes from the rule. Two of the lists pin the
-theorems `Elements.CirclesCut.cut_point` and `Elements.CirclesCut.of_meet`, which this file
-proved until 26 October 2026; moving them into `Elements` changed no list. Circle 2 and
-Circle 3 are theorems since 19 and 24 October, and Circle 1 since 26 October 2026, all three
-proved after III.2, so no list can show them; no bridge uses Circle 2 or Circle 3, and five
-of the seven lists showed Circle 1 while it was an axiom. All seven bridge lists
-include `exists_centre`, and each bridge reaches III.1 through III.8, which takes its centre
-by III.1's construction (`Prop1.of_circle`) since 26 October 2026 (#547); every axiom
-`Prop1.of_circle` rests on was in the lists already, so none changed. `centre_unique` is a
-theorem since axiom wave one, so no list here shows a call to it. Nothing in this file
-enters the certificate.
+These pins are renewed from Lean after the circle migration of 14 November 2026 and the
+restatement of cutting and touching at the point on the same day, and again when Metric 1
+was taken whole (`len_eq_zero_iff`). The bridges use the
+proved combined III.5/6, III.7/8 and III.10; the audits of contact use III.11 to III.13.
+No pin contains the removed circle-identity axiom. The statements of the audits read difference
+through
+`SameCircle`; their names are retained to keep the comparison inspectable.
 -/
 
 /--
@@ -152,47 +155,25 @@ info: 'Audit.III_5_today' depends on axioms: [propext,
  Elements.Postulate1,
  Elements.Postulate2,
  Elements.Postulate3,
- Elements.Postulate4,
  Quot.sound,
  Elements.Tacit.add_assoc,
  Elements.Tacit.add_comm,
  Elements.Tacit.add_lt_add_right,
  Elements.Tacit.add_zero,
- Elements.Tacit.angle_add_of_inside,
- Elements.Tacit.angle_eq_of_same_rays,
- Elements.Tacit.angle_symm,
- Elements.Tacit.area_add_of_between,
- Elements.Tacit.area_congruent,
- Elements.Tacit.area_degenerate,
- Elements.Tacit.area_eq_zero_of_on_line,
- Elements.Tacit.area_rotate,
  Elements.Tacit.between_cases,
  Elements.Tacit.between_symm,
- Elements.Tacit.circle_eq,
- Elements.Tacit.circles_meet,
- Elements.Tacit.circles_meet_same_side,
- Elements.Tacit.exists_centre,
  Elements.Tacit.exists_point,
  Elements.Tacit.exists_point_inside_circle,
- Elements.Tacit.exists_point_on_line,
  Elements.Tacit.len_add_of_between,
- Elements.Tacit.len_self,
+ Elements.Tacit.len_eq_zero_iff,
  Elements.Tacit.len_symm,
  Elements.Tacit.line_circle_between,
- Elements.Tacit.line_circle_beyond,
- Elements.Tacit.line_unique,
- Elements.Tacit.lines_meet_of_opposite_sides,
+ Elements.Tacit.line_leaves_circle,
  Elements.Tacit.lt_irrefl,
  Elements.Tacit.lt_trans,
  Elements.Tacit.lt_trichotomy,
  Elements.Tacit.not_between_of_between,
- Elements.Tacit.not_lt_zero,
- Elements.Tacit.not_on_line_of_same_side,
- Elements.Tacit.pasch2,
- Elements.Tacit.radius_ne_zero,
- Elements.Tacit.same_ray_of_angle_eq_zero,
- Elements.Tacit.same_side_trans,
- Elements.Tacit.superposition]
+ Elements.Tacit.not_lt_zero]
 -/
 #guard_msgs in
 #print axioms Audit.III_5_today
@@ -214,13 +195,10 @@ info: 'Audit.III_6_today' depends on axioms: [propext,
  Elements.Tacit.angle_eq_of_same_rays,
  Elements.Tacit.angle_symm,
  Elements.Tacit.area_add_of_between,
- Elements.Tacit.area_congruent,
- Elements.Tacit.area_degenerate,
- Elements.Tacit.area_eq_zero_of_on_line,
+ Elements.Tacit.area_eq_zero_of_collinear,
  Elements.Tacit.area_rotate,
  Elements.Tacit.between_cases,
  Elements.Tacit.between_symm,
- Elements.Tacit.circle_eq,
  Elements.Tacit.circles_meet,
  Elements.Tacit.circles_meet_same_side,
  Elements.Tacit.exists_centre,
@@ -228,10 +206,10 @@ info: 'Audit.III_6_today' depends on axioms: [propext,
  Elements.Tacit.exists_point_inside_circle,
  Elements.Tacit.exists_point_on_line,
  Elements.Tacit.len_add_of_between,
- Elements.Tacit.len_self,
+ Elements.Tacit.len_eq_zero_iff,
  Elements.Tacit.len_symm,
  Elements.Tacit.line_circle_between,
- Elements.Tacit.line_circle_beyond,
+ Elements.Tacit.line_leaves_circle,
  Elements.Tacit.line_unique,
  Elements.Tacit.lines_meet_of_opposite_sides,
  Elements.Tacit.lt_irrefl,
@@ -241,7 +219,6 @@ info: 'Audit.III_6_today' depends on axioms: [propext,
  Elements.Tacit.not_lt_zero,
  Elements.Tacit.not_on_line_of_same_side,
  Elements.Tacit.pasch2,
- Elements.Tacit.radius_ne_zero,
  Elements.Tacit.same_ray_of_angle_eq_zero,
  Elements.Tacit.same_side_trans,
  Elements.Tacit.superposition]
@@ -266,13 +243,10 @@ info: 'Audit.III_11_today' depends on axioms: [propext,
  Elements.Tacit.angle_eq_of_same_rays,
  Elements.Tacit.angle_symm,
  Elements.Tacit.area_add_of_between,
- Elements.Tacit.area_congruent,
- Elements.Tacit.area_degenerate,
- Elements.Tacit.area_eq_zero_of_on_line,
+ Elements.Tacit.area_eq_zero_of_collinear,
  Elements.Tacit.area_rotate,
  Elements.Tacit.between_cases,
  Elements.Tacit.between_symm,
- Elements.Tacit.circle_eq,
  Elements.Tacit.circles_meet,
  Elements.Tacit.circles_meet_same_side,
  Elements.Tacit.exists_centre,
@@ -280,10 +254,10 @@ info: 'Audit.III_11_today' depends on axioms: [propext,
  Elements.Tacit.exists_point_inside_circle,
  Elements.Tacit.exists_point_on_line,
  Elements.Tacit.len_add_of_between,
- Elements.Tacit.len_self,
+ Elements.Tacit.len_eq_zero_iff,
  Elements.Tacit.len_symm,
  Elements.Tacit.line_circle_between,
- Elements.Tacit.line_circle_beyond,
+ Elements.Tacit.line_leaves_circle,
  Elements.Tacit.line_unique,
  Elements.Tacit.lines_meet_of_opposite_sides,
  Elements.Tacit.lt_irrefl,
@@ -293,7 +267,6 @@ info: 'Audit.III_11_today' depends on axioms: [propext,
  Elements.Tacit.not_lt_zero,
  Elements.Tacit.not_on_line_of_same_side,
  Elements.Tacit.pasch2,
- Elements.Tacit.radius_ne_zero,
  Elements.Tacit.same_ray_of_angle_eq_zero,
  Elements.Tacit.same_side_trans,
  Elements.Tacit.superposition]
@@ -318,13 +291,10 @@ info: 'Audit.III_13_today' depends on axioms: [propext,
  Elements.Tacit.angle_eq_of_same_rays,
  Elements.Tacit.angle_symm,
  Elements.Tacit.area_add_of_between,
- Elements.Tacit.area_congruent,
- Elements.Tacit.area_degenerate,
- Elements.Tacit.area_eq_zero_of_on_line,
+ Elements.Tacit.area_eq_zero_of_collinear,
  Elements.Tacit.area_rotate,
  Elements.Tacit.between_cases,
  Elements.Tacit.between_symm,
- Elements.Tacit.circle_eq,
  Elements.Tacit.circles_meet,
  Elements.Tacit.circles_meet_same_side,
  Elements.Tacit.exists_centre,
@@ -332,10 +302,10 @@ info: 'Audit.III_13_today' depends on axioms: [propext,
  Elements.Tacit.exists_point_inside_circle,
  Elements.Tacit.exists_point_on_line,
  Elements.Tacit.len_add_of_between,
- Elements.Tacit.len_self,
+ Elements.Tacit.len_eq_zero_iff,
  Elements.Tacit.len_symm,
  Elements.Tacit.line_circle_between,
- Elements.Tacit.line_circle_beyond,
+ Elements.Tacit.line_leaves_circle,
  Elements.Tacit.line_unique,
  Elements.Tacit.lines_meet_of_opposite_sides,
  Elements.Tacit.lt_irrefl,
@@ -345,7 +315,6 @@ info: 'Audit.III_13_today' depends on axioms: [propext,
  Elements.Tacit.not_lt_zero,
  Elements.Tacit.not_on_line_of_same_side,
  Elements.Tacit.pasch2,
- Elements.Tacit.radius_ne_zero,
  Elements.Tacit.same_ray_of_angle_eq_zero,
  Elements.Tacit.same_side_trans,
  Elements.Tacit.superposition]
@@ -370,13 +339,10 @@ info: 'Elements.CirclesCut.cut_point' depends on axioms: [propext,
  Elements.Tacit.angle_eq_of_same_rays,
  Elements.Tacit.angle_symm,
  Elements.Tacit.area_add_of_between,
- Elements.Tacit.area_congruent,
- Elements.Tacit.area_degenerate,
- Elements.Tacit.area_eq_zero_of_on_line,
+ Elements.Tacit.area_eq_zero_of_collinear,
  Elements.Tacit.area_rotate,
  Elements.Tacit.between_cases,
  Elements.Tacit.between_symm,
- Elements.Tacit.circle_eq,
  Elements.Tacit.circles_meet,
  Elements.Tacit.circles_meet_same_side,
  Elements.Tacit.exists_centre,
@@ -384,10 +350,10 @@ info: 'Elements.CirclesCut.cut_point' depends on axioms: [propext,
  Elements.Tacit.exists_point_inside_circle,
  Elements.Tacit.exists_point_on_line,
  Elements.Tacit.len_add_of_between,
- Elements.Tacit.len_self,
+ Elements.Tacit.len_eq_zero_iff,
  Elements.Tacit.len_symm,
  Elements.Tacit.line_circle_between,
- Elements.Tacit.line_circle_beyond,
+ Elements.Tacit.line_leaves_circle,
  Elements.Tacit.line_unique,
  Elements.Tacit.lines_meet_of_opposite_sides,
  Elements.Tacit.lt_irrefl,
@@ -397,7 +363,6 @@ info: 'Elements.CirclesCut.cut_point' depends on axioms: [propext,
  Elements.Tacit.not_lt_zero,
  Elements.Tacit.not_on_line_of_same_side,
  Elements.Tacit.pasch2,
- Elements.Tacit.radius_ne_zero,
  Elements.Tacit.same_ray_of_angle_eq_zero,
  Elements.Tacit.same_side_trans,
  Elements.Tacit.superposition]
@@ -422,13 +387,10 @@ info: 'Elements.CirclesCut.of_meet' depends on axioms: [propext,
  Elements.Tacit.angle_eq_of_same_rays,
  Elements.Tacit.angle_symm,
  Elements.Tacit.area_add_of_between,
- Elements.Tacit.area_congruent,
- Elements.Tacit.area_degenerate,
- Elements.Tacit.area_eq_zero_of_on_line,
+ Elements.Tacit.area_eq_zero_of_collinear,
  Elements.Tacit.area_rotate,
  Elements.Tacit.between_cases,
  Elements.Tacit.between_symm,
- Elements.Tacit.circle_eq,
  Elements.Tacit.circles_meet,
  Elements.Tacit.circles_meet_same_side,
  Elements.Tacit.exists_centre,
@@ -436,10 +398,10 @@ info: 'Elements.CirclesCut.of_meet' depends on axioms: [propext,
  Elements.Tacit.exists_point_inside_circle,
  Elements.Tacit.exists_point_on_line,
  Elements.Tacit.len_add_of_between,
- Elements.Tacit.len_self,
+ Elements.Tacit.len_eq_zero_iff,
  Elements.Tacit.len_symm,
  Elements.Tacit.line_circle_between,
- Elements.Tacit.line_circle_beyond,
+ Elements.Tacit.line_leaves_circle,
  Elements.Tacit.line_unique,
  Elements.Tacit.lines_meet_of_opposite_sides,
  Elements.Tacit.lt_irrefl,
@@ -449,7 +411,6 @@ info: 'Elements.CirclesCut.of_meet' depends on axioms: [propext,
  Elements.Tacit.not_lt_zero,
  Elements.Tacit.not_on_line_of_same_side,
  Elements.Tacit.pasch2,
- Elements.Tacit.radius_ne_zero,
  Elements.Tacit.same_ray_of_angle_eq_zero,
  Elements.Tacit.same_side_trans,
  Elements.Tacit.superposition]
@@ -474,13 +435,10 @@ info: 'Audit.within_point' depends on axioms: [propext,
  Elements.Tacit.angle_eq_of_same_rays,
  Elements.Tacit.angle_symm,
  Elements.Tacit.area_add_of_between,
- Elements.Tacit.area_congruent,
- Elements.Tacit.area_degenerate,
- Elements.Tacit.area_eq_zero_of_on_line,
+ Elements.Tacit.area_eq_zero_of_collinear,
  Elements.Tacit.area_rotate,
  Elements.Tacit.between_cases,
  Elements.Tacit.between_symm,
- Elements.Tacit.circle_eq,
  Elements.Tacit.circles_meet,
  Elements.Tacit.circles_meet_same_side,
  Elements.Tacit.exists_centre,
@@ -488,10 +446,10 @@ info: 'Audit.within_point' depends on axioms: [propext,
  Elements.Tacit.exists_point_inside_circle,
  Elements.Tacit.exists_point_on_line,
  Elements.Tacit.len_add_of_between,
- Elements.Tacit.len_self,
+ Elements.Tacit.len_eq_zero_iff,
  Elements.Tacit.len_symm,
  Elements.Tacit.line_circle_between,
- Elements.Tacit.line_circle_beyond,
+ Elements.Tacit.line_leaves_circle,
  Elements.Tacit.line_unique,
  Elements.Tacit.lines_meet_of_opposite_sides,
  Elements.Tacit.lt_irrefl,
@@ -501,7 +459,6 @@ info: 'Audit.within_point' depends on axioms: [propext,
  Elements.Tacit.not_lt_zero,
  Elements.Tacit.not_on_line_of_same_side,
  Elements.Tacit.pasch2,
- Elements.Tacit.radius_ne_zero,
  Elements.Tacit.same_ray_of_angle_eq_zero,
  Elements.Tacit.same_side_trans,
  Elements.Tacit.superposition]
@@ -511,23 +468,11 @@ info: 'Audit.within_point' depends on axioms: [propext,
 
 /-! ## What III.5 and III.6 rest on
 
-The pins from the staged proofs followed them home. Since 26 October 2026 they list
-Definition I.15, Postulates 1 and 3 and 12 tacit rules for III.5, and 16 for III.6, whose
-`centre_inside`, for contact without, adds Points 8, Intersections 4, `len_symm` and
-`lt_trans`. Our radius rule (`Elements.Tacit.radius_ne_zero`) is among them, and neither
-Diagram-segment 2 (`Elements.Tacit.circle_eq`) nor Circle 1
-(`Elements.Tacit.between_of_inside_chord`) is. From the second axiom retirement (proved on
-19 October 2026) until then, the proved rules the proofs use, such as `centre_inside`
-beneath Book Zero's `ne_of_centre_of_on`, rested on both, and on Postulate 3, to show that a
-radius is never nothing (`RuleProofs.Circle.radius_ne_zero`); that lemma now takes it from
-the radius rule, and Postulate 3 enters through Metric 1, proved from the rule, and, for
-III.6, through `RuleProofs.Circle.length_pos` beneath `centre_inside`. So the pins
-show again that the proofs avoid Circle 4, a theorem whose proof uses `circle_eq`. They
-check the names of these two declarations' axioms, and the build fails if an admitted proof
-(`sorry`) enters. Circle 2 and Circle 3, theorems since 19 and 24 October 2026, and
-Circle 1, a theorem since 26 October 2026, all three proved after III.2, cannot appear
-here; the certificate shows that neither proof uses them, for neither cites III.2, as a
-use of any of them would make it.
+III.5 and III.6 are stated with cutting and touching at the point. Each is proved by
+Euclid's line from the supposed common centre: Definition I.15, Postulates 1 and 3, and the
+line, length and order rules, Metric 1 (`len_eq_zero_iff`) among them, by which a radius is
+something (`radius_ne_zero`, an assumption until 14 November 2026). The combined theorem
+`Prop6.combined` is III.5 and III.6 taken together, proved after III.6 from them.
 -/
 
 /--
@@ -535,20 +480,27 @@ info: 'Elements.BookIII.Prop5' depends on axioms: [propext,
  Classical.choice,
  Elements.Definition15,
  Elements.Postulate1,
+ Elements.Postulate2,
  Elements.Postulate3,
  Quot.sound,
+ Elements.Tacit.add_assoc,
  Elements.Tacit.add_comm,
  Elements.Tacit.add_lt_add_right,
  Elements.Tacit.add_zero,
+ Elements.Tacit.between_cases,
  Elements.Tacit.between_symm,
+ Elements.Tacit.exists_point,
+ Elements.Tacit.exists_point_inside_circle,
  Elements.Tacit.len_add_of_between,
- Elements.Tacit.len_self,
- Elements.Tacit.line_circle_beyond,
+ Elements.Tacit.len_eq_zero_iff,
+ Elements.Tacit.len_symm,
+ Elements.Tacit.line_circle_between,
+ Elements.Tacit.line_leaves_circle,
  Elements.Tacit.lt_irrefl,
+ Elements.Tacit.lt_trans,
  Elements.Tacit.lt_trichotomy,
  Elements.Tacit.not_between_of_between,
- Elements.Tacit.not_lt_zero,
- Elements.Tacit.radius_ne_zero]
+ Elements.Tacit.not_lt_zero]
 -/
 #guard_msgs in
 #print axioms Elements.BookIII.Prop5
@@ -558,24 +510,26 @@ info: 'Elements.BookIII.Prop6' depends on axioms: [propext,
  Classical.choice,
  Elements.Definition15,
  Elements.Postulate1,
+ Elements.Postulate2,
  Elements.Postulate3,
  Quot.sound,
+ Elements.Tacit.add_assoc,
  Elements.Tacit.add_comm,
  Elements.Tacit.add_lt_add_right,
  Elements.Tacit.add_zero,
+ Elements.Tacit.between_cases,
  Elements.Tacit.between_symm,
  Elements.Tacit.exists_point_inside_circle,
  Elements.Tacit.len_add_of_between,
- Elements.Tacit.len_self,
+ Elements.Tacit.len_eq_zero_iff,
  Elements.Tacit.len_symm,
  Elements.Tacit.line_circle_between,
- Elements.Tacit.line_circle_beyond,
+ Elements.Tacit.line_leaves_circle,
  Elements.Tacit.lt_irrefl,
  Elements.Tacit.lt_trans,
  Elements.Tacit.lt_trichotomy,
  Elements.Tacit.not_between_of_between,
- Elements.Tacit.not_lt_zero,
- Elements.Tacit.radius_ne_zero]
+ Elements.Tacit.not_lt_zero]
 -/
 #guard_msgs in
 #print axioms Elements.BookIII.Prop6

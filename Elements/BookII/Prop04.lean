@@ -12,6 +12,7 @@ import Elements.BookI.Prop34
 import Elements.BookI.Prop43
 import Elements.BookI.Prop46
 import Elements.BookI.HelpersParallels
+import Elements.BookI.HelpersRules
 
 /-!
 # Book II, Proposition 4
@@ -37,9 +38,7 @@ theorem Prop4 {A B C : Point} (hACB : Between A C B) :
   -- I say that the square on AB is equal to the squares on AC, CB and twice the rectangle
   -- contained by AC, CB.
   -- For let the square ADEB be described on AB, [I. 46]
-  obtain ⟨P, hP, -⟩ := exists_off_line hAB []
-  obtain ⟨D, E, hsq, hD, hE⟩ := BookI.Prop46 hAB hP
-  obtain ⟨hp, hADEB⟩ := Square.described hsq hD hE
+  obtain ⟨D, E, hsq, hp, hADEB⟩ := Square.on hAB
   -- let BD be joined;
   have hBADE : Parallelogram B A D E := hp.rotate.rotate.rotate
   have hBD : B ≠ D := hBADE.triangle.ne₁₃
@@ -60,7 +59,8 @@ theorem Prop4 {A B C : Point} (hACB : Between A C B) :
   have hG_BD : OnLine G BD := on_line_of_between_ends hBGD hB_BD hD_BD
   have hGD : G ≠ D := ne_of_between (between_symm hBGD) |>.symm
   have hC_BD : ¬ OnLine C BD := fun h =>
-    hBADE.triangle.off_line hB_BD ((line_unique (ne_of_between hBCA) hB_AB hC_AB hB_BD h) ▸ hA_AB) hD_BD
+    hBADE.triangle.off_line hB_BD
+      ((line_unique (ne_of_between hBCA) hB_AB hC_AB hB_BD h) ▸ hA_AB) hD_BD
   have hCA : SameSideOf C A G D :=
     SameSideOf.of_line hGD hG_BD hD_BD (pasch2 hBCA hB_BD hC_BD)
   -- the exterior angle CGB is equal to the interior and opposite angle ADB. [I. 29]
@@ -102,7 +102,7 @@ theorem Prop4 {A B C : Point} (hACB : Between A C B) :
   -- But the angle KBC is right;
   have hKBC : ∠ K B C = ∟ := by
     rw [angle_eq_of_onRay (OnRay.of_between (between_symm hEKB)) (OnRay.of_between hBCA)]
-    exact hsq.2.2.2.2.2.2
+    exact hsq.2.2.2.2.2.2.1
   -- therefore the angle BCG is also right,
   have hBCG : ∠ B C G = ∟ := by
     rw [hKBC, add_comm] at h29'
@@ -118,7 +118,10 @@ theorem Prop4 {A B C : Point} (hACB : Between A C B) :
     ⟨hBCG, hCGK, hGKB, hKBC⟩
   -- and it was also proved equilateral;
   -- therefore it is a square;
-  have hCK : Square C G K B := ⟨hequil.1, hequil.2.1, hequil.2.2, hright⟩
+  have hCK : Square C G K B := Square.iff_figure.mpr
+    ⟨⟨hequil.1, hequil.2.1, hequil.2.2, hright⟩, hBCGK.rotate.sameSideOf,
+      hBCGK.rotate.rotate.sameSideOf, hBCGK.rotate.rotate.rotate.sameSideOf,
+      hBCGK.sameSideOf⟩
   -- and it is described on CB.
   have hsq₁ : quadArea B C G K = sq C B := by
     rw [← hBCGK.quadArea_rotate, hCK.eq_sq hBCGK.rotate, sq_congr hBC_CG.symm]
@@ -138,7 +141,7 @@ theorem Prop4 {A B C : Point} (hACB : Between A C B) :
     rw [hsq₂, hsq₁]
   -- Now, since AG is equal to GE,
   have h43 : quadArea C A H G = quadArea K G F E :=
-    BookI.Prop43 hBADE hBGD hBCA hAHD hDFE hEKB hBCGK hGHDF
+    BookI.Prop43.special hBADE hBGD hBCA hAHD hDFE hEKB hBCGK hGHDF
   -- and AG is the rectangle AC, CB, for GC is equal to CB,
   have hAG : quadArea C A H G = rect A C C B := by
     have hG_AB : ¬ OnLine G AB := fun hG =>

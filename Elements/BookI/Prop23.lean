@@ -28,14 +28,13 @@ open Tacit
 
 /-- On a given straight line and at a point on it to construct a rectilineal angle equal to a given
 rectilineal angle. -/
-theorem Prop23 {A B C D E P : Point} (hAB : A ≠ B) (hDCE : Triangle D C E) (hP : ¬ Collinear A B P) :
+theorem Prop23 {A B C D E P : Point} (hAB : A ≠ B) (hDCE : Triangle D C E)
+    (hP : ¬ Collinear A B P) :
     ∃ F G : Point, OnRay G A B ∧ SameSideOf F P A B ∧ ∠ F A G = ∠ D C E := by
   -- Let AB be the given straight line, A the point on it, and the angle DCE the given
   -- rectilineal angle;
   /- The given angle comes as the triangle DCE: its arms CD, CE are two straight
-     lines through C, not one, so it is a true rectilineal angle. We shall need the
-     straight line AB itself, to see that the angle we build is not flat either. -/
-  obtain ⟨AB, hA_AB, hB_AB⟩ := Postulate1 A B hAB
+     lines through C, not one, so it is a true rectilineal angle. -/
   -- thus it is required to construct on the given straight line AB, and at the point A on it,
   -- a rectilineal angle equal to the given rectilineal angle DCE.
   /- We build the angle on the ray from A through B, and on the side of AB where P
@@ -46,9 +45,8 @@ theorem Prop23 {A B C D E P : Point} (hAB : A ≠ B) (hDCE : Triangle D C E) (hP
      take those. Any others would do as well: an angle depends only on its two rays
      (`angle_eq_of_onRay` in Book Zero). -/
   -- let DE be joined,
-  /- Our proof uses only the points D and E; the straight line DE is drawn in the
-     figure, for the eye. Joined, it closes the triangle DCE, whose three sides are
-     the three straight lines that I.22 is about to take. -/
+  /- DE is joined by Postulate 1 in `Prop20` below. The three sides of the
+     given triangle DCE are the three straight lines that I.22 is about to take. -/
   -- and out of three straight lines which are equal to the three straight lines CD, DE, CE let
   -- the triangle AFG be constructed in such a way that CD is equal to AF, CE to AG, and
   -- further DE to FG. [I. 22]
@@ -72,14 +70,8 @@ theorem Prop23 {A B C D E P : Point} (hAB : A ≠ B) (hDCE : Triangle D C E) (hP
      provide it. -/
   obtain ⟨G, F, hG, hF, hFA_CD, hAG_CE, hGF_DE⟩ :=
     Prop22 (A₁ := C) (A₂ := D) (B₁ := C) (B₂ := E) (C₁ := D) (C₂ := E) h₁ h₂ h₃ hAB hP
-  /- Euclid calls AFG a triangle, and I.8 will need it to be one. G is on the
-     straight line AB (a point of the ray from A through B, so not A itself), and F,
-     being on one side of AB, is off it (`OnRay.onLine`, `SameSideOf.triangle`,
-     `Triangle.off_line`, `Triangle.of_line` in Book Zero). -/
-  have hG_AB : OnLine G AB := hG.onLine hA_AB hB_AB
-  have hA_G : A ≠ G := hG.2.1.symm
-  have hF_AB : ¬ OnLine F AB := hF.triangle.off_line hA_AB hB_AB
-  have hAFG : Triangle A F G := (Triangle.of_line hA_AB hG_AB hA_G hF_AB).acb
+  /- Euclid calls AFG a triangle, and I.8 will need it to be one (`Triangle.of_onRay`). -/
+  have hAFG : Triangle A F G := (hF.triangle.of_onRay hG).acb
   -- Then, since the two sides DC, CE are equal to the two sides FA, AG respectively,
   have hCD_AF : ‖C D‖ = ‖A F‖ := hFA_CD.symm.trans (len_symm F A)
   have hCE_AG : ‖C E‖ = ‖A G‖ := hAG_CE.symm

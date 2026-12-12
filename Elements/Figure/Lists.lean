@@ -76,18 +76,6 @@ theorem split_last {α : Type} (ps : List α) (h : ps ≠ []) :
   · exact False.elim (h he)
   · exact ⟨us, V, by simpa using he⟩
 
-/-- Reading a list from a later point is a rotation. -/
-theorem rotate_split {α : Type} {ps us vs : List α} (he : ps = us ++ vs) (hv : vs ≠ [])
-    (hlen : 2 ≤ ps.length) : ps.rotateLeft us.length = vs ++ us := by
-  have hlt : us.length < ps.length := by
-    rw [he, List.length_append]
-    have : vs.length ≠ 0 := fun h0 => hv (List.eq_nil_of_length_eq_zero h0)
-    omega
-  unfold List.rotateLeft
-  dsimp only
-  split
-  · omega
-  · rw [Nat.mod_eq_of_lt hlt, he, List.drop_left, List.take_left]
 
 /-- A rotation of a rotation is a rotation. -/
 theorem rotate_compose {α : Type} {cs pre post l₁ l₂ : List α} (hc : cs = pre ++ post)
@@ -98,7 +86,7 @@ theorem rotate_compose {α : Type} {cs pre post l₁ l₂ : List α} (hc : cs = 
   · exact ⟨pre ++ l₁, c', by rw [hc, h₁]; simp, by rw [h₂]; simp⟩
 
 /-- A list of values of a partial map has no repetition, when no two members take one value. -/
-theorem nodup_filterMap_of {α β : Type} (f : α → Option β) : ∀ l : List α,
+theorem nodup_filter_map_of {α β : Type} (f : α → Option β) : ∀ l : List α,
     l.Pairwise (fun a b => ∀ x, f a = some x → f b ≠ some x) → (l.filterMap f).Nodup
   | [], _ => List.nodup_nil
   | a :: l, h => by
@@ -106,15 +94,15 @@ theorem nodup_filterMap_of {α β : Type} (f : α → Option β) : ∀ l : List 
     cases hfa : f a with
     | none =>
       simp only [List.filterMap_cons, hfa]
-      exact nodup_filterMap_of f l h.2
+      exact nodup_filter_map_of f l h.2
     | some x =>
       simp only [List.filterMap_cons, hfa]
-      refine List.nodup_cons.mpr ⟨fun hx => ?_, nodup_filterMap_of f l h.2⟩
+      refine List.nodup_cons.mpr ⟨fun hx => ?_, nodup_filter_map_of f l h.2⟩
       obtain ⟨b, hb, hfb⟩ := List.mem_filterMap.mp hx
       exact h.1 b hb x hfa hfb
 
 /-- Lists joined end to end have no repetition, when none has and no two share a member. -/
-theorem nodup_flatMap_of {α β : Type} (f : α → List β) : ∀ l : List α,
+theorem nodup_flat_map_of {α β : Type} (f : α → List β) : ∀ l : List α,
     (∀ a ∈ l, (f a).Nodup) → l.Pairwise (fun a b => ∀ x, x ∈ f a → x ∉ f b) →
       (l.flatMap f).Nodup
   | [], _, _ => List.nodup_nil
@@ -122,7 +110,7 @@ theorem nodup_flatMap_of {α β : Type} (f : α → List β) : ∀ l : List α,
     rw [List.pairwise_cons] at h₂
     rw [List.flatMap_cons, List.nodup_append]
     refine ⟨h₁ a List.mem_cons_self,
-      nodup_flatMap_of f l (fun b hb => h₁ b (List.mem_cons_of_mem _ hb)) h₂.2, ?_⟩
+      nodup_flat_map_of f l (fun b hb => h₁ b (List.mem_cons_of_mem _ hb)) h₂.2, ?_⟩
     intro x hx y hy hxy
     subst hxy
     obtain ⟨b, hb, hxb⟩ := List.mem_flatMap.mp hy
@@ -302,7 +290,7 @@ theorem count_split_some {α : Type} (pre post : List (Option α)) (a : α) :
 /-! ## Counting the members that pass a test -/
 
 /-- Splitting a count by a second test. -/
-theorem countP_and_add {α : Type} (l : List α) (P Q : α → Prop) [DecidablePred P]
+theorem count_p_and_add {α : Type} (l : List α) (P Q : α → Prop) [DecidablePred P]
     [DecidablePred Q] :
     l.countP (fun x => decide (P x ∧ Q x)) + l.countP (fun x => decide (P x ∧ ¬ Q x)) =
       l.countP (fun x => decide (P x)) := by
@@ -315,14 +303,14 @@ theorem countP_and_add {α : Type} (l : List α) (P Q : α → Prop) [DecidableP
         ite_false] <;> omega
 
 /-- A test passed only by one member of a list of distinct members counts at most one. -/
-theorem countP_le_one {α : Type} {p : α → Bool} {x : α} :
+theorem count_p_le_one {α : Type} {p : α → Bool} {x : α} :
     ∀ {l : List α}, l.Nodup → (∀ z ∈ l, p z = true → z = x) → l.countP p ≤ 1
   | [], _, _ => Nat.zero_le _
   | a :: l, hnd, h => by
     rw [List.nodup_cons] at hnd
     rw [List.countP_cons]
     cases ha : p a
-    · have := countP_le_one hnd.2 (fun z hz => h z (List.mem_cons_of_mem _ hz))
+    · have := count_p_le_one hnd.2 (fun z hz => h z (List.mem_cons_of_mem _ hz))
       simp only [Bool.false_eq_true, ite_false]
       omega
     · have hax := h a List.mem_cons_self ha
@@ -334,19 +322,7 @@ theorem countP_le_one {α : Type} {p : α → Bool} {x : α} :
       simp only [hl, ite_true]
       omega
 
-/-- A test that no two members pass together keeps at most one. -/
-theorem count_le_one {α : Type} (p : α → Bool) : ∀ l : List α,
-    l.Pairwise (fun a b => ¬ (p a = true ∧ p b = true)) → (l.filter p).length ≤ 1
-  | [], _ => by simp
-  | b :: l, h => by
-    rw [List.pairwise_cons] at h
-    simp only [List.filter_cons]
-    by_cases hb : p b = true
-    · have he : l.filter p = [] :=
-        List.filter_eq_nil_iff.mpr fun x hx hpx => h.1 x hx ⟨hb, hpx⟩
-      simp [hb, he]
-    · simp only [hb, Bool.false_eq_true, ↓reduceIte]
-      exact count_le_one p l h.2
+
 
 /-- A filter of a list of distinct members that keeps exactly one of them has length one. -/
 theorem filter_length_one {α : Type} {l : List α} (hnd : l.Nodup) {q : α → Bool} {s : α}
@@ -365,7 +341,7 @@ theorem filter_length_one {α : Type} {l : List α} (hnd : l.Nodup) {q : α → 
   exact hperm.length_eq
 
 /-- A test passed by exactly two distinct members of a list of distinct members counts two. -/
-theorem countP_two {α : Type} {l : List α} (hnd : l.Nodup) {p : α → Bool} {x y : α}
+theorem count_p_two {α : Type} {l : List α} (hnd : l.Nodup) {p : α → Bool} {x y : α}
     (hxy : x ≠ y) (h : ∀ z, (z ∈ l ∧ p z = true) ↔ (z = x ∨ z = y)) : l.countP p = 2 := by
   rw [List.countP_eq_length_filter]
   have hnd' : (l.filter p).Nodup := List.Pairwise.filter p hnd
@@ -379,7 +355,7 @@ theorem countP_two {α : Type} {l : List α} (hnd : l.Nodup) {p : α → Bool} {
   rfl
 
 /-- Two different members of a list passing a test count at least two. -/
-theorem two_le_countP {α : Type} {l : List α} {p : α → Bool} {x y : α} (hx : x ∈ l)
+theorem two_le_count_p {α : Type} {l : List α} {p : α → Bool} {x y : α} (hx : x ∈ l)
     (hy : y ∈ l) (hxy : x ≠ y) (hpx : p x = true) (hpy : p y = true) : 2 ≤ l.countP p := by
   rw [List.countP_eq_length_filter]
   have hsub : [x, y] ⊆ l.filter p := by
@@ -391,7 +367,7 @@ theorem two_le_countP {α : Type} {l : List α} {p : α → Bool} {x y : α} (hx
   exact List.Nodup.length_le_of_subset (by simp [hxy]) hsub
 
 /-- A test that implies another, and fails somewhere the other passes, counts strictly less. -/
-theorem countP_lt {α : Type} {p q : α → Bool} :
+theorem count_p_lt {α : Type} {p q : α → Bool} :
     ∀ {l : List α}, (∀ x ∈ l, p x = true → q x = true) →
       (∃ x ∈ l, q x = true ∧ p x = false) → l.countP p < l.countP q
   | [], _, ⟨_, h, _⟩ => absurd h List.not_mem_nil
@@ -402,7 +378,7 @@ theorem countP_lt {α : Type} {p q : α → Bool} :
     rcases List.mem_cons.mp hx with rfl | hx
     · simp only [hqx, hpx, Bool.false_eq_true, ite_false, ite_true]
       omega
-    · have hlt := countP_lt (fun y hy => hpq y (List.mem_cons_of_mem _ hy)) ⟨x, hx, hqx, hpx⟩
+    · have hlt := count_p_lt (fun y hy => hpq y (List.mem_cons_of_mem _ hy)) ⟨x, hx, hqx, hpx⟩
       cases hpa : p a
       · cases q a <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> omega
       · simp only [hpq a List.mem_cons_self hpa, ite_true]
@@ -410,7 +386,7 @@ theorem countP_lt {α : Type} {p q : α → Bool} :
 
 /-- Two tests agreeing on a list of distinct members, except at one member, which passes the
 first and fails the second, count one more for the first. -/
-theorem countP_succ {α : Type} (p q : α → Bool) :
+theorem count_p_succ {α : Type} (p q : α → Bool) :
     ∀ (l : List α) (s : α), l.Nodup → s ∈ l → p s = true → q s = false →
       (∀ t ∈ l, t ≠ s → p t = q t) → l.countP p = l.countP q + 1
   | [], _, _, hs, _, _, _ => absurd hs List.not_mem_nil
@@ -423,7 +399,7 @@ theorem countP_succ {α : Type} (p q : α → Bool) :
       simp only [List.countP_cons, hp, hq, hl]
       simp
     · have hne : a ≠ s := fun e => hnd.1 (e ▸ hs')
-      have ih := countP_succ p q l s hnd.2 hs' hp hq
+      have ih := count_p_succ p q l s hnd.2 hs' hp hq
         (fun t ht => h t (List.mem_cons_of_mem _ ht))
       simp only [List.countP_cons, h a List.mem_cons_self hne, ih]
       omega
@@ -445,7 +421,7 @@ theorem filter_or_length {α : Type} (p q r : α → Bool) :
 
 /-- Two pairs of tests on each member of a list, the first pair agreeing exactly when the
 second pair agrees, give totals of the same parity. -/
-theorem countP_parity {α : Type} (l : List α) (p q u v : α → Bool)
+theorem count_p_parity {α : Type} (l : List α) (p q u v : α → Bool)
     (h : ∀ x ∈ l, (p x = q x ↔ u x = v x)) :
     (l.countP p + l.countP q) % 2 = (l.countP u + l.countP v) % 2 := by
   induction l with
@@ -482,7 +458,7 @@ theorem count_flip {α : Type} (p q : α → Bool) {a : α} :
 
 /-- Two tests agreeing on all but one member of a list, and disagreeing there: one of the two
 counts is odd. -/
-theorem countP_flip {α : Type} (pre post : List α) (a : α) (p q : α → Bool)
+theorem count_p_flip {α : Type} (pre post : List α) (a : α) (p q : α → Bool)
     (h : ∀ x ∈ pre ++ post, p x = q x) (ha : p a = true ↔ q a = false) :
     (pre ++ a :: post).countP p % 2 = 1 ∨ (pre ++ a :: post).countP q % 2 = 1 := by
   have e1 : pre.countP p = pre.countP q := List.countP_congr fun x hx => by
@@ -569,7 +545,7 @@ theorem sum_regroup {α : Type} (r : α → α → Prop) (f : α → Nat) (D : L
       List.map_cons, List.sum_cons, ih]
 
 /-- A count, as a sum of ones and noughts. -/
-theorem countP_eq_sum {α : Type} (l : List α) (p : α → Prop) [DecidablePred p] :
+theorem count_p_eq_sum {α : Type} (l : List α) (p : α → Prop) [DecidablePred p] :
     l.countP (fun x => decide (p x)) = (l.map fun x => if p x then 1 else 0).sum := by
   induction l with
   | nil => rfl
@@ -578,7 +554,7 @@ theorem countP_eq_sum {α : Type} (l : List α) (p : α → Prop) [DecidablePred
     omega
 
 /-- Counting the members whose number is odd gives the parity of the sum. -/
-theorem countP_odd_sum {α : Type} (l : List α) (p : α → Prop) [DecidablePred p] (f : α → Nat)
+theorem count_p_odd_sum {α : Type} (l : List α) (p : α → Prop) [DecidablePred p] (f : α → Nat)
     (h : ∀ x ∈ l, p x ↔ f x % 2 = 1) :
     l.countP (fun x => decide (p x)) % 2 = (l.map f).sum % 2 := by
   induction l with

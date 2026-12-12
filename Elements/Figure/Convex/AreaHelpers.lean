@@ -5,7 +5,7 @@ import Elements.Figure.Convex.Facts
 
 For step B4 of brief 0013's route (section 8). At each crossing, the four small triangles
 show that changing a diagonal preserves the sum (`area_diagonal_change`). Successive
-changes compare fans based at consecutive corners (`fanArea_rotate`, after the probe of 19
+changes compare fans based at consecutive corners (`fan_area_rotate`, after the probe of 19
 October). David Hilbert's theory of content provides the classical route, which we
 gratefully acknowledge, together with the contributions of Gérard, F. Schur and O. Stolz
 recorded in brief 0006. Here the comparison is between vertex fans; independence from
@@ -32,7 +32,7 @@ noncomputable def fanArea (O : Point) (ps : List Point) : Area :=
   Magnitude.sum ((segments ps).map fun s => △ O s.1 s.2)
 
 /-- Appending A adds the triangle from O to the previous endpoint and A. -/
-theorem fanArea_append (O A C : Point) (ps : List Point) :
+theorem fan_area_append (O A C : Point) (ps : List Point) :
     fanArea O ((C :: ps) ++ [A]) = fanArea O (C :: ps) + △ O (endOf C ps) A := by
   induction ps generalizing C with
   | nil => simp [fanArea, segments, Magnitude.sum, endOf, add_zero, add_comm]
@@ -43,7 +43,7 @@ theorem fanArea_append (O A C : Point) (ps : List Point) :
 
 /-- Moving the fan's corner from A to B exchanges the two end triangles through
 successive diagonal changes. -/
-theorem fanArea_transfer (A B C : Point) (ps : List Point)
+theorem fan_area_transfer (A B C : Point) (ps : List Point)
     (h : ∀ s ∈ segments (C :: ps),
       OppositeSidesOf A s.1 B s.2 ∧ OppositeSidesOf B s.2 A s.1) :
     △ A B C + fanArea A (C :: ps) =
@@ -61,15 +61,15 @@ theorem fanArea_transfer (A B C : Point) (ps : List Point)
 
 /-- When the intervening diagonals cross, the fans based at consecutive corners
 have the same sum. -/
-theorem fanArea_rotate (A B C : Point) (ps : List Point)
+theorem fan_area_rotate (A B C : Point) (ps : List Point)
     (h : ∀ s ∈ segments (C :: ps),
       OppositeSidesOf A s.1 B s.2 ∧ OppositeSidesOf B s.2 A s.1) :
     fanArea A (B :: C :: ps) = fanArea B ((C :: ps) ++ [A]) := by
-  rw [fanArea_append, area_cab B (endOf C ps) A]
-  exact fanArea_transfer A B C ps h
+  rw [fan_area_append, area_cab B (endOf C ps) A]
+  exact fan_area_transfer A B C ps h
 
 /-- Appending a final side adds exactly its triangle to the fan sum. -/
-theorem fanArea_append_pair (O A B : Point) (ps : List Point) :
+theorem fan_area_append_pair (O A B : Point) (ps : List Point) :
     fanArea O (ps ++ [A, B]) = fanArea O (ps ++ [A]) + △ O A B := by
   unfold fanArea
   rw [segments_join ps [B] A]
@@ -78,7 +78,7 @@ theorem fanArea_append_pair (O A B : Point) (ps : List Point) :
 
 /-- Reversing the chain preserves a fan's sum with its apex fixed: each triangle
 has its last two corners exchanged, and the order of addition is reversed. -/
-theorem fanArea_reverse (O : Point) (ps : List Point) :
+theorem fan_area_reverse (O : Point) (ps : List Point) :
     fanArea O ps.reverse = fanArea O ps := by
   induction ps with
   | nil => rfl
@@ -88,12 +88,12 @@ theorem fanArea_reverse (O : Point) (ps : List Point) :
     | cons B ps =>
       rw [List.reverse_cons, List.reverse_cons, List.append_assoc]
       change fanArea O (ps.reverse ++ [B, A]) = △ O A B + fanArea O (B :: ps)
-      rw [fanArea_append_pair]
+      rw [fan_area_append_pair]
       rw [List.reverse_cons] at ih
       rw [ih, area_swap O B A, add_comm]
 
 /-- The outline's fan sum is the fixed-apex sum on the remaining corners. -/
-theorem fanSum_cons (A : Point) (ps : List Point) :
+theorem fan_sum_cons (A : Point) (ps : List Point) :
     fanSum (A :: ps) = fanArea A ps := by
   simp only [fanSum, fan, List.map_map, fanArea, Function.comp_def]
 

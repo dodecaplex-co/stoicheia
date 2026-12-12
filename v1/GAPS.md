@@ -1,0 +1,31 @@
+# Gaps and Environment Limits in `v1 reads`
+
+`V1/Reads.lean` ports the Book I unit-read specification (`SPEC.md` §§1–3, `ref.py`'s `prop_manifest`, and `reads_ledger.py`'s digest-based unit checks) to plain Lean 4 (`leanprover/lean4:v4.35.0`). The following items cannot be computed from a standalone Book I tree alone, or fall outside the `v1 reads` gate:
+
+1. **External Heath scan OCR & PDF digests (`heath:v<V>-p<PPP>`, `scan:v<V>`, `SPEC` 1.10 / 7.4): a required input; `v1 reads` refuses without it.**
+   The Internet Archive DjVu XML and full-volume PDFs (`sources/heath-1908/`) and `reads/heath-1908.lock` are outside the public cut, and so is the store of Heath's page images (`heath-1908-pages/vol1/p*.png`): `v1/book-I-include.txt` lists none of them.
+   - `V1/Reads.lean` implements both the IA DjVu XML+PDF extractor/hasher (`ocr_pages`, `pdf_digest`) and `heath-1908.lock` verification when `--heath DIR` (or `TREE/reads/heath-1908.lock`) is supplied.
+   - When external OCR/PDF/lock inputs are absent (or only a `vol<V>/p<PPP>.png` folder is given), `v1 reads` still derives the exact `heath:` and `scan:` key set from `heath/I/*.md` and cited `vol. N, p. M` references, checks valid 64-hex digests and cross-unit digest equality, and, given a PNG folder, that each page image exists; but it cannot compute those digests, so it never passes: the summary names them (`unchecked_ext=N; external_unchecked: ...`) and the exit is `1`, as the chain's reads controls (E19, E20) refuse them (`external_unchecked`).
+
+2. **External gate rubric (`rubric:gate`, `SPEC` 1.12): a required input; `v1 reads` refuses without it.**
+   `GATE.md` is not carried in the public cut. `V1/Reads.lean` implements full `rubric:gate` verification (text after `\n<!-- PROMPT BODY -->\n`) when `--gate FILE` or `TREE/reads/GATE.md` is supplied; when absent, it enforces key presence, 64-hex format, and cross-unit equality, and never passes (`external_unchecked: rubric:gate`, exit `1`).
+
+3. **Strict `OWNER-SETTLED.tsv` matching and pre-gate-17 rows.**
+   `Base.Regex` now supports inline flags (`(?i)`, `(?s)`, `(?m)`, `(?is:...)`) and lookahead assertions (`(?=...)`, `(?!...)`). `v1 reads` enforces all three strict `OWNER-SETTLED.tsv` conditions for every veto and blocking supply settlement:
+   - `read` (`<folder>@<sha256>`) must equal `gates/<family>/<unit>.answer.sha256`;
+   - `match` must compile cleanly and match the veto's `evidence` (and every finding text behind it) or the supply item's `<id> <need> <for> <blocks>` string;
+   - every `path=sha256` entry in `bound` must match the file bytes on `TREE`.
+   Rows in `OWNER-SETTLED.tsv` bound to older read digests remain bound to those older reads and do not settle newer gate reads (such as gate 17) until re-settled by the owner.
+
+4. **Two-layer (`R_proof` / `R_claims`), template-registry, and book-level extensions (`SPEC` §§4, 9, 10) and commit-history `r354_reads.py` build.**
+   - `ref.py`'s `TEMPLATE_NAMED` tuple is withheld, `Base`/`scripts/render.py` template extraction via Python `ast` is outside the public cut, and `scripts/render.py` is retired for Book I (`R510`: pages and records are data).
+   - `SPEC` §4 whole-book read-set binding and `r354_reads.py` commit-history lookup live outside `v1 reads`'s unit-level Book I verification (`v1 score` checks whole-book reader reports separately).
+
+## Gaps in `v1 chain`
+
+`V1/Chain.lean` evaluates the dependency chain described in `v1/chain/LINKS.toml` (`CHAIN-SPEC.md` §§1–4). `LINKS.toml` gives each edge's status, and the chain summary counts the edges not yet built. Failed or missing edges turn their nodes and downstream nodes red. Timeouts are reported as unchecked; they prevent a green release too. The release passes only when every node is green and no edge timed out. Run on this cut alone, the nodes of items 1 to 3 are red by design: their checks read inputs from outside the tree, which a production run takes only from its flags (the policy also from the running checker's own `policy/`, which the cut's `v1/` does not hold), and this cut holds none of them. Item 4 says what `v1 chain --controls` needs.
+
+1. **The evidence packet and the policy (`--evidence DIR`, `--policy DIR`).** Without them the checks that read them are red, with messages such as `outside input not supplied`, `no policy directory (pass --policy DIR)` and `required outside packet absent`: the unit reads (`read:I.n:claude`, `read:I.n:astra`), their read folders (`readfolder:I.n`, `readfolder:I`) and their clearing (`clear:I.n`); the whole-book reads and their findings (`wholebook:I`, `findings:I`); the rubric (`rubric`), the lint (`lint`), the certificate's assertions (`certificate`), the page of axioms (`axioms-doc`) and the Book Zero audit (`bookzero-audit`); the cut and the cutover (`cut:I`, `cutover`); the process report (`process-ok`); and the release gate (`release:v1`), which says `no evidence packet given (pass --evidence DIR)`. The nodes downstream of them are red too, the book's node `book:I` among them.
+2. **The Heath store (`--heath DIR`).** A production run never reads Heath's page text from the tree. Without the store, `heath_transcription` is red for every unit (`no OCR text store: pass --heath DIR`), and so is `text:I.n`, with every node downstream of it; and `commentary_quotations` is red for every unit whose commentary quotes Heath by volume and page (`no Heath page-text store given (pass --heath DIR holding vol<N>/p<NNN>.txt)`), and so is `commentary:I.n`.
+3. **The gate rubric.** The chain reads it from the evidence packet (`reads/GATE.md`), where the unit reads, their read folders and the rubric's own node bind it; without the packet those nodes are red, as item 1 says.
+4. **The controls' fixtures.** `v1 chain --controls` proves each control of `v1/chain/CONTROLS.toml` on a clean fixture it must find green and a planted-bad one it must find red, both under `v1/testdata/`, which `v1/book-I-include.txt` leaves out of the cut. On the cut alone it finds each control whose fixtures are absent `ABSENT`, and it exits 0 only when every control is `PRESENT`. `v1 chain --release v1` and `v1 tag` prove the controls first in the same way; a production `v1 chain` run without `--release` gives the release gate no controls report, and the gate refuses on `report_absent:controls`.

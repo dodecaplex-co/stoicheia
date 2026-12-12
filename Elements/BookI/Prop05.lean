@@ -14,26 +14,24 @@ namespace Elements.BookI
 
 open Tacit
 
+set_option linter.unusedVariables false in
 /-- In isosceles triangles the angles at the base are equal to one another, and, if the equal
 straight lines be produced further, the angles under the base will be equal to one another. -/
-theorem Prop5 {A B C D E : Point} (hABC : Triangle A B C) (hAB : ‖A B‖ = ‖A C‖)
-    (hD : Between A B D) (hE : Between A C E) :
-    ∠ A B C = ∠ A C B ∧ ∠ C B D = ∠ B C E := by
+theorem Prop5 {A B C : Point} (hABC : Triangle A B C) (hAB : ‖A B‖ = ‖A C‖) :
+    ∠ A B C = ∠ A C B ∧
+      ∀ {D E : Point} (hD : Between A B D) (hE : Between A C E), ∠ C B D = ∠ B C E := by
   -- Let ABC be an isosceles triangle having the side AB equal to the side AC;
   have hA_B : A ≠ B := hABC.ne₁₂
   have hB_C : B ≠ C := hABC.ne₂₃
   have hA_C : A ≠ C := hABC.ne₁₃
-  -- and let the straight lines BD, CE be produced further in a straight line with AB,
-  -- AC. [Post. 2]
-  /- The statement hands us D and E already produced, so this step names AB and AC
-     without producing them. The proof still rests on Postulate 2 through proved rules:
-     `OnRay.between_of_len_lt` below reaches it through `between_of_between_right`.
-     Since ABC is a triangle, C is off AB, and B is off AC. -/
   obtain ⟨AB, hA_AB, hB_AB⟩ := Postulate1 A B hA_B
   obtain ⟨AC, hA_AC, hC_AC⟩ := Postulate1 A C hA_C
   have hC_AB : ¬ OnLine C AB := fun h => hABC ⟨AB, hA_AB, hB_AB, h⟩
   have hB_AC : ¬ OnLine B AC := fun h => hABC ⟨AC, hA_AC, h, hC_AC⟩
-  have hE_AC : OnLine E AC := on_line_of_between hE hA_AC hC_AC
+  -- and let the straight lines BD, CE be produced further in a straight line with AB,
+  -- AC. [Post. 2]
+  obtain ⟨D, -, hD, -⟩ := Postulate2 hA_AB hB_AB hA_B []
+  obtain ⟨E, hE_AC, hE, -⟩ := Postulate2 hA_AC hC_AC hA_C []
   -- I say that the angle ABC is equal to the angle ACB, and the angle CBD to the angle BCE.
   -- Let a point F be taken at random on BD;
   /- At random, but not too far out, for in the next breath AE is "the greater" and
@@ -53,8 +51,13 @@ theorem Prop5 {A B C D E : Point} (hABC : Triangle A B C) (hAB : ‖A B‖ = ‖
   have hG_AC : OnLine G AC := on_line_of_between_ends hAGE hA_AC hE_AC
   have hA_G : A ≠ G := ne_of_between hAGE
   -- and let the straight lines FC, GB be joined. [Post. 1]
-  /- FC and GB are named by their ends, as sides of the triangles AFC and AGB, so
-     nothing is drawn for the joins. -/
+  /- FC and GB are joined by Postulate 1, as Euclid joins them: F, on AB, is not C, which
+     is off it, and G, on AC, is not B. Their incidences put A off FC and GB by line uniqueness,
+     so AFC and AGB are triangles. -/
+  have hF_C : F ≠ C := fun h => hC_AB (h ▸ hF_AB)
+  have hG_B : G ≠ B := fun h => hB_AC (h ▸ hG_AC)
+  obtain ⟨FC, hF_FC, hC_FC⟩ := Postulate1 F C hF_C
+  obtain ⟨GB, hG_GB, hB_GB⟩ := Postulate1 G B hG_B
   -- Then, since AF is equal to AG and AB to AC,
   have hAF_AG : ‖A F‖ = ‖A G‖ := hAG_AF.symm
   -- the two sides FA, AC are equal to the two sides GA, AB, respectively;
@@ -73,17 +76,23 @@ theorem Prop5 {A B C D E : Point} (hABC : Triangle A B C) (hAB : ‖A B‖ = ‖
     rw [angle_onRay_left (OnRay.of_beyond hABF) hA_C.symm, angle_symm hA_B.symm hA_C.symm,
       angle_onRay_left (OnRay.of_beyond hACG) hA_B.symm]
   -- Therefore the base FC is equal to the base GB,
-  have hAFC : Triangle A F C := Triangle.of_line hA_AB hF_AB hA_F hC_AB
-  have hAGB : Triangle A G B := Triangle.of_line hA_AC hG_AC hA_G hB_AC
-  have hI4 := Prop4 hAFC hAGB hAF_AG hAC_AB hFAC_GAB
-  have hFC_GB : ‖F C‖ = ‖G B‖ := hI4.1
   -- and the triangle AFC is equal to the triangle AGB,
-  have : △ A F C = △ A G B := hI4.2.1
   -- and the remaining angles will be equal to the remaining angles respectively, namely those
   -- which the equal sides subtend,
   -- that is, the angle ACF to the angle ABG,
-  have hACF_ABG : ∠ A C F = ∠ A B G := hI4.2.2.2
   -- and the angle AFC to the angle AGB. [I. 4]
+  have hA_FC : ¬ OnLine A FC := by
+    intro hA_FC
+    exact hC_AB (line_unique hA_F hA_FC hF_FC hA_AB hF_AB ▸ hC_FC)
+  have hA_GB : ¬ OnLine A GB := by
+    intro hA_GB
+    exact hB_AC (line_unique hA_G hA_GB hG_GB hA_AC hG_AC ▸ hB_GB)
+  have hAFC : Triangle A F C := (Triangle.of_line hF_FC hC_FC hF_C hA_FC).cab
+  have hAGB : Triangle A G B := (Triangle.of_line hG_GB hB_GB hG_B hA_GB).cab
+  have hI4 := Prop4 hAFC hAGB hAF_AG hAC_AB hFAC_GAB
+  have hFC_GB : ‖F C‖ = ‖G B‖ := hI4.1
+  have : △ A F C = △ A G B := hI4.2.1
+  have hACF_ABG : ∠ A C F = ∠ A B G := hI4.2.2.2
   have hAFC_AGB : ∠ A F C = ∠ A G B := hI4.2.2.1
   -- And, since the whole AF is equal to the whole AG,
   have hAB_BF : ‖A B‖ + ‖B F‖ = ‖A F‖ := len_add_of_between hABF
@@ -98,23 +107,19 @@ theorem Prop5 {A B C D E : Point} (hABC : Triangle A B C) (hAB : ‖A B‖ = ‖
   have hFB_GC : ‖F B‖ = ‖G C‖ := by rw [len_symm F B, hBF_CG, len_symm C G]
   -- and the angle BFC is equal to the angle CGB,
   /- These are the angles AFC and AGB over again, since B lies on FA and C on GA. -/
-  have hF_C : F ≠ C := fun h => hC_AB (h ▸ hF_AB)
-  have hG_B : G ≠ B := fun h => hB_AC (h ▸ hG_AC)
   have hBFC_CGB : ∠ B F C = ∠ C G B := by
     rw [← angle_onRay_left (OnRay.of_beyond (between_symm hABF)) hF_C.symm,
       ← angle_onRay_left (OnRay.of_beyond (between_symm hACG)) hG_B.symm]
     exact hAFC_AGB
   -- while the base BC is common to them;
-  /- Euclid is quoting I.4 ahead of time, as Heath explains: the bases are equal
-     because they are one and the same base. -/
+  /- Euclid is quoting I.4's conclusion, as Heath explains (vol. 1, p. 252): "as
+     the equal bases are here the same base, Euclid naturally substitutes the
+     word 'common' for 'equal.'" -/
   -- therefore the triangle BFC is also equal to the triangle CGB,
-  have hFBC : Triangle F B C :=
-    Triangle.of_line hF_AB hB_AB (ne_of_between (between_symm hABF)) hC_AB
-  have hGCB : Triangle G C B :=
-    Triangle.of_line hG_AC hC_AC (ne_of_between (between_symm hACG)) hB_AC
+  have hFBC : Triangle F B C := (hABC.of_between_beyond hABF).bac
+  have hGCB : Triangle G C B := (hABC.acb.of_between_beyond hACG).bac
   have hI4' := Prop4 hFBC hGCB hFB_GC hFC_GB hBFC_CGB
-  have : △ B F C = △ C G B := by
-    rw [← area_rotate F C B, ← area_swap F B C, hI4'.2.1, area_swap G C B, area_rotate G B C]
+  have : △ B F C = △ C G B := (area_bac B F C).trans (hI4'.2.1.trans (area_bac G C B))
   -- and the remaining angles will be equal to the remaining angles respectively, namely those
   -- which the equal sides subtend;
   -- therefore the angle FBC is equal to the angle GCB,
@@ -147,7 +152,16 @@ theorem Prop5 {A B C D E : Point} (hABC : Triangle A B C) (hAB : ‖A B‖ = ‖
       ← angle_onRay_left (OnRay.of_beyond hCGE) hB_C,
       angle_symm (ne_of_between (between_symm hE)) hB_C]
   -- Therefore etc.
-  exact ⟨hbase, hunder⟩
+  /- Euclid produced the sides to D and E; the statement asks for the angles under
+     the base at any points D', E' of AB, AC produced. D' lies on the ray from B
+     through D, and E' on the ray from C through E (`OnRay.of_between_between`), so
+     the angles CBD', BCE' are the angles CBD, BCE, named through other points of
+     their arms (`angle_onRay_right`). -/
+  refine ⟨hbase, ?_⟩
+  intro D' E' hD' hE'
+  rw [angle_onRay_right (OnRay.of_between_between hD hD') hB_C.symm,
+    angle_onRay_right (OnRay.of_between_between hE hE') hB_C]
+  exact hunder
   -- Q. E. D.
 
 end Elements.BookI

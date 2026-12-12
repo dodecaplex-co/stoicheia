@@ -11,10 +11,11 @@ Below, each of Euclid's sentences is a `--` comment, followed by the Lean that
 carries it out.
 
 There is no figure to build here. Euclid divides the cases ("by means of
-division", says Proclus): if AC is not greater than AB, it is equal to it or
-less, and I.5 and I.18, already proved, each rule one of them out. The Lean
-has no helper of its own; `Prop5.base` hands I.5 the produced sides its
-statement asks for.
+*division*", says Proclus: Heath, vol. 1, p. 285): if AC is not greater than
+AB, it is equal to it or less, and I.5 and I.18, already proved, each rule one
+of them out. The Lean
+has no helper of its own; it cites I.5's first clause, the angles at the base,
+as `Prop5.base`.
 -/
 
 namespace Elements.BookI

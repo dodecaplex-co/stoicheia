@@ -11,6 +11,6 @@
   <!-- Heath's letters -->
   <g font-size="14" fill="#222222" text-anchor="middle">
     <text x="114" y="180.6">A</text><text x="197.2" y="176.7">E</text><text x="354" y="180.6">B</text><text x="55.3" y="96.1">D</text>
-    <text x="69.5" y="240.7">F</text><text x="281" y="61.6">C</text>
+    <text x="170" y="232">F</text><text x="281" y="61.6">C</text>
   </g>
 </svg>

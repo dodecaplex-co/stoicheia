@@ -15,7 +15,7 @@ Steps B0, B5, B6 and C1 to C3 of brief 0013's route to its content theorem: the 
 induction of section 8, route (b), after David Hilbert's theory of content. The words are in
 `Foundations/Figures.lean`. A convex cell is a convex outline taken as a piece of a figure
 (`ConvexCell`); its area is its fan's sum, which does not depend on the corner the fan is
-drawn from (`fanSum_rotate`).
+drawn from (`fan_sum_rotate`).
 
 * **B0.** A triangle is a cell, with the same region and area (`triangle_cell`).
 * **B5.** A corner put in on a side, or a fan drawn from a point of a side, leaves the fan's
@@ -28,8 +28,8 @@ drawn from (`fanSum_rotate`).
   `convex_cut_pieces`, from the helpers of `Cells/CutPieces.lean`. Where the cutting line
   crosses a side, it crosses strictly within it, a crossing at a corner being a case of its
   own; so the cut puts such a crossing in as a corner and measures by the library's
-  `area_cut`, for a point strictly between two others, not by A4's `area_cut_closed`
-  (brief 0013, section 8, "The routes taken", C1).
+  `area_cut`, for a point strictly between two others, not by A4 (brief 0013, section 8,
+  "The routes taken", C1).
 * **C3 and C2.** The section after the cut clips cells by half-planes, for the common part of
   two cells (`convex_intersection`) and for cells that tile a cell (`convex_tiles_area`).
 
@@ -83,12 +83,12 @@ theorem boundary_fan_sum {A B X : Point} {ps : List Point}
     fanSum (X :: ((B :: ps) ++ [A])) = fanSum (A :: B :: ps) := by
   rcases hX with hX | hX | hX
   · subst X
-    rw [fanSum_cons, fanSum_cons, fanArea_append, area_acb A (endOf B ps) A, area_degenerate,
+    rw [fan_sum_cons, fan_sum_cons, fan_area_append, area_acb A (endOf B ps) A, area_degenerate,
       add_zero]
   · subst X
     change fanSum (B :: B :: (ps ++ [A])) = _
     rw [cut_fan_repeat]
-    exact fanSum_rotate h
+    exact fan_sum_rotate h
   · cases ps with
     | nil => have := h.1; simp at this
     | cons C ps =>
@@ -162,13 +162,13 @@ theorem convex_area_ext (P Q : ConvexCell) (h : AgreeOff P.Region Q.Region) :
       rcases Extreme.head_order_unique hp hq' hm' with he | he
       · calc
           fanSum (A :: B :: ps) = fanSum (A :: (vs ++ us)) := congrArg fanSum he
-          _ = fanSum (us ++ A :: vs) := Extreme.fanSum_rotate_prefix us (A :: vs) hq
+          _ = fanSum (us ++ A :: vs) := Extreme.fan_sum_rotate_prefix us (A :: vs) hq
       · calc
           fanSum (A :: B :: ps) = fanSum (A :: (vs ++ us).reverse) := congrArg fanSum he
           _ = fanSum ((vs ++ us).reverse ++ [A]) :=
-            Extreme.fanSum_rotate_prefix (vs ++ us).reverse [A] (by simpa using hq'.reverse)
-          _ = fanSum (A :: (vs ++ us)) := by simpa using fanSum_reverse hq'
-          _ = fanSum (us ++ A :: vs) := Extreme.fanSum_rotate_prefix us (A :: vs) hq
+            Extreme.fan_sum_rotate_prefix (vs ++ us).reverse [A] (by simpa using hq'.reverse)
+          _ = fanSum (A :: (vs ++ us)) := by simpa using fan_sum_reverse hq'
+          _ = fanSum (us ++ A :: vs) := Extreme.fan_sum_rotate_prefix us (A :: vs) hq
 
 /-- A piece of a cell's outline on R's side of a straight line is what the line leaves of
 the cell there. -/
@@ -306,7 +306,7 @@ theorem convex_cut (P : ConvexCell) {L : Line} {A B : Point} (hAB : OppositeSide
     convex_cut_pieces P hAB hA hB
   have rotate (pre post : List Point) (hp : P.corners = pre ++ post) :
       P.area = fanSum (post ++ pre) := by
-    have he := Extreme.fanSum_rotate_prefix pre post (hp ▸ P.convex)
+    have he := Extreme.fan_sum_rotate_prefix pre post (hp ▸ P.convex)
     simpa only [ConvexCell.area, ← hp] using he.symm
   have finish (U V : ConvexCell) (hg : fits U V) (ha : P.area = U.area + V.area) :
       ∃ U V : Cell, Clips P L A U ∧ Clips P L B V ∧
@@ -497,7 +497,7 @@ theorem agree_branch {U U' V V' H : Point → Prop} {ts : List Cell} {g : Cell �
     · exact Or.inr (e₄.mpr ⟨t, ht, hr, hH⟩)
 
 /-- Cells and nothings, all of them nothing, that make up a cell or nothing off finitely many
-straight lines: it is nothing too, and both areas are nothing. -/
+straight lines have its area together: it is nothing too, and both areas are nothing. -/
 theorem tiles_none {D : Cell} {ts : List Cell} (hall : ∀ t ∈ ts, t = none)
     (hag : AgreeOff (fun X => ∃ t ∈ ts, CellRegion t X) (CellRegion D)) :
     Magnitude.sum (ts.map cellArea) = cellArea D := by
@@ -510,13 +510,13 @@ theorem tiles_none {D : Cell} {ts : List Cell} (hall : ∀ t ∈ ts, t = none)
 /-- **The induction on one tile's sides** (brief 0013, section 8, "Content", step 4). A cell
 or nothing D is made up, off finitely many straight lines, of a cell Q and a list of cells or
 nothings, with no point inside two of them; a list of half-planes remains of Q's sides, Q's
-inside is within all of them, and any of the list inside all of them is inside Q. Granted
-content for at most m cells, where the list holds at most m, the area of D is that of Q with
-the list. Cut everything by the first remaining side: beyond it Q is gone, and content for
-at most m cells applies; within it, the induction goes on. When no side remains, the list
-has no inside, and D is Q off finitely many straight lines. -/
+inside is within all of them, and any point inside one of the list and inside all of them is
+inside Q. Granted content for at most m cells, where the list holds at most m, the area of D
+is that of Q with the list. Cut everything by the first remaining side: beyond it Q is gone,
+and content for at most m cells applies; within it, the induction goes on. When no side
+remains, the list has no inside, and D is Q off finitely many straight lines. -/
 theorem tiles_branch (m : Nat)
-    (ih : ∀ (D : Cell) (ts : List Cell), (ts.filterMap id).length ≤ m →
+    (hIh : ∀ (D : Cell) (ts : List Cell), (ts.filterMap id).length ≤ m →
       ts.Pairwise (fun a b => ∀ X : Point, CellCore a X → ¬ CellCore b X) →
       AgreeOff (fun X => ∃ t ∈ ts, CellRegion t X) (CellRegion D) →
       Magnitude.sum (ts.map cellArea) = cellArea D) :
@@ -612,7 +612,7 @@ theorem tiles_branch (m : Nat)
       rw [hQB] at hb
       exact agreeOff_trans (agreeOff_of_iff fun X =>
         ⟨Or.inr, fun h => h.elim (fun h => False.elim h) id⟩) hb
-    have hB := ih (f D).2 (ts.map fun t => (f t).2)
+    have hB := hIh (f D).2 (ts.map fun t => (f t).2)
       (Nat.le_trans (count_map_le _ hB0 ts) hm)
       (List.Pairwise.map _ (fun a b hab X ha hb => hab X (hshB a X ha) (hshB b X hb)) hpw)
       hagB

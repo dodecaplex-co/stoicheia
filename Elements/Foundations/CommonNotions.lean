@@ -56,7 +56,9 @@ theorem CommonNotion4.angle {A B C D E F : Point} (hA : A = D) (hB : B = E) (hC 
     ∠ A B C = ∠ D E F := by
   subst hA; subst hB; subst hC; rfl
 
-/-- **Common Notion 4**, for triangles. -/
+/-- **Common Notion 4**, for triangles whose corners coincide. This is substitution;
+it does not say that a triangle laid down keeps its area. I.4 takes that separate fact
+from the rule of superposition (`Tacit.superposition`), which assumes it. -/
 theorem CommonNotion4.triangle {A B C D E F : Point} (hA : A = D) (hB : B = E) (hC : C = F) :
     △ A B C = △ D E F := by
   subst hA; subst hB; subst hC; rfl

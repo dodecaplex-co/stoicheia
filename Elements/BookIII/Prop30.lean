@@ -38,7 +38,7 @@ theorem Prop30 {A B : Point} {ADB : Circle} (hA : OnCircle A ADB) (hB : OnCircle
   obtain ⟨L, hA_L, hB_L⟩ := Postulate1 A B hAB
   obtain ⟨C, hACB, hAC⟩ := BookI.Prop10 hAB
   have hC_L : OnLine C L := on_line_of_between_ends hACB hA_L hB_L
-  obtain ⟨X, hXP, hX⟩ := BookI.Prop11 hAB ⟨L, hA_L, hB_L, hC_L⟩ hP
+  obtain ⟨X, hXP, hX⟩ := BookI.Prop11.construction hAB ⟨L, hA_L, hB_L, hC_L⟩ hP
   /- CX meets the circumference on P's side at D. C is within the circle
      by III.2, so when XC is produced beyond C to Y, the straight line meets
      the circle at D, beyond C from Y, on X's side (`line_circle_beyond`). -/
@@ -91,7 +91,8 @@ theorem Prop30 {A B : Point} {ADB : Circle} (hA : OnCircle A ADB) (hB : OnCircle
      These are equal, for I.4 gave them, C being on AB, and two of them are less than two
      right angles [I. 17]. -/
   have hbase : ∠ D A B = ∠ A B D := by
-    rw [angle_symm hABD.ne₁₃.symm hAB.symm, ← angle_onRay_left (OnRay.of_between hACB) hABD.ne₁₃.symm, hA₁,
+    rw [angle_symm hABD.ne₁₃.symm hAB.symm,
+      ← angle_onRay_left (OnRay.of_between hACB) hABD.ne₁₃.symm, hA₁,
       angle_onRay_left (OnRay.of_between (between_symm hACB)) hABD.ne₂₃.symm]
   have h17 := (BookI.Prop17 hABD).2.2
   rw [hbase] at h17

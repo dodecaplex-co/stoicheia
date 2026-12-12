@@ -2,16 +2,16 @@
   <title>I.25 at a glance</title>
   <desc>Two triangles with the same two sides (red and blue): the one with the greater base (black) has the greater angle between those sides (yellow).</desc>
   <rect x="0" y="0" width="400" height="300" rx="10" fill="#fbf7ee"/>
-  <path d="M110.4,133.9 L87.8,153.6 A30,30 0 0,0 136.1,149.3 Z" fill="#f2b705"/>
+  <path d="M104.0,109.0 L91.3,136.2 A30,30 0 0,0 125.2,130.2 Z" fill="#f2b705"/>
   <path d="M284.2,100.4 L280.6,130.1 A30,30 0 0,0 303.1,123.6 Z" fill="#f2b705"/>
-  <line x1="35.0" y1="199.6" x2="220.2" y2="199.6" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
-  <line x1="110.4" y1="133.9" x2="35.0" y2="199.6" stroke="#d0312d" stroke-width="7" stroke-linecap="round"/>
-  <line x1="110.4" y1="133.9" x2="220.2" y2="199.6" stroke="#1f5aa6" stroke-width="7" stroke-linecap="round"/>
+  <line x1="61.6" y1="199.6" x2="194.4" y2="199.6" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
+  <line x1="104.0" y1="109.0" x2="61.6" y2="199.6" stroke="#d0312d" stroke-width="7" stroke-linecap="round"/>
+  <line x1="104.0" y1="109.0" x2="194.4" y2="199.6" stroke="#1f5aa6" stroke-width="7" stroke-linecap="round"/>
   <line x1="272.2" y1="199.6" x2="365.0" y2="199.6" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
   <line x1="284.2" y1="100.4" x2="272.2" y2="199.6" stroke="#d0312d" stroke-width="7" stroke-linecap="round"/>
   <line x1="284.2" y1="100.4" x2="365.0" y2="199.6" stroke="#1f5aa6" stroke-width="7" stroke-linecap="round"/>
   <!-- Heath's letters -->
   <g font-size="14" fill="#222222" text-anchor="middle">
-    <text x="110.4" y="123.1">A</text><text x="25" y="220.6">B</text><text x="224" y="221.6">C</text><text x="284.2" y="89.6">D</text><text x="268" y="221.6">E</text><text x="375" y="220.6">F</text>
+    <text x="104.0" y="98.2">A</text><text x="51.6" y="220.6">B</text><text x="198.2" y="221.6">C</text><text x="284.2" y="89.6">D</text><text x="268" y="221.6">E</text><text x="375" y="220.6">F</text>
   </g>
 </svg>

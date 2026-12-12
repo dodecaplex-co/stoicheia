@@ -12,17 +12,17 @@ straight lines, and means the whole straight lines on which they lie. In Lean th
 is `AreParallel A B C D` (from `Foundations/Phrases.lean`); `Parallel L M` says it
 of two straight lines drawn and named.
 
-Euclid never doubts that "AB is parallel to CD" says the same as "CD is parallel
-to AB", or the same of any other two points of those straight lines; that
-parallels do not meet, and that straight lines which do not meet are parallel;
-that a straight line falling on two parallels meets each of them in one point
-only; that all the points of one parallel lie on one side of the other; or that a
-straight line joining two parallels "in the same directions" leaves their other
-ends on either side of it. These are those facts, together with the figure of I.29
-drawn about any straight line falling on two parallels.
+Euclid never doubts that "AB is parallel to CD" says the same as "CD is parallel to AB",
+or the same of any other two points of those straight lines; that parallels do not meet,
+and that straight lines which do not meet are parallel; that a straight line falling on
+two parallels meets each of them in one point only; that all the points of one parallel
+lie on one side of the other; or that a straight line joining two parallels "in the same
+directions" leaves their other ends on either side of it. These are those facts,
+together with the figure of I.29 drawn about any straight line falling on two parallels.
 
-None of their proofs uses Postulate 5. They say only what "do not meet" means,
-read with System E's rules for sides (Avigad, Dean and Mumma, §3.4).
+None of their proofs uses Postulate 5. They say what "do not meet" means, read
+with System E's diagram rules (Avigad, Dean and Mumma, §3.4), with straight lines
+drawn by Postulate 1 and, for the figure of I.29, produced by Postulate 2.
 -/
 
 namespace Elements
@@ -213,5 +213,29 @@ theorem AreParallel.figure_interior (h : AreParallel G P H Q) (hPQ : SameSideOf 
   exact ⟨A, C, E, F, between_symm hPGA, between_symm hQHC, between_symm hHGE, hGHF, hpar,
     SameSideOf.of_line (ne_of_between_ends hEGF) (on_line_of_between hHGE hH_T hG_T)
       (on_line_of_between hGHF hG_T hH_T) (hPQ.sameSide hG_T hH_T)⟩
+
+/-- Two different points on one parallel L and a point on the other parallel M
+make a triangle (`Parallel.not_onLine`). -/
+theorem Parallel.triangle (h : Parallel L M) (hA : OnLine A L) (hB : OnLine B L)
+    (hAB : A ≠ B) (hC : OnLine C M) : Triangle A B C :=
+  Triangle.of_line hA hB hAB (h.symm.not_onLine hC)
+
+/-- Line-parameterized form of `AreParallel.oppositeSidesOf`, taking the joined
+transversal line N through B and C so callers keep Postulate 1 explicit. -/
+theorem AreParallel.oppositeSidesOf_of_line {N : Line} (h : AreParallel A B C D)
+    (hBD : SameSideOf B D A C) (hB_N : OnLine B N) (hC_N : OnLine C N) :
+    OppositeSidesOf A D B C := by
+  have hBC : B ≠ C := h.triangle.ne₂₃
+  obtain ⟨L, hA_L, hB_L⟩ := Postulate1 A B h.1
+  obtain ⟨M, hC_M, hD_M⟩ := Postulate1 C D h.2.1
+  have hpar : Parallel L M := h.parallel hA_L hB_L hC_M hD_M
+  have hA_N : ¬ OnLine A N := fun hA =>
+    hpar.not_onLine ((line_unique h.1 hA hB_N hA_L hB_L) ▸ hC_N) hC_M
+  have hD_N : ¬ OnLine D N := fun hD =>
+    hpar.not_onLine hB_L ((line_unique h.2.1 hC_N hD hC_M hD_M) ▸ hB_N)
+  refine OppositeSidesOf.of_line hBC hB_N hC_N ⟨hA_N, hD_N, fun hAD => ?_⟩
+  have hDA : SameSideOf D A C B := (SameSideOf.of_line hBC hB_N hC_N (same_side_symm hAD)).swap
+  obtain ⟨X, hAXB, hX⟩ := crossbar hBD.symm.swap hDA
+  exact hpar.not_onLine (on_line_of_between_ends hAXB hA_L hB_L) (hX.onLine hC_M hD_M)
 
 end Elements

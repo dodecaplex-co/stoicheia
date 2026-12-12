@@ -1,11 +1,14 @@
 /-!
-# The words Euclid leaves undefined
+# The primitive words
 
 Euclid opens Book I with twenty-three definitions, but the first few
 ("a point is that which has no part", "a line is breadthless length") are
-descriptions rather than definitions in the modern sense. Nothing later in the
-book ever *uses* them. What Euclid actually uses are the postulates, the common
-notions, and a great deal that he reads off his figures.
+descriptions rather than definitions in the modern sense. Euclid seldom cites
+them: where he leans on one, Heath finds it combined with a postulate, as the
+definition of a straight line with Postulate 1 in "the straight line joining two
+points is *unique*": Euclid, he says, "assumes it in I. 4" (vol. 1, p. 195). What he
+mostly uses are the postulates, the common notions, and a great deal that he reads
+off his figures.
 
 So in Lean we take these words as given and say nothing about them here. Each one
 is `opaque`: Lean knows only what the postulates, the definitions that carry
@@ -18,11 +21,13 @@ Mumma ("A formal system for Euclid's *Elements*", Review of Symbolic Logic,
 
 ## The plane they describe
 
-No proof uses numbers, but the axioms are read in a model, the ordinary plane: numerical
-and exact finite tests support it (`tests/model/`), and Lean checks, in `model/` (#73),
-that the plane satisfies every locked law, relative to Lean's logic and Mathlib's real
-numbers. Read the words in the ordinary plane, and every postulate, Definition 15 and
-every tacit rule holds, degenerate cases included:
+No proof uses coordinates or a numerical measure of length, angle or area, though some
+figure lemmas use natural numbers for finite counts, such as crossings and nesting depth;
+the axioms are read in a model, the ordinary plane: numerical and exact finite tests
+support it, and Lean checks, in the private development repository (not shipped in this public
+cut), that the plane satisfies every locked law, relative to Lean's logic and Mathlib's real
+numbers. Read the words in the ordinary plane, and every
+postulate, Definition 15 and every tacit rule holds, degenerate cases included:
 
 * a `Point` is a point of the plane, a `Line` a whole straight line, and a `Circle`
   a circle of positive radius, with its `Centre`; `OnCircle` is lying on it and
@@ -35,9 +40,9 @@ every tacit rule holds, degenerate cases included:
   repeated; the area `△ A B C` is the area of the triangle; and `∟` is π/2.
 
 The plane stays a model of everything Lean knows only while the words stay `opaque`,
-so that Lean knows nothing of them but what the axioms say; `scripts/check_fidelity.py`
-checks that they do. The model is checked axiom by axiom, with the reason each holds
-and the programs that test it, in [tests/model/MODEL.md](../../tests/model/MODEL.md).
+so that Lean knows nothing of them but what the axioms say; `v1 prove` checks that they
+do, against `Certificate/axioms.lock`. The model's own check, axiom by axiom, with the
+reason each holds and the programs that test it, is in that private repository too.
 -/
 
 namespace Elements
@@ -97,8 +102,8 @@ def LinesMeet (L M : Line) : Prop :=
 def LineMeetsCircle (L : Line) (α : Circle) : Prop :=
   ∃ A B : Point, A ≠ B ∧ OnLine A L ∧ OnCircle A α ∧ OnLine B L ∧ OnCircle B α
 
-/-- Two circles that meet at two points. Circles that cut one another are `CirclesCut`,
-defined under Definition III.3. -/
+/-- Two circles that meet at two points. Circles that cut one another at a point are
+`CirclesCutAt`, defined under Definition III.3. -/
 def CirclesMeet (α β : Circle) : Prop :=
   ∃ A B : Point, A ≠ B ∧ OnCircle A α ∧ OnCircle A β ∧ OnCircle B α ∧ OnCircle B β
 

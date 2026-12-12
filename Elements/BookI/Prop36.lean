@@ -34,11 +34,12 @@ theorem Prop36 {A B C D E F G H : Point} (h₁ : Parallelogram A B C D) (h₂ : 
       quadArea A B C D = quadArea E F G H := by
     intro E F G H h₂ hbase hE hH hF hG
     -- For let BE, CH be joined.
+    /- BE and CH are joined by Postulate 1 at the end, in `AreParallel.sameSideOf_or`. -/
     -- Then, since BC is equal to FG,
     have hBC_FG : ‖B C‖ = ‖F G‖ := hbase
     -- while FG is equal to EH,
     have hEH : ‖E H‖ = ‖F G‖ := (Prop34 (A := E) (B := H) (C := F) (D := G) h₂).1
-    -- BC is also equal to EH. [C.N. 1]
+    -- BC is also equal to EH. [C. N. 1]
     have hBC_EH : ‖B C‖ = ‖E H‖ := CommonNotion1 hBC_FG hEH
     -- But they are also parallel.
     have hBCEH : AreParallel B C E H :=
@@ -59,18 +60,16 @@ theorem Prop36 {A B C D E F G H : Point} (h₁ : Parallelogram A B C D) (h₂ : 
       -- for it has the same base BC with it, and is in the same parallels BC, AH with it. [I. 35]
       exact Prop35 h₁ hEBCH ⟨AH, hA, hD, hE, hH⟩
     -- For the same reason also EFGH is equal to the same EBCH; [I. 35]
-    have harea : quadArea F E H G = quadArea B E H C :=
-      Prop35 h₂.reverse.rotate.rotate.rotate hEBCH.reverse.rotate.rotate.rotate
-        ⟨BG, hF, hG, hB, hC⟩
-    /- This time the common base is EH. Both areas are turned back to their given
-       names: a parallelogram has one area, whichever diameter measures it. -/
+    have harea : quadArea G H E F = quadArea C H E B :=
+      Prop35 h₂.rotate.rotate hEBCH.rotate.rotate ⟨BG, hG, hF, hC, hB⟩
+    /- This time the common base is EH, and the parallelograms are read from G and
+       from C. Read from E, each keeps its diameter, EG and EC: the same two
+       triangles, each named from another corner, are taken in the other order. -/
     have e₂ : quadArea E F G H = quadArea E B C H := calc
-      quadArea E F G H = quadArea F G H E := h₂.quadArea_rotate.symm
-      _ = quadArea F E H G := (quadArea_reverse F G H E).symm
-      _ = quadArea B E H C := harea
-      _ = quadArea B C H E := quadArea_reverse B C H E
-      _ = quadArea E B C H := hEBCH.quadArea_rotate
-    -- so that the parallelogram ABCD is also equal to EFGH. [C.N. 1]
+      quadArea E F G H = quadArea G H E F := (quadArea_rotate₂ E F G H).symm
+      _ = quadArea C H E B := harea
+      _ = quadArea E B C H := quadArea_rotate₂ E B C H
+    -- so that the parallelogram ABCD is also equal to EFGH. [C. N. 1]
     exact CommonNotion1 e₁ e₂
   /- EH runs the same way as BC, or the other way. In the second case EFGH is
      read as HGFE, and the same argument applies without changing its area. -/
@@ -79,8 +78,8 @@ theorem Prop36 {A B C D E F G H : Point} (h₁ : Parallelogram A B C D) (h₂ : 
   have hequal : quadArea A B C D = quadArea E F G H := by
     rcases hEHBC.sameSideOf_or with hs | hs
     · exact key h₂ hbase hE hH hF hG hs.swap
-    · rw [key h₂.reverse.rotate (hbase.trans (len_symm F G)) hH hE hG hF hs.swap,
-        quadArea_reverse, quadArea_rotate₂, h₂.quadArea_rotate]
+    · exact (key h₂.reverse.rotate (hbase.trans (len_symm F G)) hH hE hG hF hs.swap).trans
+        h₂.quadArea_dcba
   -- Therefore etc.
   exact hequal
   -- Q. E. D.

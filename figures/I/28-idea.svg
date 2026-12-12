@@ -2,14 +2,14 @@
   <title>I.28 at a glance</title>
   <desc>If a straight line falling on two others makes an outside angle equal to the inside one on the same side (yellow), or two inside angles on one side (red and yellow) together make two right angles, the two are parallel (blue).</desc>
   <rect x="0" y="0" width="400" height="300" rx="10" fill="#fbf7ee"/>
-  <path d="M222.6,107.5 L236.7,81.0 A30,30 0 0,1 252.6,107.5 Z" fill="#f2b705"/>
-  <path d="M222.6,107.5 L252.6,107.5 A30,30 0 0,1 208.5,134.0 Z" fill="#d0312d"/>
-  <path d="M177.4,192.5 L191.5,166.0 A30,30 0 0,1 207.4,192.5 Z" fill="#f2b705"/>
-  <line x1="251.7" y1="52.8" x2="148.3" y2="247.2" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
+  <path d="M165.7,107.5 L146.9,84.2 A30,30 0 0,1 195.7,107.5 Z" fill="#f2b705"/>
+  <path d="M165.7,107.5 L195.7,107.5 A30,30 0 0,1 184.5,130.8 Z" fill="#d0312d"/>
+  <path d="M234.3,192.5 L215.5,169.2 A30,30 0 0,1 264.3,192.5 Z" fill="#f2b705"/>
+  <line x1="121.6" y1="52.8" x2="278.4" y2="247.2" stroke="#222222" stroke-width="3" stroke-linecap="round"/>
   <line x1="45.0" y1="107.5" x2="355.0" y2="107.5" stroke="#1f5aa6" stroke-width="7" stroke-linecap="round"/>
   <line x1="45.0" y1="192.5" x2="355.0" y2="192.5" stroke="#1f5aa6" stroke-width="7" stroke-linecap="round"/>
   <!-- Heath's letters -->
   <g font-size="14" fill="#222222" text-anchor="middle">
-    <text x="29" y="113.1">A</text><text x="371" y="113.1">B</text><text x="29" y="198.1">C</text><text x="371" y="198.1">D</text><text x="265" y="57.6">E</text><text x="135" y="250.6">F</text><text x="208" y="96.6">G</text><text x="191" y="214.6">H</text>
+    <text x="29" y="113.1">A</text><text x="371" y="113.1">B</text><text x="29" y="198.1">C</text><text x="371" y="198.1">D</text><text x="108" y="57.6">E</text><text x="292" y="250.6">F</text><text x="140" y="100.3">G</text><text x="221" y="214.6">H</text>
   </g>
 </svg>

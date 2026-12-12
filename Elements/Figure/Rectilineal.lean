@@ -7,20 +7,20 @@ import Elements.Figure.RuleBase
 A rectilineal figure is given with the triangles it is cut into, in a word of the
 foundations (`Foundations/Phrases.lean`, which says why): as triangles that lie apart
 (`Apart`), or, for a figure with one boundary, as triangles fitted together in a suitable
-order (`Fitted`, `Rectilineal`). Here are the facts that follow from the gluing rule
-itself: a figure has at least one triangle; each piece is a triangle, its corners not on one
-straight line; and no point is inside two of the triangles, for each new triangle meets the
-earlier ones only along the side it is glued to, and a point inside a triangle is off its
-sides. The last pins the meaning of `Fitted`: the triangles do not overlap, so their sum is
-the area of the figure they make up.
+order (`Fitted`, `Rectilineal`). Here are the facts that follow from the gluing rule itself
+(with straight lines drawn by Postulate 1): a figure has at least one triangle; each piece
+is a triangle, its corners not on one straight line; and no point is inside two of the
+triangles, for each new triangle meets the earlier ones only along the side it is glued to,
+and a point inside a triangle is off its sides. The last pins the meaning of `Fitted`: the
+triangles do not overlap, so their sum is the area of the figure they make up.
 
 So a figure glued together is a figure whose triangles lie apart, the same triangles
-(`Rectilineal.toApart`), with the same sum (`Rectilineal.area_toApart`): what is proved for
+(`Rectilineal.toApart`), with the same sum by definition: what is proved for
 any figure given with triangles that lie apart is proved for a glued one in one step. That
 Euclid's and Oliver Byrne's division of a figure from one corner is a fitted figure, under
 two conditions, is `Fitted.fan`; its proof cites I.13, so it stands beside I.45, in
-`Elements/BookI/Prop45.lean`, before the companion that uses it. The bridge
-`Prop45.fan_boundary`, at the end of that file, adds that the figure it makes is the one
+`Elements/BookI/HelpersFan.lean`, before the companion that uses it. The bridge
+`Prop45.fan_boundary`, near the end of that file, adds that the figure it makes is the one
 bounded by the closed line through its corners in order.
 
 A figure may also be given by its outline alone (`Foundations/Figures.lean`). Every figure
@@ -68,7 +68,7 @@ theorem Fitted.inside_pairwise {ps : List (Point × Point × Point)} (h : Fitted
       InsideTriangle Y s.1 s.2.1 s.2.2 → ¬ InsideTriangle Y s'.1 s'.2.1 s'.2.2) := by
   induction h with
   | single _ => exact List.pairwise_singleton _ _
-  | @glue ps t P Q R X hps ht hside hX hmeet ih =>
+  | @glue ps t P Q R X _ _ hside hX hmeet ih =>
     rw [List.pairwise_append]
     refine ⟨ih, List.pairwise_singleton _ _, ?_⟩
     intro s hs s' hs' Y hYs hYn
@@ -89,9 +89,5 @@ figure R as `R.toApart`: `Prop45.figure` and `Prop14.figure` are `Prop45.apart` 
 def Rectilineal.toApart (R : Rectilineal) : Apart :=
   ⟨R.pieces, R.fitted.ne_nil, R.fitted.triangle, R.fitted.inside_pairwise⟩
 
-/-- **The area is the same sum**: the area of a glued figure taken with triangles that lie
-apart is its area as a glued figure. Lean checks it by unfolding, so the two definitions of
-the sum, `Apart.area` and `Rectilineal.area`, cannot drift apart. -/
-theorem Rectilineal.area_toApart (R : Rectilineal) : R.toApart.area = R.area := rfl
 
 end Elements

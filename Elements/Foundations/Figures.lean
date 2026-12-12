@@ -34,7 +34,7 @@ of them is an assumption. What is proved of them is in Book Zero (`Elements/Figu
   are proved in `Elements/Figure/Divisions.lean`.
 
 The probe of 19 October (brief 0013, section 8) first tried the convex words: it proved the
-quadrilateral case of `fan_covers` and the step of `fanSum_rotate` across one side, from the
+quadrilateral case of `fan_covers` and the step of `fan_sum_rotate` across one side, from the
 axioms already in the library.
 -/
 
@@ -91,8 +91,6 @@ noncomputable def fanSum (cs : List Point) : Area :=
 def LoopBoundary (ps : List Point) (X : Point) : Prop :=
   ∃ s ∈ sides ps, OnFiniteLine X s.1 s.2
 
-/-- A point of a chain: on one of its finite straight lines. -/
-def OnChain (cs : List Point) (X : Point) : Prop := ∃ s ∈ segments cs, OnFiniteLine X s.1 s.2
 
 /-- A simple closed outline has distinct vertices and at least three sides.
 Different sides meet only at a common end. Collinear subdivisions are allowed. -/
@@ -103,10 +101,6 @@ def SimpleLoop (ps : List Point) : Prop :=
       OnFiniteLine X s.1 s.2 → OnFiniteLine X t.1 t.2 →
         (X = s.1 ∨ X = s.2) ∧ (X = t.1 ∨ X = t.2))
 
-/-- No three cyclically consecutive vertices are collinear.
-This reduction condition is used together with `SimpleLoop`. -/
-def ReducedLoop (ps : List Point) : Prop :=
-  ∀ t ∈ triples (ps ++ ps.take 2), Triangle t.1 t.2.1 t.2.2
 
 /-- A ray from X through Q whose whole straight line avoids every vertex. -/
 def GoodRay (ps : List Point) (X Q : Point) : Prop :=

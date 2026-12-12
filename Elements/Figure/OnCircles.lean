@@ -8,12 +8,12 @@ import Elements.Foundations.DefinitionsIII
 # Book Zero: straight lines in a circle
 
 Book III draws straight lines in circles, and reads off its figures where their ends and the
-points of the circle lie. These are the facts it takes for granted that need no proposition:
-a circumference may be named from either side of the straight line that cuts it off; what
-is true of one centre of a circle is true of every centre; equal circles have equal radii;
-and a straight line that touches a circle meets it at a point of contact and has no point
-within it. They follow from Definition 15, System E's rules for circles, and the definitions
-of Book III.
+points of the circle lie. These are the facts it takes for granted that need no proposition: a
+circumference may be named from either side of the straight line that cuts it off; what is
+true of one centre of a circle is true of every centre; equal circles have equal radii; and a
+straight line that touches a circle meets it at a point of contact and has no point within it.
+They follow from Postulate 1, Definition 15, System E's rules and Book III's definitions; two
+lemmas beside them also draw a circle (Post. 3) or take a centre (`Tacit.exists_centre`).
 
 Two more facts that Book III takes for granted need III.2, and follow it in its file:
 three points of a circle are not on one straight line (`BookIII.Prop2.triangle`), and a
@@ -103,10 +103,17 @@ theorem EqualCircles.symm (h : EqualCircles α β) : EqualCircles β α := by
   obtain ⟨G, H, P, Q, hG, hH, hP, hQ, hr⟩ := h
   exact ⟨H, G, Q, P, hH, hG, hQ, hP, hr.symm⟩
 
-/-- Circles that cut one another each pass within the other, in either order. -/
-theorem CirclesCut.symm {α β : Circle} (h : CirclesCut α β) : CirclesCut β α := by
-  obtain ⟨⟨A, B, hAB, hAα, hAβ, hBα, hBβ⟩, hαβ, hβα⟩ := h
-  exact ⟨⟨A, B, hAB, hAβ, hAα, hBβ, hBα⟩, hβα, hαβ⟩
+
+/-- **A circle that crosses another has a point within it.** `CrossesAt` gives such a point
+within every circle about the crossing; one circle about C is drawn here, through a point
+taken other than C (Post. 3), and the point it holds is the point. It is III.5's F, which
+Euclid reads off his figure where the circles cut. -/
+theorem CrossesAt.inside (h : CrossesAt α β C) : ∃ F : Point, OnCircle F α ∧ InsideCircle F β := by
+  obtain ⟨D, hD⟩ := exists_point [C]
+  have hCD : C ≠ D := fun e => hD (e ▸ List.mem_singleton_self C)
+  obtain ⟨γ, hγ, -⟩ := Postulate3 C D hCD
+  obtain ⟨F, -, hF, hFin⟩ := (h γ hγ).1
+  exact ⟨F, hF, hFin⟩
 
 /-- A circle is equal to itself. Heath remarks that III.26–III.29, said of equal circles,
 are "equally true if the same circle is taken" (vol. 2, p. 61); this is how a proof says

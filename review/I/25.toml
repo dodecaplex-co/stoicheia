@@ -12,13 +12,28 @@ kind = "helper"
 helper = "Tacit.lt_trichotomy"
 note = "Euclid divides the possibilities for the two angles into greater, equal and less. The Lean uses `Tacit.lt_trichotomy`, a tacit rule of magnitude, which we assume (System E §3.5), to obtain the equal or less alternatives when the angle BAC is not greater."
 
+[[passage]]
+at = "but it is not; therefore the angle BAC is not equal to the angle EDF"
+kind = "helper"
+helper = "Magnitude.ne_of_lt"
+note = "Each \"but it is not\" is the hypothesis, BC greater than EF. The Lean says why: what is greater is not equal (`Magnitude.ne_of_lt`), nor less as well (`Tacit.lt_trans`, `Tacit.lt_irrefl`)."
+
 [review]
 stage = "full"
-commit = "b7b41f51"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:19c8f35df0568d46"
-run = "proof by Claude; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y3)"
-text = "sha256:4543970912a31e6f"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:37af35a0442aa631"
+gate = "claude 100 CLEAR (cut at 6b955ead); astra 100 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:37af35a0442aa631"
+run = "Read whole by both families in the unit reads of 2 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 100 CLEAR; astra 100 CLEAR."
+text = "sha256:61e11f1699f3a873"
+page = "sha256:1265c3f59fc49356"
+lemmas = "sha256:8e7b134ae0cb9b25"
+unread = []
+verdict = "sha256:4b59edcab5969442"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

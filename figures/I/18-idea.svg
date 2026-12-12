@@ -2,13 +2,13 @@
   <title>I.18 at a glance</title>
   <desc>The greater side (red) always faces the greater angle (red), and the less side (blue) the less angle (blue).</desc>
   <rect x="0" y="0" width="400" height="300" rx="10" fill="#fbf7ee"/>
-  <path d="M82.0,238.0 L114.0,238.0 A32,32 0 0,0 88.7,206.7 Z" fill="#d0312d"/>
-  <path d="M318.0,238.0 L294.6,216.2 A32,32 0 0,0 286.0,238.0 Z" fill="#1f5aa6"/>
-  <line x1="82.0" y1="238.0" x2="318.0" y2="238.0" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
-  <line x1="121.0" y1="54.3" x2="318.0" y2="238.0" stroke="#d0312d" stroke-width="6" stroke-linecap="round"/>
-  <line x1="121.0" y1="54.3" x2="82.0" y2="238.0" stroke="#1f5aa6" stroke-width="6" stroke-linecap="round"/>
+  <path d="M120.0,238.0 L152.0,238.0 A32,32 0 0,0 104.8,209.8 Z" fill="#d0312d"/>
+  <path d="M350.0,238.0 L320.4,225.9 A32,32 0 0,0 318.0,238.0 Z" fill="#1f5aa6"/>
+  <line x1="120.0" y1="238.0" x2="350.0" y2="238.0" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
+  <line x1="55.3" y1="118.2" x2="350.0" y2="238.0" stroke="#d0312d" stroke-width="6" stroke-linecap="round"/>
+  <line x1="55.3" y1="118.2" x2="120.0" y2="238.0" stroke="#1f5aa6" stroke-width="6" stroke-linecap="round"/>
   <!-- Heath's letters -->
   <g font-size="14" fill="#222222" text-anchor="middle">
-    <text x="121" y="44.1">A</text><text x="70" y="257.6">B</text><text x="330" y="257.6">C</text>
+    <text x="55.3" y="108.0">A</text><text x="108.0" y="257.6">B</text><text x="362.0" y="257.6">C</text>
   </g>
 </svg>

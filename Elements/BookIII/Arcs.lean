@@ -39,7 +39,7 @@ centre's side), with the comparison of each kind with a semicircle
 (`Circumference.lt_semicircle`, `.semicircle`, `.gt_semicircle`).
 
 A bridge theorem for the measure that III.26–III.29 compare. -/
-theorem Arc.measure_eq_iff {a b : Arc} (ha : a.Drawn) (hb : b.Drawn)
+theorem _root_.Elements.Arc.measure_eq_iff {a b : Arc} (ha : a.Drawn) (hb : b.Drawn)
     (hcircles : EqualCircles a.circle b.circle) :
     a.measure = b.measure ↔ ‖a.B a.C‖ = ‖b.B b.C‖ ∧ Arc.SameKind a b := by
   obtain ⟨hB, hC, hK⟩ := ha
@@ -120,7 +120,7 @@ segment (`Circumference.eq`), so the angles in the segments are equal, and III.2
 makes the segments congruent.
 
 A bridge theorem for the congruence that III.24, III.26 and III.28 conclude. -/
-theorem Arc.congruent_iff {a b : Arc} (ha : a.Drawn) (hb : b.Drawn) :
+theorem _root_.Elements.Arc.congruent_iff {a b : Arc} (ha : a.Drawn) (hb : b.Drawn) :
     Arc.Congruent a b ↔ EqualCircles a.circle b.circle ∧ a.measure = b.measure := by
   obtain ⟨hB, hC, hK⟩ := id ha
   obtain ⟨hD, hE, hL⟩ := id hb

@@ -1,8 +1,8 @@
 # review/I/01.toml
 [statement]
 scope = "full"
-note = "The triangle stands on the side of AB where a given point P lies, when P is off AB: a little more than Euclid asks, used in I.9 and I.11."
-fingerprint = "sha256:a15d22bcd9cd5da0"
+note = "Euclid's triangle on AB alone. `Prop1.construction` keeps the former statement and sided proof used by I.9 and I.11."
+fingerprint = "sha256:c6e2649d67bb07c3"
 
 [route]
 kind = "euclid"
@@ -11,21 +11,30 @@ kind = "euclid"
 at = "and from the point C"
 kind = "helper"
 helper = "Tacit.circles_meet"
-note = "Euclid takes C where the circles cut one another; the Lean uses `Tacit.circles_meet`, a tacit rule we assume in our foundations (System E, Intersection 5), since each circle passes through the other's centre and each centre lies inside its own circle. The Lean chooses C on P's side when P is off AB using `Tacit.circles_meet_same_side`, the rule for crossings on each side (System E, Intersections 8), and uses C without drawing CA and CB."
+note = "Euclid takes C where the circles cut one another; the Lean uses `Tacit.circles_meet`, a tacit rule we assume in our foundations (System E, Intersection 5), since each circle passes through the other's centre and each centre lies inside its own circle. The Lean of this step is in `Prop1.construction`, which also takes a point P. The Lean chooses C on P's side when P is off AB using `Tacit.circles_meet_same_side`, the rule for crossings on each side (System E, Intersections 8), and then joins CA and CB by Postulate 1, as Euclid does, C being neither A nor B since each is the centre of a circle C lies on (`ne_of_centre_of_on`); their incidences show that CA and CB are different lines, since three equal nonzero distances cannot lie on one line, and hence that ABC is a triangle."
 
 [[passage]]
 at = "Therefore the triangle ABC is equilateral"
 kind = "helper"
-helper = "Prop1.figure"
-note = "Euclid takes ABC to be a triangle once its sides are equal. `Prop1.figure` proves that C is off AB, since three distinct points on one straight line with all three distances equal would make a nonzero length equal to itself taken twice."
+helper = "Tacit.between_cases"
+note = "Euclid takes ABC to be a triangle once its sides are equal. If the joined lines CA and CB were the same, the order of A, B and C on that line would make a nonzero length equal to itself taken twice; line uniqueness then excludes any line containing all three points."
 
 [review]
 stage = "full"
-commit = "31afcd5a0"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:02664b10a40223fd"
-run = "card 220, cross-family sign-off: proof by Claude, read by GPT-6 Astra (Codex); ship XS, reader XS-r-I01-I10b, independent re-read at 6e0cdd27; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b18bca18 (reader RT-x3); cards #763 to #769, ship AC: read-through 02's items mended, written by Claude, read in full by Claude Opus 5.5, an independent reader who wrote none of it, reader AC-rdI-r1, at 6552a1440; #220, ship AC: read in full after read-through 02's mends by GPT-6 Astra (Codex), an independent reader of the family that did not write the proof, reader AC-rdI-cx1, at 31afcd5a0"
-text = "sha256:a4fd308034cc5832"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:a69f97d030a55a6b"
+gate = "claude 100 CLEAR (cut at 6b955ead); astra 100 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:a69f97d030a55a6b"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 100 CLEAR; astra 100 CLEAR."
+text = "sha256:e7cbc8fa9ca4d6ce"
+page = "sha256:58753aedca804100"
+lemmas = "sha256:64f9afe5a0d3179d"
+unread = []
+verdict = "sha256:6b7ded5928ae4826"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

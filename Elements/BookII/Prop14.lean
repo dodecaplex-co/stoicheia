@@ -12,6 +12,7 @@ import Elements.BookI.Prop46
 import Elements.BookI.Prop47
 import Elements.BookII.Prop05
 import Elements.Figure.Divisions
+import Elements.BookI.HelpersFan
 
 /-!
 # Book II, Proposition 14
@@ -26,7 +27,7 @@ The companions after it carry his words to any rectilineal figure:
 
 * `Prop14.outline`, the main companion, is the proposition in general: the figure given by
   its boundary alone, represented by an outline (`Outline`), as in I.45's
-  `Prop45.outline`, and a square drawn equal to its area (`Outline.area`).
+  `Prop45`, and a square drawn equal to its area (`Outline.area`).
   `Prop14.outline_side` is the same with the side alone, whose square equals that area. Both
   stand at the end of the file.
 * `Prop14.rectangle` is the second part of Euclid's proof.
@@ -51,19 +52,95 @@ the same sum (`Apart.area_eq_of_same_region`, `area_eq`). The squares of `Prop14
 and `Prop14.outline_side` are equal to that area. Those of `Prop14.apart`, `Prop14.square`,
 `Prop14.figure` and `Prop14.fan` are equal to the triangles the figure is given with, taken
 together, which is the figure's area, the same for every division. `Prop14` itself is an
-area-sum theorem: it follows from `Prop14.sum` (the check at the end), and its two triangles
+area-sum theorem: it follows from `Prop14.sum` (the check after `Prop14.fan`), and its two triangles
 are unchecked. Its checked case is `Prop14.fan` for the corners A₄, A₁, A₂, A₃, which are
 I.45's D, A, B, C.
 
-`Prop14.rectangle` is proved directly, by Euclid's second part, and never cites II.14:
-otherwise the companions would rest on the two-triangle statement rather than on Euclid's
-square construction, and the check that the statement of `Prop14` follows from `Prop14.sum`
-would prove II.14 from II.14.
+`Prop14.rectangle` never cites II.14: otherwise the companions would rest on the
+two-triangle statement rather than on Euclid's square construction, and the check that the
+statement of `Prop14` follows from `Prop14.sum` would prove II.14 from II.14. Euclid's
+figure is made once, in `Prop14.semicircle`; `Prop14` and `Prop14.rectangle` each take it
+from there, and each reasons on it by II.5, the equal radii and I.47.
 -/
 
 namespace Elements.BookII
 
 open Tacit
+
+/-- Euclid's construction in II.14, for a rectangle EBCD with BE greater than ED: BE is
+produced to F with EF equal to ED, BF is bisected at G [I. 10], the circle BHF is
+described with centre G through B, and so through F, and DE is produced to meet it at H.
+Then E is not G, and HEG is a triangle right-angled at E [I. 13]. `Prop14` and its
+companion `Prop14.rectangle` both make this figure, and both reason on it by II.5 and
+I.47. [I. 10, I. 13] -/
+theorem Prop14.semicircle {E B C D : Point} (h : Rectangle E B C D) (hlt : ‖E D‖ < ‖E B‖) :
+    ∃ (F G H : Point) (BHF : Circle), Between B E F ∧ ‖E F‖ = ‖E D‖ ∧ Between B G F ∧
+      ‖B G‖ = ‖G F‖ ∧ E ≠ G ∧ Centre G BHF ∧ OnCircle F BHF ∧ OnCircle H BHF ∧
+      Triangle E H G ∧ ∠ H E G = ∟ := by
+  /- Produce BE beyond E, and take EF equal to ED on that ray. -/
+  have hEB : E ≠ B := h.1.1.1
+  have hDE : D ≠ E := h.1.2.2.1
+  obtain ⟨X, hBEX⟩ := produce hEB.symm
+  obtain ⟨F, hF, hEF⟩ :=
+    OnRay.exists_len_eq hDE.symm (ne_of_between (between_symm hBEX)).symm
+  have hBEF : Between B E F := hF.between hBEX
+  /- Bisect BF at G [I. 10]. -/
+  obtain ⟨G, hBGF, hBG⟩ := BookI.Prop10 (ne_of_between_ends hBEF)
+  /- Describe the circle with centre G through B (Postulate 3); it passes
+     through F too, since GF equals GB. -/
+  obtain ⟨BHF, hG_BHF, hB_BHF⟩ := Postulate3 G B (ne_of_between hBGF).symm
+  have hF_BHF : OnCircle F BHF :=
+    on_circle_of_len_eq hG_BHF hB_BHF (by rw [← hBG, len_symm G B])
+  /- G lies between B and E: the half BG of BF is less than BE, since BE is
+     greater than the remaining part EF. Thus E is the unequal cut of BF that
+     II.5 needs, distinct from the midpoint G. -/
+  have hlt' : ‖E F‖ < ‖B E‖ := by
+    rw [hEF, len_symm B E]
+    exact hlt
+  have hBGE : Between B G E := by
+    have hparts := (len_add_of_between hBGF).trans (len_add_of_between hBEF).symm
+    rw [← hBG] at hparts
+    refine OnRay.between_of_len_lt (OnRay.of_between hBGF) (OnRay.of_between hBEF) ?_
+    rcases lt_trichotomy ‖B G‖ ‖B E‖ with h' | h' | h'
+    · exact h'
+    · exfalso
+      rw [h'] at hparts
+      have : ‖B E‖ = ‖E F‖ := CommonNotion3 (hparts.trans (add_comm _ _)) rfl
+      exact Magnitude.ne_of_lt hlt' this.symm
+    · exfalso
+      have := Magnitude.add_self_lt_add_self h'
+      rw [hparts] at this
+      exact lt_irrefl _ (lt_trans hlt' (Magnitude.lt_of_add_lt_add_left this))
+  have hEG : E ≠ G := ne_of_between (between_symm hBGE)
+  /- E is inside the circle: it lies between the centre G and F
+     (Definition I.15). -/
+  have hE_BHF : InsideCircle E BHF :=
+    InsideCircle.of_between_centre hG_BHF hF_BHF (between_inner hBGE hBEF)
+  /- Produce DE to H beyond E, on the semicircle BHF away from the rectangle. -/
+  obtain ⟨DE, hD_DE, hE_DE⟩ := Postulate1 D E hDE
+  obtain ⟨H, hH_BHF, hH_DE, hHED⟩ := line_circle_beyond hE_BHF hE_DE hD_DE hDE
+  /- G is off DE: otherwise B, G, E would put B on DE too, contrary to the
+     rectangle's triangle DEB. Thus E, H, G form a triangle. -/
+  have hDEB : Triangle D E B := h.1.rotate.rotate.rotate.triangle
+  have hG_DE : ¬ OnLine G DE := fun hG =>
+    hDEB.off_line hD_DE hE_DE (on_line_of_between (between_symm hBGE) hE_DE hG)
+  have hHE : H ≠ E := ne_of_between hHED
+  /- HEG is right. The angles DEB, BEH on the straight line DH together are
+     two right angles [I. 13]; taking the rectangle's right angle DEB from each
+     leaves BEH right (Common Notion 3). G lies on the ray EB, so HEG is HEB. -/
+  have hBEH : ∠ B E H = ∟ := by
+    have h13 : ∠ D E B + ∠ B E H = ∟ + ∟ :=
+      BookI.Prop13 (between_symm hHED)
+        (Triangle.of_line hD_DE hH_DE (ne_of_between_ends (between_symm hHED))
+          (hDEB.off_line hD_DE hE_DE))
+    rw [h.2.1, add_comm ∟] at h13
+    exact CommonNotion3 h13 rfl
+  have hHEG : ∠ H E G = ∟ := by
+    rw [angle_symm hHE (Ne.symm hEG),
+      angle_onRay_left (OnRay.of_between (between_symm hBGE)) hHE]
+    exact hBEH
+  exact ⟨F, G, H, BHF, hBEF, hEF, hBGF, hBG, hEG, hG_BHF, hF_BHF, hH_BHF,
+    Triangle.of_line hE_DE hH_DE hHE.symm hG_DE, hHEG⟩
 
 /-- To construct a square equal to a given rectilineal figure. -/
 theorem Prop14 {A₁ A₂ A₃ A₄ : Point} (h₁ : Triangle A₁ A₂ A₄) (h₂ : Triangle A₄ A₂ A₃) :
@@ -74,18 +151,16 @@ theorem Prop14 {A₁ A₂ A₃ A₄ : Point} (h₁ : Triangle A₁ A₂ A₄) (h
   -- figure A. [I. 45]
   /- I.45 takes a given angle; I.11 supplies a right one. -/
   obtain ⟨L, hA₁, hA₂⟩ := Postulate1 A₁ A₂ h₁.ne₁₂
-  obtain ⟨R, hR, hright⟩ := BookI.Prop11 h₁.ne₁₂ ⟨L, hA₁, hA₂, hA₁⟩ h₁
+  obtain ⟨R, hR, hright⟩ := BookI.Prop11.construction h₁.ne₁₂ ⟨L, hA₁, hA₂, hA₁⟩ h₁
   have hR' : ∠ A₂ A₁ R = ∟ := hright A₂ ⟨L, hA₁, hA₂, hA₂⟩ h₁.ne₁₂.symm
-  obtain ⟨E, B, C, D, hp, hang, hBD⟩ := BookI.Prop45 h₁ h₂ hR.triangle.bac
+  obtain ⟨E, B, C, D, hp, hang, hBD⟩ := BookI.Prop45.pair h₁ h₂ hR.triangle.bac
   have hrect : Rectangle E B C D := by
     refine Rectangle.of_right hp ?_
     rw [angle_symm hp.2.2.1 hp.1.1.symm, hang, hR']
   -- Then, if BE is equal to ED, that which was enjoined will have been done; for a square BD
   -- has been constructed equal to the rectilineal figure A.
   by_cases heq : ‖B E‖ = ‖E D‖
-  · exact ⟨E, B, by
-      rw [← hBD, hrect.eq_rect rfl ((len_symm E B).trans heq).symm]
-      rfl⟩
+  · exact ⟨E, B, (hrect.eq_rect rfl ((len_symm E B).trans heq).symm).symm.trans hBD⟩
   -- But, if not, one of the straight lines BE, ED is greater.
   have hlt : ‖E D‖ < ‖E B‖ ∨ ‖E B‖ < ‖E D‖ := by
     rcases lt_trichotomy ‖E D‖ ‖E B‖ with h | h | h
@@ -99,46 +174,15 @@ theorem Prop14 {A₁ A₂ A₃ A₄ : Point} (h₁ : Triangle A₁ A₂ A₄) (h
       ∃ E H : Point, sq E H = △ A₁ A₂ A₄ + △ A₄ A₂ A₃ := by
     intro E B C D h hBD hlt
     -- Let BE be greater, and let it be produced to F;
-    have hEB : E ≠ B := h.1.1.1
-    have hDE : D ≠ E := h.1.2.2.1
-    obtain ⟨X, hBEX⟩ := produce hEB.symm
     -- let EF be made equal to ED, and let BF be bisected at G.
-    obtain ⟨F, hF, hEF⟩ :=
-      OnRay.exists_len_eq hDE.symm (ne_of_between (between_symm hBEX)).symm
-    have hBEF : Between B E F := hF.between hBEX
-    obtain ⟨G, hBGF, hBG⟩ := BookI.Prop10 (ne_of_between_ends hBEF)
     -- With centre G and distance one of the straight lines GB, GF let the semicircle BHF be
     -- described; let DE be produced to H, and let GH be joined.
-    obtain ⟨BHF, hG_BHF, hB_BHF⟩ := Postulate3 G B (ne_of_between hBGF).symm
-    have hF_BHF : OnCircle F BHF :=
-      on_circle_of_len_eq hG_BHF hB_BHF (by rw [← hBG, len_symm G B])
-    have hlt' : ‖E F‖ < ‖B E‖ := by rw [hEF, len_symm B E]; exact hlt
-    /- G lies between B and E because BE is greater than EF, so E lies between
-       the centre G and F and is within the circle by Definition I.15. -/
-    have hBGE : Between B G E := by
-      have hBF : ‖B F‖ = ‖B G‖ + ‖B G‖ := by
-        rw [← len_add_of_between hBGF, ← hBG]
-      have hBF' : ‖B F‖ = ‖B E‖ + ‖E F‖ := (len_add_of_between hBEF).symm
-      refine OnRay.between_of_len_lt (OnRay.of_between hBGF) (OnRay.of_between hBEF) ?_
-      rcases lt_trichotomy ‖B G‖ ‖B E‖ with h' | h' | h'
-      · exact h'
-      · exfalso
-        rw [h', hBF'] at hBF
-        have : ‖E F‖ = ‖B E‖ := CommonNotion3 (by rw [add_comm]; exact hBF) rfl
-        exact lt_irrefl _ (this ▸ hlt')
-      · exfalso
-        have := Magnitude.add_self_lt_add_self h'
-        rw [← hBF, hBF'] at this
-        exact lt_irrefl _ (lt_trans hlt' (Magnitude.lt_of_add_lt_add_left this))
-    have hE_BHF : InsideCircle E BHF :=
-      InsideCircle.of_between_centre hG_BHF hF_BHF (between_inner hBGE hBEF)
-    obtain ⟨DE, hD_DE, hE_DE⟩ := Postulate1 D E hDE
-    obtain ⟨H, hH_BHF, hH_DE, hHED⟩ := line_circle_beyond hE_BHF hE_DE hD_DE hDE
-    /- H lies beyond E from D, on the semicircle away from the rectangle.
-       GH is the side of the triangle used below. -/
+    /- The figure is made by `Prop14.semicircle`: F, G, the circle BHF and H, with E
+       not G and the angle HEG right. -/
+    obtain ⟨F, G, H, BHF, hBEF, hEF, hBGF, hBG, hEG, hG_BHF, hF_BHF, hH_BHF, hEHG, hHEG⟩ :=
+      Prop14.semicircle h hlt
     -- Then, since the straight line BF has been cut into equal segments at G, and into unequal
     -- segments at E,
-    have hEG : E ≠ G := ne_of_between (between_symm hBGE)
     -- the rectangle contained by BE, EF together with the square on EG is equal to the square on
     -- GF. [II. 5]
     have h5 : rect B E E F + sq G E = sq G F := Prop5 hBGF hBG hBEF hEG
@@ -148,30 +192,7 @@ theorem Prop14 {A₁ A₂ A₃ A₄ : Point} (h₁ : Triangle A₁ A₂ A₄) (h
     -- GH.
     have hsum : rect B E E F + sq G E = sq G H := h5.trans (sq_congr hGF_GH)
     -- But the squares on HE, EG are equal to the square on GH; [I. 47]
-    obtain ⟨BF, hB_BF, hF_BF⟩ := Postulate1 B F (ne_of_between_ends hBEF)
-    have hE_BF : OnLine E BF := on_line_of_between_ends hBEF hB_BF hF_BF
-    have hG_BF : OnLine G BF := on_line_of_between_ends hBGF hB_BF hF_BF
-    have hDEB : Triangle D E B := h.1.rotate.rotate.rotate.triangle
-    have hD_BF : ¬ OnLine D BF := hDEB.bca.off_line hE_BF hB_BF
-    have hHE : H ≠ E := ne_of_between hHED
-    have hH_BF : ¬ OnLine H BF := fun hH =>
-      hD_BF ((line_unique hHE hH_DE hE_DE hH hE_BF) ▸ hD_DE)
-    /- The angle HEG is right. EB stands on the straight line DH, so the angles DEB,
-       BEH together are two right angles [I. 13]. DEB is the rectangle's right angle;
-       taking it from each leaves BEH a right angle (Common Notion 3). And HEG is the
-       angle HEB, for G lies on EB. -/
-    have hBEH : ∠ B E H = ∟ := by
-      have h13 : ∠ D E B + ∠ B E H = ∟ + ∟ :=
-        BookI.Prop13 (between_symm hHED)
-          (Triangle.of_line hD_DE hH_DE (ne_of_between_ends (between_symm hHED))
-            (hDEB.off_line hD_DE hE_DE))
-      rw [h.2.1, add_comm ∟] at h13
-      exact CommonNotion3 h13 rfl
-    have hHEG : ∠ H E G = ∟ := by
-      rw [angle_symm hHE (Ne.symm hEG),
-        angle_onRay_left (OnRay.of_between (between_symm hBGE)) hHE]
-      exact hBEH
-    have h47 := BookI.Prop47.sq (Triangle.of_line hE_BF hG_BF hEG hH_BF).acb hHEG
+    have h47 := BookI.Prop47.sq hEHG hHEG
     -- therefore the rectangle BE, EF together with the square on GE is equal to the squares on
     -- HE, EG.
     have hequal : rect B E E F + sq G E = sq H E + sq E G :=
@@ -205,9 +226,10 @@ rectangle EBCD: the second part of Euclid's proof, with both of its cases. If BE
 ED, the rectangle is a square already. If not, the greater, say BE, is produced to F with EF
 equal to ED, BF is bisected at G, the semicircle BHF is described with centre G, and DE is
 produced to H; then the rectangle BE, EF with the square on EG is the square on GF [II. 5],
-which is the squares on HE, EG [I. 47], and the rectangle is the square on EH. This is
-the proof of `Prop14` after the rectangle is made, written out again so that it need not
-cite II.14. The square is the square on PQ. -/
+which is the squares on HE, EG [I. 47], and the rectangle is the square on EH. The figure
+is made by `Prop14.semicircle`, as in `Prop14`; the inferences on it are those of `Prop14`
+after the rectangle is made, and they stand here too, so that this companion does not cite
+II.14. The square is the square on PQ. -/
 theorem Prop14.rectangle {E B C D : Point} (h : Rectangle E B C D) :
     ∃ P Q : Point, sq P Q = quadArea E B C D := by
   /- If BE equals ED, the rectangle is already the square on EB. -/
@@ -224,47 +246,9 @@ theorem Prop14.rectangle {E B C D : Point} (h : Rectangle E B C D) :
   have greater : ∀ {E B C D : Point}, Rectangle E B C D → ‖E D‖ < ‖E B‖ →
       ∃ P Q : Point, sq P Q = quadArea E B C D := by
     intro E B C D h hlt
-    /- Produce BE beyond E, and take EF equal to ED on that ray. -/
-    have hEB : E ≠ B := h.1.1.1
-    have hDE : D ≠ E := h.1.2.2.1
-    obtain ⟨X, hBEX⟩ := produce hEB.symm
-    obtain ⟨F, hF, hEF⟩ :=
-      OnRay.exists_len_eq hDE.symm (ne_of_between (between_symm hBEX)).symm
-    have hBEF : Between B E F := hF.between hBEX
-    /- Bisect BF at G [I. 10]. -/
-    obtain ⟨G, hBGF, hBG⟩ := BookI.Prop10 (ne_of_between_ends hBEF)
-    /- Describe the circle with centre G through B (Postulate 3); it passes
-       through F too, since GF equals GB. -/
-    obtain ⟨BHF, hG_BHF, hB_BHF⟩ := Postulate3 G B (ne_of_between hBGF).symm
-    have hF_BHF : OnCircle F BHF :=
-      on_circle_of_len_eq hG_BHF hB_BHF (by rw [← hBG, len_symm G B])
-    /- G lies between B and E: the half BG of BF is less than BE, since BE is
-       greater than the remaining part EF. Thus E is the unequal cut of BF that
-       II.5 needs, distinct from the midpoint G. -/
-    have hlt' : ‖E F‖ < ‖B E‖ := by rw [hEF, len_symm B E]; exact hlt
-    have hBGE : Between B G E := by
-      have hBF : ‖B F‖ = ‖B G‖ + ‖B G‖ := by
-        rw [← len_add_of_between hBGF, ← hBG]
-      have hBF' : ‖B F‖ = ‖B E‖ + ‖E F‖ := (len_add_of_between hBEF).symm
-      refine OnRay.between_of_len_lt (OnRay.of_between hBGF) (OnRay.of_between hBEF) ?_
-      rcases lt_trichotomy ‖B G‖ ‖B E‖ with h' | h' | h'
-      · exact h'
-      · exfalso
-        rw [h', hBF'] at hBF
-        have : ‖E F‖ = ‖B E‖ := CommonNotion3 (by rw [add_comm]; exact hBF) rfl
-        exact lt_irrefl _ (this ▸ hlt')
-      · exfalso
-        have := Magnitude.add_self_lt_add_self h'
-        rw [← hBF, hBF'] at this
-        exact lt_irrefl _ (lt_trans hlt' (Magnitude.lt_of_add_lt_add_left this))
-    have hEG : E ≠ G := ne_of_between (between_symm hBGE)
-    /- E is inside the circle: it lies between the centre G and F
-       (Definition I.15). -/
-    have hE_BHF : InsideCircle E BHF :=
-      InsideCircle.of_between_centre hG_BHF hF_BHF (between_inner hBGE hBEF)
-    /- Produce DE to H beyond E, on the semicircle BHF away from the rectangle. -/
-    obtain ⟨DE, hD_DE, hE_DE⟩ := Postulate1 D E hDE
-    obtain ⟨H, hH_BHF, hH_DE, hHED⟩ := line_circle_beyond hE_BHF hE_DE hD_DE hDE
+    /- Make Euclid's figure (`Prop14.semicircle`). -/
+    obtain ⟨F, G, H, BHF, hBEF, hEF, hBGF, hBG, hEG, hG_BHF, hF_BHF, hH_BHF, hEHG, hHEG⟩ :=
+      Prop14.semicircle h hlt
     /- BF is cut equally at G and unequally at E: the rectangle BE, EF with the
        square on GE equals the square on GF [II. 5]. -/
     have h5 : rect B E E F + sq G E = sq G F := Prop5 hBGF hBG hBEF hEG
@@ -272,34 +256,9 @@ theorem Prop14.rectangle {E B C D : Point} (h : Rectangle E B C D) :
        equals the square on GH. -/
     have hGF_GH : ‖G F‖ = ‖G H‖ := Definition15 hG_BHF hF_BHF hH_BHF
     have hsum : rect B E E F + sq G E = sq G H := h5.trans (sq_congr hGF_GH)
-    /- H is off BF: otherwise the straight line through H and E would be BF, and
-       D on it, contrary to the rectangle's triangle DEB. So HEG is a triangle,
-       with GH as its third side. -/
-    obtain ⟨BF, hB_BF, hF_BF⟩ := Postulate1 B F (ne_of_between_ends hBEF)
-    have hE_BF : OnLine E BF := on_line_of_between_ends hBEF hB_BF hF_BF
-    have hG_BF : OnLine G BF := on_line_of_between_ends hBGF hB_BF hF_BF
-    have hDEB : Triangle D E B := h.1.rotate.rotate.rotate.triangle
-    have hD_BF : ¬ OnLine D BF := hDEB.bca.off_line hE_BF hB_BF
-    have hHE : H ≠ E := ne_of_between hHED
-    have hH_BF : ¬ OnLine H BF := fun hH =>
-      hD_BF ((line_unique hHE hH_DE hE_DE hH hE_BF) ▸ hD_DE)
-    /- HEG is right. The angles DEB, BEH on the straight line DH together are
-       two right angles [I. 13]; taking the rectangle's right angle DEB from each
-       leaves BEH right (Common Notion 3). G lies on the ray EB, so HEG is HEB. -/
-    have hBEH : ∠ B E H = ∟ := by
-      have h13 : ∠ D E B + ∠ B E H = ∟ + ∟ :=
-        BookI.Prop13 (between_symm hHED)
-          (Triangle.of_line hD_DE hH_DE (ne_of_between_ends (between_symm hHED))
-            (hDEB.off_line hD_DE hE_DE))
-      rw [h.2.1, add_comm ∟] at h13
-      exact CommonNotion3 h13 rfl
-    have hHEG : ∠ H E G = ∟ := by
-      rw [angle_symm hHE (Ne.symm hEG),
-        angle_onRay_left (OnRay.of_between (between_symm hBGE)) hHE]
-      exact hBEH
     /- The squares on HE and EG equal the square on GH [I. 47]. Thus they
        equal the rectangle BE, EF together with the square on GE. -/
-    have h47 := BookI.Prop47.sq (Triangle.of_line hE_BF hG_BF hEG hH_BF).acb hHEG
+    have h47 := BookI.Prop47.sq hEHG hHEG
     have hequal : rect B E E F + sq G E = sq H E + sq E G :=
       hsum.trans ((sq_symm G H).trans h47)
     /- Subtract the square on GE from each: the rectangle BE, EF is the square
@@ -328,7 +287,7 @@ theorem Prop14.sum (ts : List (Point × Point × Point)) (hne : ts ≠ [])
   | (A, B, C) :: rest, _, hts =>
     have hABC : Triangle A B C := hts (A, B, C) (List.mem_cons_self ..)
     obtain ⟨L, hA, hB⟩ := Postulate1 A B hABC.ne₁₂
-    obtain ⟨X, hX, hright⟩ := BookI.Prop11 hABC.ne₁₂ ⟨L, hA, hB, hA⟩ hABC
+    obtain ⟨X, hX, hright⟩ := BookI.Prop11.construction hABC.ne₁₂ ⟨L, hA, hB, hA⟩ hABC
     have hX' : ∠ B A X = ∟ := hright B ⟨L, hA, hB, hB⟩ hABC.ne₁₂.symm
     obtain ⟨E, F, G, H, hp, hang, harea⟩ :=
       BookI.Prop45.sum _ (List.cons_ne_nil _ _) hts hX.triangle.bac
@@ -386,7 +345,7 @@ as in `Prop14.apart`: the square on the side that `Prop14.apart` finds, describe
 [I. 46]. The square is a
 parallelogram, and it is equal to the figure's triangles taken together. A figure R given
 by gluing (`Rectilineal`) is taken here as `R.toApart`, the same triangles, which lie apart,
-with the same sum (`Rectilineal.area_toApart`); so is the glued figure that `Prop14.fan`
+with the same sum by definition; so is the glued figure that `Prop14.fan`
 returns for a checked fan. -/
 theorem Prop14.square (R : Apart) :
     ∃ P Q S T : Point, Square P Q S T ∧ Parallelogram P Q S T ∧ quadArea P Q S T = R.area := by
@@ -402,11 +361,7 @@ theorem Prop14.square (R : Apart) :
     exact lt_irrefl 0 hpos
   /- Choose a point off PQ and describe the square on PQ [I. 46]. Its corners
      occur in the order P, S, T, Q. -/
-  obtain ⟨X, hX, -⟩ := exists_off_line hne []
-  obtain ⟨S, T, hsq, hS, hT⟩ := BookI.Prop46 hne hX
-  /- The described square is a parallelogram, and its area is the square on PQ
-     (`sq P Q`). -/
-  obtain ⟨hp, harea⟩ := Square.described hsq hS hT
+  obtain ⟨S, T, hsq, hp, harea⟩ := Square.on hne
   exact ⟨P, S, T, Q, hsq, hp, harea.trans hPQ⟩
 
 /-- **II.14, for a figure divided from one corner** (companion of II.14), as Euclid and
@@ -451,17 +406,18 @@ example : type_of% @Elements.BookII.Prop14 := by
 
 /-! ## A figure given by its outline
 
-As in I.45 (`Prop45.outline`): the figure is given by its outline alone (`Outline`), Book
+As in I.45 (`Prop45`): the figure is given by its outline alone (`Outline`), Book
 Zero divides it into triangles that lie apart (`division_exists`), and every division gives
 its area (`Outline.area`, `area_eq`). Euclid's construction, applied to the triangles, gives
 the square (`Prop14.square`) and its side (`Prop14.apart`). -/
 
 open Elements.Figures
 
+/- The theorem Prop14.outline carries the whole enunciation. -/
 /-- **II.14, for a figure given by its outline** (companion of II.14, certificate name II.14
 outline; the proposition in general). To construct a square PQST, drawn, equal to a given
 rectilineal figure: the figure given by its outline alone (`Outline`), as in
-`Prop45.outline`, and "equal to the figure" meaning equal to its area (`Outline.area`), which
+`Prop45`, and "equal to the figure" meaning equal to its area (`Outline.area`), which
 every division of it gives. The square is a parallelogram. The division is obtained by a
 theorem (`division_exists`), Euclid's rectangle and then its square are made for its
 triangles (`Prop14.square`), and their sum is the outline's area (`area_eq`). -/

@@ -6,14 +6,12 @@ import Elements.BookI.Prop16
 
 Euclid's text, in Heath's translation: [`heath/I/27.md`](../../heath/I/27.md).
 Below, each of Euclid's sentences is a `--` comment, followed by the Lean that
-carries it out.
+carries it out, but for the productions of AB and CD, which the Lean leaves out.
 
 Euclid proves that AB and CD do not meet in the direction of B, D, and then
-says "similarly" for the direction of A, C. So the Lean makes the argument once,
-for any two straight lines on which a straight line falls, and uses it twice: the
-second time with the figure read from the other end, D, C, B, A for A,
-B, C, D and F, E for E, F. Euclid's two directions are the two sides of
-EF.
+says "similarly" for the direction of A, C. The Lean takes the two rays from E,
+towards B and towards A, and uses I.16 in each case. The opposite sides of EF
+put the meeting point on the corresponding ray from F, towards D or towards C.
 -/
 
 namespace Elements.BookI
@@ -27,94 +25,86 @@ theorem Prop27 {A B C D E F : Point} (hAEB : Between A E B) (hCFD : Between C F 
     AreParallel A B C D := by
   -- For let the straight line EF falling on the two straight lines AB, CD make the alternate
   -- angles AEF, EFD equal to one another;
-  /- The straight lines AB, CD and EF, drawn whole (Post. 1). EF falls on AB at E and on
-     CD at F, and A and D are on opposite sides of it, so neither is on it. -/
-  have hAB : A ≠ B := ne_of_between_ends hAEB
-  have hCD : C ≠ D := ne_of_between_ends hCFD
-  have hEF : E ≠ F := hAD.1
-  obtain ⟨AB, hA_AB, hB_AB⟩ := Postulate1 A B hAB
-  obtain ⟨CD, hC_CD, hD_CD⟩ := Postulate1 C D hCD
-  obtain ⟨EF, hE_EF, hF_EF⟩ := Postulate1 E F hEF
-  have hE_AB : OnLine E AB := on_line_of_between_ends hAEB hA_AB hB_AB
+  /- AB and CD are whole straight lines, with E on AB and F on CD. -/
+  obtain ⟨AB, hA_AB, hB_AB⟩ := Postulate1 A B (ne_of_between_ends hAEB)
+  obtain ⟨CD, hC_CD, hD_CD⟩ := Postulate1 C D (ne_of_between_ends hCFD)
   have hF_CD : OnLine F CD := on_line_of_between_ends hCFD hC_CD hD_CD
-  have hAD_EF : OppositeSides A D EF := hAD.oppositeSides hE_EF hF_EF
   -- I say that AB is parallel to CD.
   -- For, if not, AB, CD when produced will meet either in the direction of B, D or towards A,
   -- C.
-  /- A point where they meet lies on D's side of EF or on A's (System E,
-     Generalities 1 and Same side 5): these are Euclid's two directions, for B lies
-     on D's side, and C on A's. -/
-  have either : ∀ G : Point, OnLine G AB → OnLine G CD →
-      SameSideOf G D E F ∨ SameSideOf G A E F := by
+  /- A common point cannot be E, which is off CD. It lies on one of the two
+     rays from E; the sides of EF then give its direction from F. Euclid argues
+     the B, D direction and then says "similarly" for A, C, so we give the
+     direction argument once and apply it to both rays. -/
+  have dir_of_meet : ∀ G : Point, OnLine G AB → OnLine G CD → OnRay G E B ∨ OnRay G E A := by
     intro G hG_AB hG_CD
-    have hG_EF : ¬ OnLine G EF := by
-      intro hG_EF
-      by_cases hGE : G = E
-      · rw [hGE] at hG_CD
-        exact hAD_EF.2.1 (line_unique hEF hG_CD hF_CD hE_EF hF_EF ▸ hD_CD)
-      · exact hAD_EF.1 (line_unique hGE hG_AB hE_AB hG_EF hE_EF ▸ hA_AB)
-    rcases same_side_or hAD_EF.2.1 hAD_EF.1 hG_EF (fun hs => hAD_EF.2.2 (same_side_symm hs))
-      with hs | hs
-    · exact Or.inl (SameSideOf.of_line hEF hE_EF hF_EF (same_side_symm hs))
-    · exact Or.inr (SameSideOf.of_line hEF hE_EF hF_EF (same_side_symm hs))
-  /- Euclid's argument, given once for any letters: if EF falls on AB and CD, making
-     the alternate angles AEF, EFD equal, then AB and CD do not meet on D's side of
-     EF. -/
-  have not_meet : ∀ {A B C D E F G : Point}, Between A E B → Between C F D →
-      OppositeSidesOf A D E F → ∠ A E F = ∠ E F D → Collinear A B G → Collinear C D G →
-      ¬ SameSideOf G D E F := by
-    -- Let them be produced and meet, in the direction of B, D, at G.
-    rintro A B C D E F G hAEB hCFD hAD h ⟨AB, hA_AB, hB_AB, hG_AB⟩ ⟨CD, hC_CD, hD_CD, hG_CD⟩
-      hG
-    have hE_AB : OnLine E AB := on_line_of_between_ends hAEB hA_AB hB_AB
+    have hGE : G ≠ E := fun e =>
+      hAD.symm.triangle.bca.off_line hF_CD hD_CD (e ▸ hG_CD)
+    exact (OnRay.cases_of_between hAEB hA_AB hB_AB hG_AB hGE).symm
+  have not_meet_dir : ∀ {A B C D E F G : Point} {AB CD : Line},
+      Between A E B → Between C F D → OppositeSidesOf A D E F → ∠ A E F = ∠ E F D →
+      OnLine C CD → OnLine D CD →
+      OnLine G AB → OnLine G CD → OnRay G E B → False := by
+    intro A B C D E F G AB CD hAEB hCFD hAD h hC_CD hD_CD hG_AB hG_CD hGB
     have hF_CD : OnLine F CD := on_line_of_between_ends hCFD hC_CD hD_CD
+    -- Let them be produced and meet, in the direction of B, D, at G.
+    /- The Lean leaves out the productions of AB beyond B and CD beyond D: no step
+       below uses them. G is the meeting point supposed. -/
+    have hAEG : Between A E G := hGB.between hAEB
+    have hGD : SameSideOf G D E F := hAD.sameSideOf_of_between hAEG
     -- Then, in the triangle GEF,
-    /- G is on one side of EF, so it is off EF, and GEF is a triangle. -/
-    have hEFG : Triangle E F G := hG.triangle
-    have hE_F : E ≠ F := hEFG.ne₁₂
-    have hF_G : F ≠ G := hEFG.ne₂₃
-    have hE_G : E ≠ G := hEFG.ne₁₃
-    /- G lies on CD, on D's side of EF, so on the ray from F through D, and the angle
-       EFG is the angle EFD (`OnRay.of_sameSideOf`, `angle_onRay_right`). -/
-    have hG_FD : OnRay G F D := OnRay.of_sameSideOf hG.swap ⟨CD, hF_CD, hD_CD, hG_CD⟩ hF_G.symm
-    have hEFG_EFD : ∠ E F G = ∠ E F D := angle_onRay_right hG_FD hE_F
-    /- B is on D's side of EF too, for E lies between A and B, and A is on the other
-       side. So G lies on the ray from E through B, and E between A and G: AE is GE
-       produced, and the angle AEF is exterior to the triangle GEF (`OnRay.between`). -/
-    have hBD : SameSideOf B D E F := hAD.sameSideOf_of_between hAEB
-    have hG_EB : OnRay G E B :=
-      OnRay.of_sameSideOf (hG.trans hBD.symm) ⟨AB, hE_AB, hB_AB, hG_AB⟩ hE_G.symm
-    have hAEG : Between A E G := hG_EB.between hAEB
+    have hGEF : Triangle G E F := hGD.triangle.cab
+    /- G lies on CD on D's side of EF, hence on the ray FD. -/
+    have hG_FD : OnRay G F D :=
+      OnRay.of_sameSideOf hGD.swap ⟨CD, hF_CD, hD_CD, hG_CD⟩ hGEF.ne₁₃
     -- the exterior angle AEF is equal to the interior and opposite angle EFG:
-    have hAEF_EFG : ∠ A E F = ∠ E F G := h.trans hEFG_EFD.symm
+    have hAEF_EFG : ∠ A E F = ∠ E F G :=
+      h.trans (angle_onRay_right hG_FD hAD.1).symm
     -- which is impossible. [I. 16]
-    /- I.16, in the triangle FGE with GE produced to A: the exterior angle FEA is
-       greater than the interior and opposite angle GFE. -/
-    have hGFE_FEA : ∠ G F E < ∠ F E A := (Prop16 hEFG.bca (between_symm hAEG)).2
-    rw [angle_symm hF_G.symm hE_F, angle_symm hE_F.symm (ne_of_between hAEB), hAEF_EFG]
-      at hGFE_FEA
-    exact lt_irrefl _ hGFE_FEA
+    have hGFE_FEA : ∠ G F E < ∠ F E A := (Prop16 hGEF.cab (between_symm hAEG)).2
+    rw [angle_symm hGEF.ne₁₃ hAD.1,
+      angle_symm hAD.1.symm (ne_of_between hAEB), hAEF_EFG] at hGFE_FEA
   -- Therefore AB, CD when produced will not meet in the direction of B, D.
-  have hBD : ∀ G : Point, OnLine G AB → OnLine G CD → ¬ SameSideOf G D E F :=
-    fun G hG_AB hG_CD =>
-      not_meet hAEB hCFD hAD h ⟨AB, hA_AB, hB_AB, hG_AB⟩ ⟨CD, hC_CD, hD_CD, hG_CD⟩
+    exact lt_irrefl _ hGFE_FEA
   -- Similarly it can be proved that neither will they meet towards A, C.
-  /- The same argument, with the figure read from the other end: EF, as FE, falls on DC
-     at F and on BA at E, and the alternate angles DFE, FEA are the angles EFD, AEF. -/
-  have hDFE_FEA : ∠ D F E = ∠ F E A :=
-    (angle_symm (ne_of_between (between_symm hCFD)) hEF).trans
-      (h.symm.trans (angle_symm (ne_of_between hAEB) hEF.symm))
-  have hAC : ∀ G : Point, OnLine G AB → OnLine G CD → ¬ SameSideOf G A F E :=
-    fun G hG_AB hG_CD =>
-      not_meet (between_symm hCFD) (between_symm hAEB) hAD.symm.swap hDFE_FEA
-        ⟨CD, hD_CD, hC_CD, hG_CD⟩ ⟨AB, hB_AB, hA_AB, hG_AB⟩
+  /- For the A, C direction, G lies on EA and FC, so the same argument applies
+     with (D, C, B, A, F, E) in place of (A, B, C, D, E, F). -/
+  have not_meet : ∀ G : Point, OnLine G AB → ¬ OnLine G CD := by
+    intro G hG_AB hG_CD
+    rcases dir_of_meet G hG_AB hG_CD with hGB | hGA
+    · exact not_meet_dir hAEB hCFD hAD h hC_CD hD_CD hG_AB hG_CD hGB
+    · have hCA : SameSideOf C A F E :=
+        hAD.symm.swap.sameSideOf_of_between (between_symm hCFD)
+      have hGC : SameSideOf G C E F := SameSideOf.of_onRay hGA hCA.symm.swap
+      have hG_FC : OnRay G F C :=
+        OnRay.of_sameSideOf hGC.swap ⟨CD, hF_CD, hC_CD, hG_CD⟩ hGC.triangle.cab.ne₁₃
+      exact not_meet_dir (between_symm hCFD) (between_symm hAEB) hAD.symm.swap
+        (by rw [angle_symm (ne_of_between (between_symm hCFD)) hAD.1, ← h,
+          angle_symm (ne_of_between hAEB) hAD.1.symm])
+        hB_AB hA_AB hG_CD hG_AB hG_FC
   -- But straight lines which do not meet in either direction are parallel; [Def. 23]
-  have hDef23 : (∀ G : Point, OnLine G AB → ¬ OnLine G CD) → AreParallel A B C D :=
-    AreParallel.of_not_meet hAB hCD hA_AB hB_AB hC_CD hD_CD
   -- therefore AB is parallel to CD.
-  exact hDef23 fun G hG_AB hG_CD =>
-    (either G hG_AB hG_CD).elim (hBD G hG_AB hG_CD) (fun hGA => hAC G hG_AB hG_CD hGA.swap)
+  exact AreParallel.of_not_meet (ne_of_between_ends hAEB) (ne_of_between_ends hCFD)
+    hA_AB hB_AB hC_CD hD_CD not_meet
   -- Therefore etc.
   -- Q. E. D.
+
+/-- I.27 said of any straight line falling on two straight lines: if the
+straight line GH falls on the straight lines PG, HQ with P and Q on opposite
+sides of GH, and the alternate angles PGH, GHQ are equal, then PG is parallel
+to HQ. Produce PG beyond G and QH beyond H [Post. 2] to make I.27's figure,
+and I.27 does the rest. [I. 27] -/
+theorem Prop27.alternate {P G H Q : Point} (hPQ : OppositeSidesOf P Q G H)
+    (h : ∠ P G H = ∠ G H Q) : AreParallel P G H Q := by
+  have hPG : P ≠ G := hPQ.triangle.ne₁₃.symm
+  have hHQ : H ≠ Q := hPQ.symm.triangle.ne₂₃
+  obtain ⟨B, hPGB⟩ := produce hPG
+  obtain ⟨C, hQHC⟩ := produce hHQ.symm
+  have h27 : AreParallel P B C Q := Prop27 hPGB (between_symm hQHC) hPQ h
+  obtain ⟨L, hP_L, hG_L⟩ := Postulate1 P G hPG
+  obtain ⟨M, hH_M, hQ_M⟩ := Postulate1 H Q hHQ
+  exact AreParallel.of_parallel hPG hHQ hP_L hG_L hH_M hQ_M
+    (h27.parallel hP_L (on_line_of_between hPGB hP_L hG_L)
+      (on_line_of_between hQHC hQ_M hH_M) hQ_M)
 
 end Elements.BookI

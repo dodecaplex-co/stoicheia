@@ -2,32 +2,32 @@
 [statement]
 scope = "full"
 fingerprint = "sha256:080838b879590cc3"
+note = "With AB equal to DE, AC equal to DF and the angle at A greater than the angle at D, the base BC is greater than the base EF."
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument, with two steps changed: each of Euclid's sentences stands inside one step that is Robert Simson's, made by Simson's added words \"Of the two sides DE, DF let DE be the side which is not greater than the other\" (Heath, vol. 1, p. 297), which Heath leaves out; and under \"let DG be made equal to either of the two straight lines AC, DF, and let EG, FG be joined\" the Lean cites no Postulate 1 (`Postulate1`) itself, EG and FG being joined by Postulate 1 inside the lemmas that use them. The Lean adds Simson's words as the hypothesis that DE is not greater than DF, in the one step of `Prop24` that holds Euclid's sentences, and, where DE is the greater, applies that step at the end of the proof with B exchanged with C and E with F. EG is joined in `Prop24.below`, and FG in `angle_onRay_left` and `angle_lt_of_between`."
+
+[[route.citation_departures]]
+keys = ["missing:ced488d7d804:Postulate1"]
+reason = "Euclid joins EG and FG under this sentence. The Lean cites no Postulate 1 beneath it: the lemmas that use the two lines join them by Postulate 1, EG in `Prop24.below`, and FG inside `angle_onRay_left` and `angle_lt_of_between`."
 
 [[passage]]
 at = "I say that the base BC is also greater than the base EF"
 kind = "case"
-note = "Robert Simson's added words make Euclid's figure the only one: \"Of the two sides DE, DF let DE be the side which is not greater than the other\" (Heath, vol. 1, p. 297). The Lean proves Euclid's argument under those words, for any two triangles so named, and when DE is greater than DF applies it with B and C, E and F exchanged, under which the statement reads the same (`angle_symm`, `len_symm`)."
+note = "Robert Simson's added words make Euclid's figure the only one: \"Of the two sides DE, DF let DE be the side which is not greater than the other\" (Heath, vol. 1, p. 297). The Lean proves Euclid's argument under those words, for any two triangles so named, and beneath \"Therefore BC is also greater than EF\", when DE is greater than DF, applies it with B and C, E and F exchanged. With those letters exchanged the statement reads the same (`angle_symm`, `len_symm`)."
 
 [[passage]]
 at = "let DG be made equal to either of the two straight lines AC, DF"
 kind = "helper"
 helper = "Prop24.within"
-note = "Euclid places G on the new arm with DG equal to DF; the Lean sets this length with `OnRay.exists_len_eq` and keeps G on F's side of DE with `SameSideOf.of_onRay`. The Lean uses `Prop24.within` to justify Euclid's placing of F within the angle EDG: the joins have distinct ends, DFG is a triangle for I.5, and `Prop24.below` can use `crossbar` to find H, where DF, produced if need be, meets EG."
-
-[[passage]]
-at = "the angle DGF is also equal to the angle DFG"
-kind = "helper"
-helper = "Prop24.below"
-note = "Euclid's figure has F below EG, and his next two comparisons need it there. With DE not greater than DF, which is DG, `Prop24.below` proves it by the lemma Heath gives, by the method of Christoph Friedrich Pfleiderer, Dionysius Lardner and Isaac Todhunter (vol. 1, p. 298): DF meets EG at H, and I.16, I.18 (I.5 when DE equals DG) and I.19 make DH less than DG, which is DF, so H lies between D and F."
+note = "Two things are done under this sentence. Euclid places G on the new arm with DG equal to DF; the Lean sets this length with `OnRay.exists_len_eq` and keeps G on F's side of DE with `SameSideOf.of_onRay`. Euclid's figure has F within the angle EDG, and the Lean uses `Prop24.within` to prove it. So F is off DG, DFG is a triangle for I.5, and `Prop24.below` can find H by `crossbar`, where DF, produced if need be, meets EG. EG and FG, which Euclid joins here, are joined by Postulate 1 inside the lemmas that use them. EG is joined in `Prop24.below`, which puts H on it and F off it, so that the triangle EGF of the final angle comparison and I.19 comes from `Prop24.below`. FG is joined inside `angle_onRay_left` and `angle_lt_of_between`, by which the Lean compares the angles at G and at F under \"therefore the angle DFG is greater than the angle EGF\" and the sentence after it."
 
 [[passage]]
 at = "therefore the angle DFG is greater than the angle EGF"
 kind = "helper"
-helper = "angle_lt_of_between"
-note = "Euclid reads EGF as part of DGF, which equals DFG. `Prop24.below` puts H, where DF crosses EG, between D and F; `angle_lt_of_between` makes HGF less than DGF, and the shared ray GE identifies HGF with EGF."
+helper = "Prop24.below"
+note = "Euclid reads EGF as part of DGF, which equals DFG; that needs F below EG, where his figure has it. With DE not greater than DF, which is DG, `Prop24.below` proves it by the lemma Heath gives, by the method of Christoph Friedrich Pfleiderer, Dionysius Lardner and Isaac Todhunter (vol. 1, p. 298): DF meets EG at H, and I.16, I.18 and I.19 make DH less than DG, which is DF, so H lies between D and F. Heath cites I.18 for the angle DEG not less than DGE; when DE equals DG the Lean uses I.5. Then `angle_lt_of_between` makes HGF less than DGF, and the shared ray GE identifies HGF with EGF."
 
 [[passage]]
 at = "Therefore the angle EFG is much greater than the angle EGF"
@@ -35,16 +35,32 @@ kind = "helper"
 helper = "angle_lt_of_between"
 note = "Euclid reads DFG as part of EFG. Since H lies between E and G, `angle_lt_of_between` makes HFG less than EFG; the shared ray FD identifies HFG with DFG, and the preceding comparison gives EGF less than EFG."
 
+[[passage]]
+at = "And, since EFG is a triangle"
+kind = "helper"
+helper = "Triangle.acb"
+note = "The sentence concludes that EG is greater than EF, by I.19, and the Lean reaches it so (`Prop19`). That E, F and G are not on one straight line Euclid takes from his figure; `Prop24.below`, the lemma Heath gives (vol. 1, p. 298), supplies it under \"therefore the angle DFG is greater than the angle EGF\", as the triangle EGF, and here `Triangle.acb` names that triangle EFG."
+
 [figure]
 case = "F beyond EG, on the opposite side from D, as in Heath's figure"
+note = "Our drawing is Heath's turned left to right, which changes no incidence or order of the points: his has C at the left and B at the right of the triangle ABC, and G at the left and E at the right of the triangle DEF (vol. 1, p. 296)."
 
 [review]
 stage = "full"
-commit = "b5a89e529"
-reviewer = "Claude Opus 5.5, independent reader"
-lean = "sha256:a43503923e4f8c6f"
-run = "card 220, cross-family sign-off: proof by Claude, read by GPT-6 Astra (Codex); ship XS, reader XS-r-I22-I24b, independent re-read at 6e0cdd27; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y3); card #302, ship BI: the extra cases by Euclid's own argument, read in full by Claude Opus 5.5, readers BI-r302 at 63d29c561 and BI-r302b at b5a89e529"
-text = "sha256:acf9ac5b46c28d73"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:0cf46adbb81100d2"
+gate = "claude 98 CLEAR (cut at 6b955ead); astra 98 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:0cf46adbb81100d2"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 98 CLEAR; astra 98 CLEAR."
+text = "sha256:51e9e4e093619a4b"
+page = "sha256:0b7f4ff2a5d933ee"
+lemmas = "sha256:1448021958f09c03"
+unread = []
+verdict = "sha256:1aa508e9ae5a7a8f"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

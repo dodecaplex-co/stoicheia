@@ -25,10 +25,7 @@ theorem Prop12 {A B C D : Point} (hABC : Triangle A B C) (hBAC : IsObtuse B A C)
     sq B C = sq B A + sq A C + (rect C A A D + rect C A A D) := by
   -- Let ABC be an obtuse-angled triangle having the angle BAC obtuse, and let BD be drawn from
   -- the point B perpendicular to CA produced;
-  obtain ⟨CA, hC_CA, hA_CA⟩ := Postulate1 C A hABC.ne₁₃.symm
-  have hD_CA : OnLine D CA := by
-    obtain ⟨M, hC_M, hA_M, hD_M⟩ := hD
-    exact (line_unique hABC.ne₁₃.symm hC_M hA_M hC_CA hA_CA) ▸ hD_M
+  obtain ⟨CA, hC_CA, hA_CA, hD_CA⟩ := hD
   have hB_CA : ¬ OnLine B CA := fun h => hABC ⟨CA, hA_CA, h, hC_CA⟩
   have colCA : ∀ {P : Point}, OnLine P CA → Collinear C A P :=
     fun h => ⟨CA, hC_CA, hA_CA, h⟩
@@ -40,22 +37,15 @@ theorem Prop12 {A B C D : Point} (hABC : Triangle A B C) (hBAC : IsObtuse B A C)
     rw [← e, hBD C (colCA hC_CA) (e ▸ hABC.ne₁₃.symm)] at h
     exact lt_irrefl _ h
   have hDB : D ≠ B := fun e => hB_CA (e ▸ hD_CA)
-  have hD_not_ray : ¬ OnRay D A C := by
-    intro hray
+  have hCAD : Between C A D := by
+    refine Classical.byContradiction fun h => ?_
+    have hray : OnRay D A C :=
+      ⟨hABC.ne₁₃, hDA, ⟨CA, hA_CA, hC_CA, hD_CA⟩, fun h' => h (between_symm h')⟩
     have hABD : Triangle A B D := Triangle.of_line hA_CA hD_CA hDA.symm hB_CA |>.acb
     have h17 := (BookI.Prop17 hABD).2.1
     rw [angle_onRay_right hray hABC.ne₁₂.symm, angle_symm hDA.symm hDB.symm,
       hBD A (colCA hA_CA) hDA.symm] at h17
     exact lt_irrefl _ (lt_trans (add_lt_add_right ∟ hBAC) h17)
-  have hCAD : Between C A D := by
-    by_cases hDC : D = C
-    · rw [hDC] at hD_not_ray
-      exact absurd (OnRay.self hABC.ne₁₃) hD_not_ray
-    rcases between_cases hABC.ne₁₃.symm hDA.symm (Ne.symm hDC) hC_CA hA_CA hD_CA with
-      h | h | h
-    · exact h
-    · exact absurd (OnRay.of_beyond h) hD_not_ray
-    · exact absurd (OnRay.of_between (between_symm h)) hD_not_ray
   -- I say that the square on BC is greater than the squares on BA, AC by twice the rectangle
   -- contained by CA, AD.
   -- For, since the straight line CD has been cut at random at the point A,

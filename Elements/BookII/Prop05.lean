@@ -36,9 +36,7 @@ theorem Prop5 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C B
     intro A B C D hACB hAC hCDB
     have hCB : C ≠ B := ne_of_between_ends hCDB
     -- For let the square CEFB be described on CB, [I. 46]
-    obtain ⟨X, hX, -⟩ := exists_off_line hCB []
-    obtain ⟨E, F, hsq, hE, hF⟩ := BookI.Prop46 hCB hX
-    obtain ⟨hp, hCEFB⟩ := Square.described hsq hE hF
+    obtain ⟨E, F, hsq, hp, hCEFB⟩ := Square.on hCB
     -- and let BE be joined;
     -- through D let DG be drawn parallel to either CE or BF,
     -- through H again let KM be drawn parallel to either AB or EF,
@@ -56,22 +54,19 @@ theorem Prop5 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C B
     have hBCEF : Parallelogram B C E F := hp.rotate.rotate.rotate
     have hBDC : Between B D C := between_symm hCDB
     have h43 : quadArea D C L H = quadArea M H G F :=
-      BookI.Prop43 hBCEF hBHE hBDC hCLE hEGF hFMB hBDHM hHLEG
+      BookI.Prop43.special hBCEF hBHE hBDC hCLE hEGF hFMB hBDHM hHLEG
     obtain ⟨hDCLH, hMHGF⟩ := hBCEF.complements hBHE hBDC hCLE hEGF hFMB hBDHM hHLEG
+    rw [← hDCLH.quadArea_rotate, ← hMHGF.quadArea_rotate] at h43
     -- let DM be added to each;
-    have hadd := CommonNotion2 h43 (rfl : quadArea B D H M = quadArea B D H M)
+    have hadd := CommonNotion2 h43 (rfl : quadArea D H M B = quadArea D H M B)
     -- therefore the whole CM is equal to the whole DF.
-    have hCM : quadArea L C B M = quadArea L C D H + quadArea H D B M :=
-      quadArea_add_of_parallelograms hDCLH.rotate.rotate.reverse hBDHM.rotate.rotate.reverse hLHM
-        hCDB
-    have hDF : quadArea D B F G = quadArea D B M H + quadArea H M F G :=
-      quadArea_add_of_parallelograms hBDHM.rotate.reverse hMHGF.rotate.reverse hDHG
-        (between_symm hFMB)
-    have hCM_DF : quadArea L C B M = quadArea D B F G := by
-      rw [hCM, hDF, quadArea_reverse L H D C, hDCLH.rotate.quadArea_rotate, hDCLH.quadArea_rotate,
-        quadArea_reverse H M B D, hBDHM.rotate.quadArea_rotate, hBDHM.quadArea_rotate,
-        quadArea_reverse D H M B, hBDHM.quadArea_rotate, quadArea_reverse H G F M,
-        hMHGF.quadArea_rotate]
+    have hCM := quadArea_add_of_parallelograms hDCLH.rotate hBDHM.rotate hCDB hLHM
+    have hDF := quadArea_add_of_parallelograms hBDHM.rotate.reverse hMHGF.rotate.reverse hDHG
+      (between_symm hFMB)
+    rw [quadArea_reverse D G F B, quadArea_reverse D H M B,
+      quadArea_reverse H G F M] at hDF
+    have hCM_DF : quadArea C L M B = quadArea D G F B := by
+      rw [hCM, hDF]
       exact hadd.trans (add_comm _ _)
     -- But CM is equal to AL,
     -- since AC is also equal to CB; [I. 36]
@@ -88,46 +83,34 @@ theorem Prop5 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C B
     have h36 : quadArea L C B M = quadArea K A C L :=
       BookI.Prop36 hLCBM hLCAK.rotate.rotate.rotate.reverse hAC.symm
         ⟨KM, hL_KM, hM_KM, hK_KM, hL_KM⟩ ⟨AB, hC_AB, hB_AB, hA_AB, hC_AB⟩
+    rw [quadArea_reverse L M B C, hLCBM.reverse.rotate.rotate.rotate.quadArea_rotate,
+      quadArea_reverse K L C A, hLCAK.rotate.rotate.quadArea_rotate] at h36
     -- therefore AL is also equal to DF.
-    have hAL_DF : quadArea K A C L = quadArea D B F G := CommonNotion1 h36.symm hCM_DF.symm
+    have hAL_DF : quadArea A K L C = quadArea D G F B := CommonNotion1 h36.symm hCM_DF.symm
     -- Let CH be added to each;
-    have hadd₂ := CommonNotion2 hAL_DF (rfl : quadArea D C L H = quadArea D C L H)
+    have hadd₂ := CommonNotion2 hAL_DF (rfl : quadArea C L H D = quadArea C L H D)
     -- therefore the whole AH is equal to the gnomon NOP.
     /- AH is AL and CH together: C lies between A and D, and L between K and H,
        the parallels AK, CL, DH keeping order. -/
     have hACD : Between A C D := between_cut hACB hCDB
-    obtain ⟨AK, hA_AK, hK_AK⟩ := Postulate1 A K hLCAK.1.2.1
-    obtain ⟨DG, hD_DG, hG_DG⟩ := Postulate1 D G (ne_of_between_ends hDHG)
-    have hH_DG : OnLine H DG := on_line_of_between_ends hDHG hD_DG hG_DG
-    have hAK_CE : Parallel AK CE := (hLCAK.1.parallel hL_CE hC_CE hA_AK hK_AK).symm
-    have hDG_CE : Parallel DG CE := (hDCLH.2.parallel hC_CE hL_CE hH_DG hD_DG).symm
-    have hKLH : Between K L H := Parallel.between hAK_CE hDG_CE hA_AK hC_CE hD_DG hACD hK_AK
-      hL_CE hH_DG ⟨KM, hK_KM, hL_KM, hH_KM⟩
-    have hAH : quadArea A K H D = quadArea A K L C + quadArea C L H D :=
-      quadArea_add_of_parallelograms hLCAK.rotate.rotate hDCLH.rotate hACD hKLH
-    have hgnomon : quadArea A K H D = quadArea D C L H + quadArea B D H M + quadArea M H G F := by
-      calc
-        quadArea A K H D = quadArea K A C L + quadArea D C L H := by
-          rw [hAH, ← hLCAK.rotate.rotate.quadArea_rotate, quadArea_reverse K A C L,
-            hDCLH.quadArea_rotate]
-        _ = quadArea D B F G + quadArea D C L H := hadd₂
-        _ = quadArea D C L H + quadArea B D H M + quadArea M H G F := by
-          rw [hDF, quadArea_reverse D H M B, hBDHM.quadArea_rotate,
-            quadArea_reverse H G F M, hMHGF.quadArea_rotate]
-          ac_rfl
+    have hKLH : Between K L H := hACD.of_sameSide hC_CE
+      (same_side_symm (hLCAK.1.symm.sameSideOf.sameSide hL_CE hC_CE))
+      (same_side_symm (hDCLH.2.symm.swap_left.sameSideOf.sameSide hC_CE hL_CE))
+      hL_CE ⟨KM, hK_KM, hL_KM, hH_KM⟩
+    have hgnomon : quadArea A K H D =
+        quadArea D H M B + quadArea H G F M + quadArea C L H D := by
+      rw [quadArea_add_of_parallelograms hLCAK.rotate.rotate hDCLH.rotate hACD hKLH, hadd₂, hDF]
     -- But AH is the rectangle AD, DB, for DH is equal to DB,
     have hDM : Square B D H M :=
       hsq.rotate.rotate.rotate.about_diameter hBCEF hBHE hBDC (between_symm hFMB) hBDHM
     have hDH_DB : ‖D H‖ = ‖D B‖ := hDM.1.symm.trans (len_symm B D)
     have hAD : A ≠ D := ne_of_between_ends hACD
-    have hAK_DG : Parallel AK DG := BookI.Prop30.parallel hAK_CE hDG_CE fun e => by
-      have hAB_DG : AB = DG := line_unique hAD hA_AB hD_AB (e ▸ hA_AK) hD_DG
-      exact hKM_AB.not_onLine hH_KM (hAB_DG ▸ hH_DG)
     have hDAKH : Parallelogram D A K H :=
       ⟨AreParallel.of_parallel hAD.symm (ne_of_between_ends hKLH) hD_AB hA_AB hK_KM hH_KM
           hKM_AB.symm,
-        AreParallel.of_parallel hLCAK.1.2.1 (ne_of_between hDHG).symm hA_AK hK_AK hH_DG hD_DG
-          hAK_DG⟩
+        BookI.Prop30 hLCAK.1.symm hDCLH.2.symm.swap_right
+          (Triangle.of_line hK_KM hH_KM (ne_of_between_ends hKLH)
+            (hKM_AB.symm.not_onLine hA_AB)).cab⟩
     have hH_AB : ¬ OnLine H AB := fun h => hKM_AB.not_onLine hH_KM h
     /- The angle HDA is right. DH stands on the straight line AB, so the angles BDH,
        HDA together are two right angles [I. 13]. BDH is the square's right angle;
@@ -141,7 +124,7 @@ theorem Prop5 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C B
     have hAHrect : quadArea D A K H = rect A D D B :=
       (Rectangle.of_right hDAKH hright).eq_rect (len_symm D A) hDH_DB
     -- therefore the gnomon NOP is also equal to the rectangle AD, DB.
-    have hNOP : quadArea D C L H + quadArea B D H M + quadArea M H G F = rect A D D B :=
+    have hNOP : quadArea D H M B + quadArea H G F M + quadArea C L H D = rect A D D B :=
       (hgnomon.symm.trans hDAKH.quadArea_rotate).trans hAHrect
     -- Let LG, which is equal to the square on CD, be added to each;
     have hLG : Square E G H L :=
@@ -156,6 +139,8 @@ theorem Prop5 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C B
     have hadd₃ := CommonNotion2 hNOP hLGsq
     -- But the gnomon NOP and LG are the whole square CEFB, which is described on CB;
     have hwhole := hBCEF.about_diameter hBHE hBDC hCLE hEGF hFMB hBDHM hHLEG
+    rw [← hBDHM.quadArea_rotate, ← hDCLH.quadArea_rotate,
+      ← hMHGF.quadArea_rotate] at hwhole
     -- therefore the rectangle contained by AD, DB together with the square on CD is equal to the
     -- square on CB.
     rw [← hadd₃, ← hCEFB, hBCEF.quadArea_rotate, hwhole]
@@ -163,21 +148,18 @@ theorem Prop5 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C B
   /- D falls between A and C, or between C and B, for it cannot be C itself, the
      segments being unequal. The second is Euclid's case; for the first we exchange
      A and B. -/
-  have hCray : OnRay C A B := OnRay.of_between hACB
-  have hDray : OnRay D A B := OnRay.of_between hADB
-  rcases lt_trichotomy ‖A D‖ ‖A C‖ with h | h | h
-  · have hADC : Between A D C := hDray.between_of_len_lt hCray h
-    have := euclid (between_symm hACB) (by rw [len_symm B C, len_symm C A]; exact hAC.symm)
+  obtain ⟨AB, hA, hC, hB⟩ := collinear_of_between hACB
+  have hD : OnLine D AB := on_line_of_between_ends hADB hA hB
+  rcases between_cases (ne_of_between hACB) hDC.symm (ne_of_between hADB) hA hC hD with
+    hACD | hCAD | hADC
+  · exact euclid hACB hAC (between_inner hACD hADB)
+  · exact False.elim ((OnRay.of_between hACB).not_between (OnRay.of_between hADB) hCAD)
+  · have heq := euclid (between_symm hACB)
+      ((len_symm B C).trans (hAC.symm.trans (len_symm A C)))
       (between_symm hADC)
     rw [rect_comm, rect_congr (len_symm D A) (len_symm B D),
-      sq_congr ((len_symm C A).trans hAC)] at this
-    exact this
-  · obtain ⟨AB, hA, hB⟩ := Postulate1 A B (ne_of_between_ends hACB)
-    have hDray' : OnRay D A C := ⟨ne_of_between hACB, (ne_of_between hADB).symm,
-      ⟨AB, hA, on_line_of_between_ends hACB hA hB, on_line_of_between_ends hADB hA hB⟩,
-      hDray.not_between hCray⟩
-    exact absurd (hDray'.eq_of_len_eq h) hDC
-  · exact euclid hACB hAC (between_inner (hCray.between_of_len_lt hDray h) hADB)
+      sq_congr ((len_symm C A).trans hAC)] at heq
+    exact heq
   -- Therefore etc.
   -- Q. E. D.
 

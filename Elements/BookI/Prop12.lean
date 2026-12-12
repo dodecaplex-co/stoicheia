@@ -11,7 +11,7 @@ Below, each of Euclid's sentences is a `--` comment, followed by the Lean that
 carries it out.
 
 Euclid proves that the angles CHG and CHE are right. The statement asks for
-more, as "perpendicular to the infinite straight line AB" does: a right angle
+more, as "perpendicular to the given infinite straight line AB" does: a right angle
 with every other point of AB. Book Zero's `OnRay.cases_of_between` closes the
 gap: every point of the straight line other than H lies on the ray from H
 through G or on the ray from H through E. This is why CH, making right
@@ -41,9 +41,7 @@ theorem Prop12 {A B C : Point} (hAB : A ≠ B) (hC : ¬ Collinear A B C) :
      side of AB from itself. -/
   obtain ⟨D, hDC, -⟩ := exists_oppositeSidesOf hABC []
   have hCD_AB : OppositeSides C D AB := hDC.symm.oppositeSides hA_AB hB_AB
-  have hCD : C ≠ D := by
-    rintro rfl
-    exact hCD_AB.2.2 (same_side_refl hC_AB)
+  have hCD : C ≠ D := hCD_AB.ne
   obtain ⟨EFG, hC_EFG, hD_EFG⟩ := Postulate3 C D hCD
   /- C and D lie on opposite sides of AB, so CD crosses AB at a point X between
      them. X lies between the centre C and the point D on the circle, so it is
@@ -60,11 +58,27 @@ theorem Prop12 {A B C : Point} (hAB : A ≠ B) (hC : ¬ Collinear A B C) :
   have hHE : H ≠ E := (ne_of_between hEHG).symm
   have hCH : C ≠ H := fun e => hC_AB (e ▸ hH_AB)
   -- and let the straight lines CG, CH, CE be joined. [Post. 1]
-  /- Our proof uses only the points; the straight lines are drawn for the eye.
-     It does use the two triangles they make with HG and HE: C is off AB, and H,
-     G, E are on it. -/
-  have hHGC : Triangle H G C := Triangle.of_line hH_AB hG_AB hHG hC_AB
-  have hHEC : Triangle H E C := Triangle.of_line hH_AB hE_AB hHE hC_AB
+  /- CG, CH and CE are joined by Postulate 1, as Euclid joins them: C is off AB, and G,
+     H, E are on it. The proof uses the two triangles they make with HG and HE. -/
+  have hCG : C ≠ G := fun e => hC_AB (e ▸ hG_AB)
+  have hCE : C ≠ E := fun e => hC_AB (e ▸ hE_AB)
+  obtain ⟨CG, hC_CG, hG_CG⟩ := Postulate1 C G hCG
+  obtain ⟨CH, hC_CH, hH_CH⟩ := Postulate1 C H hCH
+  obtain ⟨CE, hC_CE, hE_CE⟩ := Postulate1 C E hCE
+  have hCG_CH : CG ≠ CH := by
+    intro heq
+    have hH_CG : OnLine H CG := heq ▸ hH_CH
+    exact hC_AB (line_unique hHG hH_CG hG_CG hH_AB hG_AB ▸ hC_CG)
+  have hCE_CH : CE ≠ CH := by
+    intro heq
+    have hH_CE : OnLine H CE := heq ▸ hH_CH
+    exact hC_AB (line_unique hHE hH_CE hE_CE hH_AB hE_AB ▸ hC_CE)
+  have hG_CH : ¬ OnLine G CH := fun hG =>
+    hCG_CH (line_unique hCG hC_CG hG_CG hC_CH hG)
+  have hE_CH : ¬ OnLine E CH := fun hE =>
+    hCE_CH (line_unique hCE hC_CE hE_CE hC_CH hE)
+  have hHGC : Triangle H G C := (Triangle.of_line hH_CH hC_CH hCH.symm hG_CH).acb
+  have hHEC : Triangle H E C := (Triangle.of_line hH_CH hC_CH hCH.symm hE_CH).acb
   -- I say that CH has been drawn perpendicular to the given infinite straight line AB from the
   -- given point C which is not on it.
   -- For, since GH is equal to HE,
@@ -86,26 +100,22 @@ theorem Prop12 {A B C : Point} (hAB : A ≠ B) (hC : ¬ Collinear A B C) :
   -- another, each of the equal angles is right, and the straight line standing on the other is
   -- called a perpendicular to that on which it stands. [Def. 10]
   /- Definition I.10 is `IsRightAngle`: the angle GHC is right, its neighbour being
-     CHE, and so is EHC, its neighbour being CHG. Each is then the right angle `∟`
-     (Post. 4, as in I.11). -/
+     CHE, and so is EHC, its neighbour being CHG. -/
   have hGHC_right : IsRightAngle G H C :=
     ⟨E, hGHE, hHGC.bac, hGHC_EHC.trans (angle_symm hHE.symm hCH)⟩
   have hEHC_right : IsRightAngle E H C :=
     ⟨G, hEHG, hHEC.bac, hGHC_EHC.symm.trans (angle_symm hHG.symm hCH)⟩
-  have hCHG : ∠ C H G = ∟ := (angle_symm hCH hHG.symm).trans (Postulate4 hGHC_right)
-  have hCHE : ∠ C H E = ∟ := (angle_symm hCH hHE.symm).trans (Postulate4 hEHC_right)
   -- Therefore CH has been drawn perpendicular to the given infinite straight line AB from the
   -- given point C which is not on it.
-  /- Perpendicular to the whole infinite straight line: any other point P of AB
-     lies on the ray from H through G or on the ray from H through E
-     (`OnRay.cases_of_between`), and then the angle CHP is the angle CHG or the
-     angle CHE (`angle_onRay_right`). -/
+  /- Postulate 4 makes each right angle the right angle `∟` (as in I.11). Perpendicular to
+     the whole infinite straight line: any other point P of AB lies on the ray from H through G
+     or on the ray from H through E (`angle_eq_of_collinear_between`), so CHP is CHG or CHE. -/
+  have hCHG : ∠ C H G = ∟ := (angle_symm hCH hHG.symm).trans (Postulate4 hGHC_right)
+  have hCHE : ∠ C H E = ∟ := (angle_symm hCH hHE.symm).trans (Postulate4 hEHC_right)
   refine ⟨H, ⟨AB, hA_AB, hB_AB, hH_AB⟩, fun P hP hPH => ?_⟩
-  obtain ⟨L, hA_L, hB_L, hP_L⟩ := hP
-  rw [line_unique hAB hA_L hB_L hA_AB hB_AB] at hP_L
-  rcases OnRay.cases_of_between hGHE hG_AB hE_AB hP_L hPH with hPG | hPE
-  · exact (angle_onRay_right hPG hCH).trans hCHG
-  · exact (angle_onRay_right hPE hCH).trans hCHE
+  exact (angle_symm hCH hPH).trans (angle_eq_of_collinear_between hGHE
+    ⟨AB, hG_AB, hE_AB, onLine_of_collinear hAB hP hA_AB hB_AB⟩ hPH hCH
+    ((angle_symm hHG.symm hCH).trans hCHG) ((angle_symm hHE.symm hCH).trans hCHE))
   -- Q. E. F.
 
 end Elements.BookI

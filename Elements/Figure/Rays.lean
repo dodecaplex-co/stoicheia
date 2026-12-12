@@ -5,8 +5,8 @@ import Elements.Figure.RuleBase
 /-!
 # Book Zero: rays
 
-"The straight line DE, terminated at D but of infinite length in the direction
-of E": often Euclid needs not a whole straight line but the half of it that
+"a straight line DE, terminated at D but of infinite length in the direction of
+E" (I.22): often Euclid needs not a whole straight line but the half of it that
 starts at a point and runs one way. In Lean that is `OnRay P A B`: the point P
 lies on the straight line from A through B, on B's side of A.
 
@@ -133,10 +133,10 @@ theorem OnRay.between_of_len_lt (hP : OnRay P A B) (hQ : OnRay Q A B) (h : ‖A 
   · /- Q between A and P: then AQ would be only a part of AP. -/
     exact absurd (lt_trans h (len_lt_of_between h')) (lt_irrefl _)
 
-/-- "Let DG be made equal to DF" (I.24): on the ray from D through any point P
-there is a point G with DG equal to DF. Describe the circle with centre D and
-distance DF (Post. 3); the straight line DP, which passes through its centre, cuts
-it on P's side of D (System E, Intersections 5, with a point Q set out on the
+/-- "let DG be made equal to either of the two straight lines AC, DF" (I.24): on the ray
+from D through any point P there is a point G with DG equal to DF. Describe the circle
+with centre D and distance DF (Post. 3); the straight line DP, which passes through its
+centre, cuts it on P's side of D (System E, Intersections 5, with a point Q set out on the
 other side); and DG is a radius [Def. 15]. -/
 theorem OnRay.exists_len_eq {D F P : Point} (hDF : D ≠ F) (hDP : D ≠ P) :
     ∃ G : Point, OnRay G D P ∧ ‖D G‖ = ‖D F‖ := by

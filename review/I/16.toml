@@ -7,16 +7,20 @@ fingerprint = "sha256:26bd550c4d476801"
 kind = "euclid"
 
 [[passage]]
+at = "Let ABC be a triangle, and let one side of it BC be produced to D"
+kind = "given"
+note = "The statement gives D, with C between B and D, so BC comes already produced and no Lean is needed here."
+
+[[passage]]
 at = "Let AC be bisected at E"
-kind = "helper"
-helper = "produce_longer"
-note = "Euclid bisects AC and produces BE; the Lean uses I.10 for E and `produce_longer`, which describes a circle about E by Postulate 3, as in I.11, to extend BE beyond E far enough for I.3 to cut off EF."
+kind = "carried"
+note = "Euclid bisects AC, as the Lean does by I.10, and joins BE and produces it. The Lean joins BE by Postulate 1 and produces it beyond E by Postulate 2, as he does; F is taken under the next sentence, where I.3 needs BE produced far enough, and EX is produced further there."
 
 [[passage]]
 at = "let EF be made equal to BE"
 kind = "helper"
-helper = "between_cut"
-note = "Euclid cuts off EF equal to BE and joins FC, then produces AC to G. After I.3 chooses F, `between_cut` proves that E lies between B and F, and Postulate 2 draws AC through to G. The formal proof does not need Euclid's join of FC: FC is named by its ends, as a side of the triangle ECF, so nothing is drawn for it, and Postulate 1, Heath's reference there, is not called."
+helper = "Prop3.produced_of_between"
+note = "Euclid cuts off EF equal to BE, joins FC and produces AC to G. I.3 cuts only from a greater straight line, so `Prop3.produced_of_between` produces EX further, to a point Y with EY greater than EB (`produce_longer_of_between`, with circles described by Postulate 3 that Euclid does not draw); I.3 cuts EF from EY, and `between_cut` puts E between B and F. FC is joined by Postulate 1, Heath's reference, F being off AC; its incidences put E off FC and give the triangle ECF; Postulate 2 draws AC through to G."
 
 [[passage]]
 at = "Therefore the base AB is equal to the base FC"
@@ -39,8 +43,8 @@ unused = ["this"]
 [[passage]]
 at = "But the angle ECD is greater than the angle ECF"
 kind = "helper"
-helper = "Prop16.within"
-note = "Euclid treats ECF as part of ECD; `Prop16.within` puts F on D's side of AC and E's side of BC. The Lean then uses `angle_add_of_within` and `Triangle.angle_pos` to apply Common Notion 5."
+helper = "angle_add_of_within"
+note = "Euclid treats ECF as part of ECD. The Lean shows F within the angle ECD beneath his sentence: AC separates B from F and from D, so F is on D's side of AC (`OppositeSidesOf.of_between`, `OppositeSidesOf.sameSideOf`), and F, on the ray from B through E, is on E's side of BC (`SameSideOf.of_onRay`). Then `angle_add_of_within` makes ECD the angles ECF and FCD together, and `Triangle.angle_pos` and Common Notion 5 make ECD the greater."
 
 [[passage]]
 at = "Similarly also, if BC be bisected"
@@ -49,11 +53,20 @@ note = "Euclid leaves the argument for the other interior angle to the reader, w
 
 [review]
 stage = "full"
-commit = "31afcd5a0"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:22387b9abfcf45f8"
-run = "card 220, cross-family sign-off: proof by Claude, read by GPT-6 Astra (Codex); ship XS, reader XS-r-I14-I16b, independent re-read at 6e0cdd27; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y1); issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r4; read-through 03 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at ece9c2d71 (reader RT-s1x); card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482a, at 2e30aceba; card #482, the coordinator's ruling on joins (28 October 2026): read in full by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), reader G2-r482j, at a6253fb01; cards #763 to #769, ship AC: read-through 02's items mended, written by Claude, read in full by Claude Opus 5.5, an independent reader who wrote none of it, reader AC-rdI-r1, at 6552a1440; #220, ship AC: read in full after read-through 02's mends by GPT-6 Astra (Codex), an independent reader of the family that did not write the proof, reader AC-rdI-cx1, at 31afcd5a0"
-text = "sha256:9192df8ae351ee90"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:2799c70af31fc411"
+gate = "claude 100 CLEAR (cut at 6b955ead); astra 100 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:2799c70af31fc411"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 100 CLEAR; astra 100 CLEAR."
+text = "sha256:cf22660879cf8fe8"
+page = "sha256:2134c9d5cb69dd67"
+lemmas = "sha256:9739b4b57bd647c9"
+unread = []
+verdict = "sha256:7c7efd0757a54f31"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

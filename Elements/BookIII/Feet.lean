@@ -14,10 +14,9 @@ ends, before III.3 bisects it there. That is said once, here (`foot_between`).
 
 It stands after III.2, and not among the shared steps of `Elements/BookIII/Squares.lean`,
 which III.1 and III.2 import. Its last step, that a point within the circle on a straight
-line through two points of the circle lies between them, is System E's Circle 1, an
-assumption until 26 October 2026 and since then proved after III.2, from it, in
-`Elements/BookIII/Prop02.lean`, by the owner's decision of 25 October 2026; so a step that
-uses it comes after III.2 too, and cites it.
+line through two points of the circle lies between them, is System E's Circle 1, which
+this edition does not assume: it is proved after III.2, from it, in
+`Elements/BookIII/Prop02.lean`; so a step that uses it comes after III.2 too, and cites it.
 
 The docstring ends with the propositions the step cites; the certificate walks through it
 and records them.

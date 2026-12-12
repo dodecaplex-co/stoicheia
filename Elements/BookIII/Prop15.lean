@@ -66,16 +66,11 @@ perpendicular to compare distances from the centre. -/
 theorem Prop15.perp {E L M N : Point} {MN : Line} (hM_MN : OnLine M MN) (hN_MN : OnLine N MN)
     (hMLN : Between M L N) (hE_MN : ¬ OnLine E MN) (hELM : ∠ E L M = ∟) :
     ∀ P : Point, Collinear M N P → P ≠ L → ∠ E L P = ∟ := by
-  have hEL : E ≠ L := fun e => hE_MN (e ▸ on_line_of_between_ends hMLN hM_MN hN_MN)
-  have hML : M ≠ L := ne_of_between hMLN
-  have hMLE : ∠ M L E = ∟ := (angle_symm hML hEL).trans hELM
-  have hELN : ∠ E L N = ∟ := (adjacent_eq_of_right hM_MN hN_MN hMLN hE_MN hMLE).symm.trans hMLE
   intro P hP hPL
   obtain ⟨ν, hM_ν, hN_ν, hP_ν⟩ := hP
   rw [line_unique (ne_of_between_ends hMLN) hM_ν hN_ν hM_MN hN_MN] at hP_ν
-  rcases OnRay.cases_of_between hMLN hM_MN hN_MN hP_ν hPL with h | h
-  · exact (angle_onRay_right h hEL).trans hELM
-  · exact (angle_onRay_right h hEL).trans hELN
+  exact right_of_onLine (on_line_of_between_ends hMLN hM_MN hN_MN) hM_MN hP_ν
+    (ne_of_between hMLN).symm hPL hE_MN hELM
 
 /-- Of straight lines in a circle the diameter is greatest, and of the rest the nearer to the centre
 is always greater than the more remote. -/
@@ -113,7 +108,7 @@ theorem Prop15 {A B C D E F G H K : Point} {ABCD : Circle} (hE : Centre E ABCD)
   have hG_EK : ¬ OnLine G EK := fun h =>
     hE_FG_line (line_unique (ne_of_between (between_symm hFKG)) h hK_EK hG_FG hK_FG ▸ hE_EK)
   /- We draw LM at right angles to EK, on F's side [I. 11]. -/
-  obtain ⟨R, hRF, hR⟩ := BookI.Prop11 hEK' ⟨EK, hE_EK, hK_EK, hL_EK⟩
+  obtain ⟨R, hRF, hR⟩ := BookI.Prop11.construction hEK' ⟨EK, hE_EK, hK_EK, hL_EK⟩
     (fun ⟨l, h1, h2, h3⟩ => hF_EK (line_unique hEK' h1 h2 hE_EK hK_EK ▸ h3))
   have hR_EK : ¬ OnLine R EK := not_on_line_of_same_side (hRF.sameSide hE_EK hK_EK)
   have hRL : R ≠ L := fun e => hR_EK (e ▸ hL_EK)
@@ -183,19 +178,17 @@ theorem Prop15 {A B C D E F G H K : Point} {ABCD : Circle} (hE : Centre E ABCD)
       exact hE_FG_line (hFG_EK ▸ hE_EK)
     have hZ_EK : ¬ OnLine Z EK := fun h => hZL (only_L Z hZMN h)
     have hZK : Z ≠ K := fun e => hZ_EK (e ▸ hK_EK)
-    have hELZ : ∠ E L Z = ∟ := hEL_perp Z ⟨MN, hM_MN, hN_MN, hZMN⟩ hZL
-    have hZLK : ∠ Z L K = ∟ := by
-      have h := adjacent_eq_of_right hE_EK hK_EK hELK hZ_EK hELZ
-      exact h.symm.trans hELZ
-    have hLKZ : ∠ L K Z = ∟ := by
-      have hEKZ : ∠ E K Z = ∟ := hEK Z ⟨FG, hF_FG, hG_FG, hZFG⟩ hZK
-      rw [angle_onRay_left (OnRay.of_between (between_symm hELK)) hZK]
-      exact hEKZ
-    have hZLK' : Triangle Z L K :=
-      (Triangle.of_line hL_EK hK_EK (ne_of_between (between_symm hELK)).symm hZ_EK).cab
-    have h17 := (BookI.Prop17 hZLK').1
-    rw [hZLK, hLKZ] at h17
-    exact lt_irrefl _ h17
+    have hZLK : ∠ Z L K = ∟ :=
+      right_of_onLine hL_EK hE_EK hK_EK (ne_of_between hELK).symm
+        (ne_of_between (between_symm hELK)) hZ_EK
+        ((angle_symm hZL (ne_of_between hELK)).trans
+          (hEL_perp Z ⟨MN, hM_MN, hN_MN, hZMN⟩ hZL))
+    have hZKL : ∠ Z K L = ∟ :=
+      right_of_onLine hK_EK hE_EK hL_EK hEK'.symm
+        (ne_of_between (between_symm hELK)).symm hZ_EK
+        ((angle_symm hZK hEK').trans (hEK Z ⟨FG, hF_FG, hG_FG, hZFG⟩ hZK))
+    exact not_two_perpendiculars hL_EK hK_EK (ne_of_between (between_symm hELK)).symm
+      hZ_EK hZLK hZKL
   have hEK_MN : ¬ SameSide E K MN := pasch3 hELK hL_MN
   have hEF_MN : OppositeSides E F MN :=
     ⟨hE_MN_line, par.not_onLine hF_FG, fun h => hEK_MN (same_side_trans (same_side_symm h)

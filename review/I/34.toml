@@ -1,11 +1,12 @@
 # review/I/34.toml
 [statement]
 scope = "full"
-note = "Euclid's diameter bisects the area; the Lean equates triangles ABC and DCB in area, and `Prop34.bisect` gives the parallelogram as twice either triangle."
+note = "The diameter bisects the area as Euclid proves it: the triangle ABC equals the triangle DCB. `Prop34.bisect` gives the parallelogram as ABC taken twice."
 fingerprint = "sha256:b6eec0dcb704cc8b"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument, with one step that he writes twice with no reason but the figure, and the Lean proves another way: that ABC and BCD are \"the alternate angles\", under \"and the straight line BC has fallen upon them\", and again ACB and CBD, under \"and BC has fallen upon them\". He reads from the figure that A and D lie on opposite sides of the diameter BC. The Lean proves it once (`AreParallel.oppositeSidesOf`): B and D, the far corners of the parallelogram from AC, lie on one side of it (`Parallelogram.sameSideOf`), so were D also on A's side of BC it would lie within the angle ACB, and CD, drawn within that angle, would meet AB (`crossbar`), though the two are parallel. The rest is Euclid's."
 
 [[passage]]
 at = "and the straight line BC has fallen upon them"
@@ -32,11 +33,20 @@ unused = ["hAC_DB'"]
 
 [review]
 stage = "full"
-commit = "071dc41c5"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:3c6e9ac5f50afdc0"
-run = "card 326, cross-family sign-off: main Prop34 proof by OpenAI Codex (gpt-6-astra, sailor b), cff2e83df. Prop34.bisect is the Claude first mate's at b72dedf4e, its statement and proof unchanged since; 54a08e61:docs/reports/crew/first-mate-04.md says I.34 was not tried in scratch, and voyage-04.md confirms that no I.34 scratch proof was supplied. The first mate's 81ce24934 adds the two restatements before I.4, extracts its base equality, and states and returns the area equality as ABC equal to DCB. Voyage-04.md identifies the first mates as Claude. No later commit changes proof lines: ab0c30c53, the Lean bosun's closing pass (Claude by voyage-04.md), removes an import; 3ee7996b9, 1eda7896a, 20fec2d85 and fa4779ffa change the bisect docstring only. The main statement survives from 2480e78a4. The record's scope and route are from dc680430c (record: Claude (classifier)); its statement note and helper passages are Codex's at 7b00ef08c and e8b611373; its three unused declarations are from 900984f67. Surviving mishnah wording comes from cff2e83df, 8bb7d26b3, 6893c8518, 898883862, ff7054aa5, 962137522, 1be783e28 and 899d28c53; 3ee7996b9 only removes a Lean-name aside. 6893c8518 names the Lean bosun's closing pass, but does not name the writer of its I.34 prose. The reading retains the works and wording chosen at 134b60576, through 4396c0cfe (three crews, family unrecorded), with surviving changes at 2c83342e5, 1be783e28 and fe30d3f3c. Euclid's figure is Codex sailor a's, kept at cff2e83df; the idea figure is by seven artist agents and an art director at 73505a357, its letters the artists' work at 9c410c02a, of Claude's crew by README's account. Its caption was revised at 1eda7896a, and 2dee939bf made both figures' letters upright. The modern figure is from c7f6bd204. The read-through 02 report identifies the menders of 1eda7896a and fe30d3f3c as Claude Opus 5.5. Commits 2480e78a4, 3ee7996b9, 1eda7896a, 20fec2d85, fa4779ffa, 900984f67, 8bb7d26b3, 898883862, ff7054aa5, 962137522, 1be783e28, 899d28c53, 134b60576, 2c83342e5, fe30d3f3c, 2dee939bf and c7f6bd204 each name no writer beyond its Claude Opus 5.5 co-author line. Earlier readers were Claude Opus 5.5: records review at e8b6113 (08cac6788); independent re-read at 206e3080 (4a7bc9523); the sweep's readers at 900984f6 (1c1344ae1, whose message names TT-swI-ra and TT-swI-rb without assigning I.34); RT-c7 at 5855416e (92bdc5475); RT-y4 at b7b41f51 (d69430d98); and TT-swI-r3 at 1e482112 (86e935fea). read-through 02 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y4); issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r3; read by GPT-6 Astra (Codex); ship XS, reader XS-r326-I34, independent re-read at bedbba23e; card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482b, at 071dc41c5"
-text = "sha256:e7a43fc03581a1a6"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:c3c35928a36d59be"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:c3c35928a36d59be"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+text = "sha256:0076b4b17b9ee5c0"
+page = "sha256:0c8589024ea71338"
+lemmas = "sha256:90883f966552d95f"
+unread = []
+verdict = "sha256:83e30a655498fc93"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

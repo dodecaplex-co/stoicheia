@@ -32,7 +32,7 @@ theorem Prop23 {A B C D : Point} {ACB ADB : Circle} (hA₁ : OnCircle A ACB)
     (hB₁ : OnCircle B ACB) (hC : OnCircle C ACB) (hA₂ : OnCircle A ADB)
     (hB₂ : OnCircle B ADB) (hD : OnCircle D ADB) (hCD : SameSideOf C D A B)
     (hsim : ∠ A C B = ∠ A D B) :
-    ACB = ADB := by
+    SameCircle ACB ADB := by
   -- For, if possible, on the same straight line AB let two similar and unequal segments of
   -- circles ACB, ADB be constructed on the same side;
   refine Classical.byContradiction fun hne => ?_

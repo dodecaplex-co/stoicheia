@@ -23,11 +23,20 @@ case = "the angles ABC, BCA, with BC produced to D, as in Heath's figure"
 
 [review]
 stage = "full"
-commit = "b7b41f51"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:4d0603f278028dde"
-run = "proof by Claude; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y2)"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:5b5e0fec4d7eb87f"
+gate = "claude 100 CLEAR (cut at 6b955ead); astra 100 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:5b5e0fec4d7eb87f"
+run = "Read whole by both families in the unit reads of 2 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 100 CLEAR; astra 100 CLEAR."
 text = "sha256:5411320950e54652"
+page = "sha256:24e629a42b33eb73"
+lemmas = "sha256:7adf1b1308b83465"
+unread = []
+verdict = "sha256:f313d501bee90514"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

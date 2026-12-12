@@ -1,11 +1,16 @@
 # review/I/46.toml
 [statement]
 scope = "full"
-note = "The square stands on the side of AB where a given point P lies: a little more than Euclid asks, used in I.47 and I.48, and in Books II and III."
+note = "Takes a given point P off AB (there always is one) and sets the square on P's side: a little more than Euclid asks, used for I.47, I.48 and Books II and III."
 fingerprint = "sha256:aa4983891ecca1b7"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's construction and proof, with one citation that Heath does not print: under \"through the point D let DE be drawn parallel to AB, and through the point B let BE be drawn parallel to AD. [I. 31]\" the Lean cites I.30 (`Prop30.meet`), for which Heath gives no reference here, to prove that the parallels DE and BE meet at E, where Euclid reads their meeting off his figure."
+
+[[route.citation_departures]]
+keys = ["extra:25254ece3dbe:Prop30"]
+reason = "The Lean proves by I.30 that the parallels DE and BE meet at E. Euclid reads the meeting off his figure, and Heath gives no reference to I.30 here."
 
 [[passage]]
 at = "and let AD be made equal to AB"
@@ -16,16 +21,31 @@ note = "Euclid makes AD equal to AB on the perpendicular AC, taking enough room 
 [[passage]]
 at = "through the point D let DE be drawn parallel to AB"
 kind = "helper"
-helper = "Prop31.parallelogram"
-note = "Euclid draws the two parallels and takes their meeting at E from the figure. The Lean draws DE by I.31, then `Prop31.parallelogram` draws BE and finds E by `Prop30.meet`, using I.30."
+helper = "Prop30.meet"
+note = "Euclid draws the two parallels by I.31 and takes their meeting at E from the figure. The Lean draws DE and BE with `Prop31.line` (unpacking AD via `Triangle.side_line`) and finds E explicitly by `Prop30.meet` (I.30, unreferenced in Heath)."
+
+[[passage]]
+at = "Therefore ADEB is a parallelogram"
+kind = "helper"
+helper = "Parallelogram.of_lines"
+note = "Euclid concludes that ADEB is a parallelogram, its opposite sides having been drawn parallel. The Lean forms it here with `Parallelogram.of_lines`, from the parallels DE and AB, BE and AD, drawn by I.31."
 
 [review]
 stage = "full"
-commit = "31afcd5a0"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:ae6003208e4b2a9b"
-run = "card 257, cross-family sign-off: Prop46 main proof written by OpenAI Codex (gpt-6-astra, sailor b) at fcd82717; Prop46.square_eq and Prop46.side_eq added at b72dedf4, whose message names the voyage 4 first mate (Claude, by docs/reports/crew/voyage-04.md), their proof lines unchanged since. No I.46 scratch source: first-mate-04.md at 54a08e61 says it was not tried in scratch; scratch-04/T48.lean, theorem T48, cites these corollaries. Later proof-line edits: efa3e25f, the first mate's review fixes, renames hright to hAC in the I.11 step; ab0c30c5, the Lean bosun's part of the closing of Book I (docs/reports/crew/inspection-02.md; a bosun, of Claude's crew by README's account of how it was made), replaces the parallel construction with Prop31.line and Prop31.parallelogram and extracts the parallelogram facts. Later prose in the file: 54a08e61, the first mate's, revised both corollaries' docstrings, giving side_eq's reason for leaving Proclus's route; 3ee7996b revised the main proof's note on Prop31.parallelogram, both docstrings and the corollaries' comments; ff7054aa and f5b1b358 rewrapped docstrings; these three name no writer beyond their Claude Opus 5.5 co-author lines. The record's statement and route survive from dc680430, whose record names Claude (classifier); its two passage tables were drafted by OpenAI Codex at f375e126. The mishnah keeps prose from fcd82717, Codex's first draft; efa3e25f, the first mate's review fixes; c7f8c1eb, the house-voice pass after merging both halves of the ship; f4098d03; 95841738, six rewriters, their family unrecorded; and 7a323076; 1be783e2 dropped its bold leads, moved the Common Notion 3 sentence and set its notation. The reading lines were reworded at 1be783e2, their two works chosen at 134b6057 and kept through 4396c0cf, three crews, their family unrecorded, 3ee7996b and 2c83342e; the idea figure began at 73505a35, drawn by seven artist agents and checked by an art director, its caption reworded at f4098d03, with letters at 9c410c02, the artists' work, of Claude's crew by README's account of how it was made; the modern figure came in at 4e776b9a, from 78256e67; 2dee939b made the Euclid and idea figures' letters upright. The commits dc680430, c7f8c1eb, f4098d03, 7a323076, 134b6057, 2c83342e, 1be783e2, 4e776b9a, 78256e67 and 2dee939b name no writer beyond their Claude Opus 5.5 co-author lines. The Codex-written work was previously read by Claude Opus 5.5, records review (666cffac, read at 68e9276); read by GPT-6 Astra (Codex); ship XS, reader XS-r257-I46, independent re-read at cfab642d; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), as #257 asks for its Claude-written parts, independent re-read at ddf3d618 (reader RT-y5); cards #763 to #769, ship AC: read-through 02's items mended, written by Claude, read in full by Claude Opus 5.5, an independent reader who wrote none of it, reader AC-rdI-r2, at 71bbe678a; #220, ship AC: read in full after read-through 02's mends by GPT-6 Astra (Codex), an independent reader of the family that did not write the proof, reader AC-rdI-cx1, at 31afcd5a0"
-text = "sha256:aa2e503ae059891f"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:e996ffbef6180b78"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:e996ffbef6180b78"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+text = "sha256:986b118d691dfad9"
+page = "sha256:ba23e198ff7f6ae6"
+lemmas = "sha256:a23563798b37d224"
+unread = []
+verdict = "sha256:04ca56cd329a03df"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

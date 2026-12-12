@@ -48,19 +48,17 @@ theorem Prop29 {A B C D E F G H : Point} (hpar : AreParallel A B C D) (hAGB : Be
   have not_greater : ∀ {A B C D G H : Point}, AreParallel A B C D → Between A G B →
       Between C H D → SameSideOf B D G H → ¬ ∠ G H D < ∠ A G H := by
     intro A B C D G H hpar hAGB hCHD hBD
-    obtain ⟨AB, hA_AB, hB_AB⟩ := Postulate1 A B hpar.1
-    obtain ⟨CD, hC_CD, hD_CD⟩ := Postulate1 C D hpar.2.1
-    obtain ⟨GH, hG_GH, hH_GH⟩ := Postulate1 G H hBD.1
-    have hG_AB : OnLine G AB := on_line_of_between_ends hAGB hA_AB hB_AB
-    have hH_CD : OnLine H CD := on_line_of_between_ends hCHD hC_CD hD_CD
+    obtain ⟨AB, hA_AB, hG_AB, hB_AB⟩ := collinear_of_between hAGB
+    obtain ⟨CD, hC_CD, hH_CD, hD_CD⟩ := collinear_of_between hCHD
+    obtain ⟨GH, hG_GH, hH_GH, -⟩ := hBD.triangle.side_line
     -- Let the angle AGH be greater.
     intro hGHD_AGH
-    -- Let the angle BGH be added to each;
+    -- Let the angle BGH be added to each; therefore the angles AGH, BGH are greater than the angles BGH, GHD.
     /- Adding the same thing to both keeps "less than", a tacit rule of magnitude
        (`add_lt_add_right`), as in I.17. -/
     have hadd : ∠ G H D + ∠ B G H < ∠ A G H + ∠ B G H :=
       add_lt_add_right (∠ B G H) hGHD_AGH
-    -- therefore the angles AGH, BGH are greater than the angles BGH, GHD.
+
     have hgreater : ∠ B G H + ∠ G H D < ∠ A G H + ∠ B G H := by
       rw [add_comm (∠ B G H)]
       exact hadd
@@ -68,9 +66,8 @@ theorem Prop29 {A B C D E F G H : Point} (hpar : AreParallel A B C D) (hAGB : Be
     /- GH stands on AB at G: H is off AB, for otherwise G, B and H would
        be on one straight line, and B is off GH. The angle HGB of I.13 is the angle
        BGH, read the other way round. -/
-    have hABH : Triangle A B H := by
-      rintro ⟨L, hA, hB, hH⟩
-      exact hBD.triangle.acb ⟨L, on_line_of_between_ends hAGB hA hB, hB, hH⟩
+    have hABH : Triangle A B H :=
+      (hBD.triangle.acb.bac.of_between_extend (between_symm hAGB)).bac
     have hAGH_BGH : ∠ A G H + ∠ B G H = ∟ + ∟ := by
       rw [← angle_symm hBD.1.symm (ne_of_between (between_symm hAGB))]
       exact Prop13 hAGB hABH
@@ -112,22 +109,19 @@ theorem Prop29 {A B C D E F G H : Point} (hpar : AreParallel A B C D) (hAGB : Be
     ((lt_trichotomy (∠ A G H) (∠ G H D)).resolve_left hnot_lt).resolve_right hnot_gt
   -- Again, the angle AGH is equal to the angle EGB; [I. 15]
   /- AB and HE cut one another at G, and H is off AB, as above. -/
-  have hABH : Triangle A B H := by
-    rintro ⟨L, hA, hB, hH⟩
-    exact hBD_GH.triangle.acb ⟨L, on_line_of_between_ends hAGB hA hB, hB, hH⟩
+  have hABH : Triangle A B H :=
+    (hBD_GH.triangle.acb.bac.of_between_extend (between_symm hAGB)).bac
   have hAGH_EGB : ∠ A G H = ∠ E G B := (Prop15 hAGB (between_symm hEGH) hABH).1
-  -- therefore the angle EGB is also equal to the angle GHD. [C.N. 1]
+  -- therefore the angle EGB is also equal to the angle GHD. [C. N. 1]
   have hEGB_GHD : ∠ E G B = ∠ G H D := CommonNotion1 hAGH_EGB.symm hAGH_GHD.symm
   -- Let the angle BGH be added to each;
-  -- therefore the angles EGB, BGH are equal to the angles BGH, GHD. [C.N. 2]
+  -- therefore the angles EGB, BGH are equal to the angles BGH, GHD. [C. N. 2]
   have hsums : ∠ E G B + ∠ B G H = ∠ B G H + ∠ G H D := by
     rw [add_comm (∠ B G H)]
     exact CommonNotion2 hEGB_GHD rfl
   -- But the angles EGB, BGH are equal to two right angles; [I. 13]
   /- GB stands on EH at G: B is off EH, which is the straight line GH. -/
-  have hEHB : Triangle E H B := by
-    rintro ⟨L, hE, hH, hB⟩
-    exact hBD_GH.triangle ⟨L, on_line_of_between_ends hEGH hE hH, hH, hB⟩
+  have hEHB : Triangle E H B := (hBD_GH.triangle.bac.of_between_extend (between_symm hEGH)).bac
   have hEGB_BGH : ∠ E G B + ∠ B G H = ∟ + ∟ := Prop13 hEGH hEHB
   -- therefore the angles BGH, GHD are also equal to two right angles.
   have hBGH_GHD : ∠ B G H + ∠ G H D = ∟ + ∟ := hsums.symm.trans hEGB_BGH

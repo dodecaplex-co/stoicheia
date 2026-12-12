@@ -57,7 +57,7 @@ theorem Prop34 {A B C D : Point} (h : Parallelogram A C D B) :
   have hBAC : ∠ B A C = ∠ C D B := hBAC_CDB
   -- And, since the angle ABC is equal to the angle BCD,
   -- and the angle CBD to the angle ACB,
-  -- the whole angle ABD is equal to the whole angle ACD. [C.N. 2]
+  -- the whole angle ABD is equal to the whole angle ACD. [C. N. 2]
   /- BC falls within both angles: C within the angle ABD, and B within the
      angle ACD, as `Parallelogram.sameSideOf` says of the parallelogram named
      from each corner. -/
@@ -80,9 +80,9 @@ theorem Prop34 {A B C D : Point} (h : Parallelogram A C D B) :
   -- the two sides AB, BC are equal to the two sides DC, CB respectively;
   -- and the angle ABC is equal to the angle BCD;
   -- therefore the base AC is also equal to DB,
-  /- I.4 takes the corner of the given angle first: BAC and CDB, as in I.33. -/
-  obtain ⟨hAC_DB', hBAC_CDB_area, -, -⟩ := Prop4 hABC.bac hDCB.bac hBA_CD hBC_CB hB
   -- and the triangle ABC is equal to the triangle DCB. [I. 4]
+  /- I.4 takes the triangles ABC, DCB as BAC, CDB, from the given angle's corners, as in I.33. -/
+  obtain ⟨hAC_DB', hBAC_CDB_area, -, -⟩ := Prop4 hABC.bac hDCB.bac hBA_CD hBC_CB hB
   have harea : △ A B C = △ D C B := by
     rw [area_bac A B C, hBAC_CDB_area, area_bac C D B]
   -- Therefore the diameter BC bisects the parallelogram ACDB.
@@ -93,7 +93,8 @@ theorem Prop34 {A B C D : Point} (h : Parallelogram A C D B) :
 ABCD, measured by its diameter AC, is double the triangle ABC. From I.37 on, Heath's
 reference for this halving is I.34 (I.37: "the triangle ABC is half of the
 parallelogram EBCA; for the diameter AB bisects it"), and the Lean uses this form of
-it in I.37, I.38, I.41, I.44 and I.46, and in Book II's rectangles. To halve by the
+it in I.37, I.38, I.41 and I.44, in `Prop46.side_eq` (in `HelpersSquares.lean`), and for
+the rectangle named by its sides (`Rectangle.congr`, in `Elements/BookI/Squares.lean`). To halve by the
 other diameter, name the parallelogram from the next corner (`Parallelogram.rotate`)
 and turn its area round with `Parallelogram.quadArea_rotate`. [I. 34] -/
 theorem Prop34.bisect {A B C D : Point} (h : Parallelogram A B C D) :
@@ -102,5 +103,13 @@ theorem Prop34.bisect {A B C D : Point} (h : Parallelogram A B C D) :
     (Prop34 (A := B) (B := A) (C := C) (D := D) h.rotate).2.2.2.2
   unfold quadArea
   rw [area_cba A C D, ← hhalf, ← area_bac A B C]
+
+/-- The diameter AC of the parallelogram ABCD divides it into two equal triangles,
+ABC and ADC. [I. 34] -/
+theorem Prop34.halves_eq {A B C D : Point} (h : Parallelogram A B C D) :
+    △ A B C = △ A D C := by
+  have hhalf := (Prop34 (A := B) (B := A) (C := C) (D := D) h.rotate).2.2.2.2
+  rw [area_bac B A C, area_cab D C A] at hhalf
+  exact hhalf
 
 end Elements.BookI

@@ -49,15 +49,32 @@ Book III is about circles, and most of its words need no Lean word of their own:
   equal.
 * The angle of a segment (Definition 7) is "contained by a straight line and a
   circumference": a mixed angle, which our angles, each made by two straight lines, are
-  not. It has words of its own, below, which the companions of III.16 and III.31 use and
-  no proposition's own proof does.
+  not. It has words of its own, below, which the companions of III.16, III.18 and III.31
+  use and no proposition's own proof does.
 * No proposition of Book III uses a sector (Definition 10).
 
-The others are here: equal circles; a straight line touching a circle; circles touching
-one another, inside or outside, read of the whole circles and, as Heath prefers, at the
-point of contact; circles cutting one another; a circumference, compared
-with a circumference; the angle at the centre standing on a circumference, of any size; and
-the angles of III.16 and III.31, contained by a straight line and a circumference.
+The others are here: equal circles; a straight line touching a circle; circles cutting
+one another and circles touching one another, each said at the point where they meet, as
+Heath prefers to read Definition 3 (vol. 2, p. 3); a circumference, compared with a
+circumference; the angle at the centre standing on a circumference, of any size; and the
+angles of III.16 and III.31, contained by a straight line and a circumference.
+
+**Cutting and touching.** Definition 3 reads "Circles are said to touch one another which,
+meeting one another, do not cut one another", and Euclid defines no "cut". Here both words
+are said at a point C where the circles meet. Two circles cut one another at C
+(`CirclesCutAt`) when each crosses the other there: within every circle about C it has a
+point within the other and a point outside it (`CrossesAt`). They touch at C
+(`CirclesTouchAt`) when they meet at C and do not cut one another at C. "Two circles" means
+circles that do not coincide (`¬ SameCircle`). Contact within and contact without, which
+Euclid first tells apart in III.11 and III.12, are said at the point too
+(`TouchesInternallyAt`, `TouchesExternallyAt`): near C no point of the inner circle is
+outside the outer, or no point is within both. Nothing in these words speaks of the rest
+of the circles. What Euclid reads of the whole circles from his figures, that the inner
+circle nowhere passes outside the outer, that circles touching without have no point
+within both, that circles which touch meet at no other point, and that circles which cut
+meet at two points, is proved from them: `Elements/BookIII/Touching.lean`, III.11 to
+III.13 and their companions. Those whole-circle figures have no words of their own: each
+is written out in full where it is proved.
 
 **Mixed angles.** III.16 compares the angle of the semicircle, and the remaining angle
 between the circumference and the straight line that touches it, with any acute
@@ -139,6 +156,42 @@ None of these is an assumption; they are only definitions.
 
 namespace Elements
 
+/-- Two circles are the same circle when they have the same points: every point is on the
+one exactly when it is on the other. These are the circles that, in Heath's words, "coincide
+altogether" (vol. 2, p. 12). "Circle" is here the circumference, as in Heath's footnote to
+III.10 (vol. 2, p. 23). Equal circles are another thing: circles whose radii are equal
+(Definition III.1, `EqualCircles`). -/
+def SameCircle (α β : Circle) : Prop := ∀ X : Point, OnCircle X α ↔ OnCircle X β
+
+
+/-- Equality of circle circumferences is symmetric. -/
+theorem SameCircle.symm {α β : Circle} (h : SameCircle α β) : SameCircle β α :=
+  fun X => (h X).symm
+
+
+/-- Two circles are not the same circle exactly when some point is on one of them and not
+on the other. This is logic alone; no rule of the figure enters it. -/
+theorem different_iff {α β : Circle} :
+    ¬ SameCircle α β ↔ ∃ X : Point,
+      (OnCircle X α ∧ ¬ OnCircle X β) ∨ (OnCircle X β ∧ ¬ OnCircle X α) := by
+  classical
+  constructor
+  · intro h
+    apply Classical.byContradiction
+    intro hn
+    apply h
+    intro X
+    constructor
+    · intro hX
+      exact Classical.byContradiction (fun hnot => hn ⟨X, Or.inl ⟨hX, hnot⟩⟩)
+    · intro hX
+      exact Classical.byContradiction (fun hnot => hn ⟨X, Or.inr ⟨hX, hnot⟩⟩)
+  · rintro ⟨X, h⟩ heq
+    rcases h with ⟨hX, hnot⟩ | ⟨hX, hnot⟩
+    · exact hnot ((heq X).mp hX)
+    · exact hnot ((heq X).mpr hX)
+
+
 /-- **Definition III.1.** Equal circles: "those ... the radii of which are equal". Some
 radius of `α`, from its centre `G` to a point `P` on it, is equal to some radius of `β`,
 from its centre `H` to a point `Q` on it. -/
@@ -151,22 +204,37 @@ def Touches (A B : Point) (α : Circle) : Prop :=
   A ≠ B ∧ ∀ L : Line, OnLine A L → OnLine B L →
     (∃ P : Point, OnLine P L ∧ OnCircle P α) ∧ ¬ LineMeetsCircle L α
 
-/-- **Definition III.3**, contact within: they meet at `C`, `β` has passed within `α`, for a
-point of `β` is within `α`, and no point of `β` falls outside `α`. -/
-def TouchesInternally (α β : Circle) (C : Point) : Prop :=
-  OnCircle C α ∧ OnCircle C β ∧ (∃ P : Point, OnCircle P β ∧ InsideCircle P α) ∧
-    ∀ P : Point, OnCircle P β → ¬ OutsideCircle P α
+/-- **The circle `α` crosses the circle `β` at C.** Within every circle about C, however
+small, `α` has a point within `β` and a point outside `β`: passing through C, it goes from
+one side of `β` to the other. Euclid does not define "cut"; this is our reading of it for
+one circle at a point. The point of `α` within `β` is the point F of III.5's figure,
+through which Euclid draws EFG. -/
+def CrossesAt (α β : Circle) (C : Point) : Prop :=
+  ∀ γ : Circle, Centre C γ →
+    (∃ P : Point, InsideCircle P γ ∧ OnCircle P α ∧ InsideCircle P β) ∧
+    (∃ Q : Point, InsideCircle Q γ ∧ OnCircle Q α ∧ OutsideCircle Q β)
 
-/-- **Definition III.3**, contact without. The circles `α` and `β` touch one another
-externally at `C`: they meet at `C`, and neither cuts the other, for no point is within
-both. -/
-def TouchesExternally (α β : Circle) (C : Point) : Prop :=
-  OnCircle C α ∧ OnCircle C β ∧ ∀ P : Point, InsideCircle P α → ¬ InsideCircle P β
+/-- **Circles that cut one another**, said at the point. Euclid does not define "cut". The
+word stands in Definition III.3, which defines touching: circles touch one another "which,
+meeting one another, do not cut one another" (Heath, vol. 2, p. 1); and in III.5: "If two
+circles cut one another" (vol. 2, p. 12). This is our reading of it, at the point, as Heath
+prefers to read Definition III.3 (vol. 2, p. 3). The circles `α` and `β` cut one another
+at C: they meet at C, they are two circles (their circumferences do not coincide,
+`¬ SameCircle α β`), and each crosses the other at C (`CrossesAt`). Nothing is said of
+the rest of the circles: that circles which cut at C meet at a second point is proved
+(`CirclesCutAt.whole`). -/
+def CirclesCutAt (α β : Circle) (C : Point) : Prop :=
+  OnCircle C α ∧ OnCircle C β ∧ ¬ SameCircle α β ∧ CrossesAt α β C ∧ CrossesAt β α C
 
-/-- **Definition III.3.** The circles `α` and `β` touch one another at `C`, internally,
-one within the other, or externally. -/
-def CirclesTouch (α β : Circle) (C : Point) : Prop :=
-  TouchesInternally α β C ∨ TouchesInternally β α C ∨ TouchesExternally α β C
+/-- **Definition III.3.** "Circles are said to touch one another which, meeting one another,
+do not cut one another", read at the point, as Heath prefers: "the circles meet at a point
+but do not cut *at that point*" (vol. 2, p. 3). The circles `α` and `β` touch one another
+at C: they meet at C, they are two circles (`¬ SameCircle α β`), and they do not cut one
+another at C (`CirclesCutAt`). Nothing is said of the rest of the circles. Circles that
+touch at C touch there within, one way or the other, or without
+(`CirclesTouchAt.cases`); that is proved, after III.12. -/
+def CirclesTouchAt (α β : Circle) (C : Point) : Prop :=
+  OnCircle C α ∧ OnCircle C β ∧ ¬ SameCircle α β ∧ ¬ CirclesCutAt α β C
 
 /-- **Near C, every point has the property `p`.** Every point within some circle about C
 has it. This says "near the point" with a circle about it, as Euclid would draw one (Post.
@@ -175,25 +243,27 @@ has it. This says "near the point" with a circle about it, as Euclid would draw 
 def Touching.Near (C : Point) (p : Point → Prop) : Prop :=
   ∃ γ : Circle, Centre C γ ∧ ∀ P : Point, InsideCircle P γ → p P
 
-/-- **Definition III.3**, contact within, read at the point, as Heath prefers. The circles
-`α` and `β` touch one another internally at C, `β` within `α`: they meet at C, they are two
-circles, and near C no point of `β` falls outside `α`. The whole-circle definition,
-`TouchesInternally`, asks it of every point of `β`. -/
+/-- **Definition III.3**, contact within, said at the point. The circles `α` and `β` touch
+one another internally at C, `β` within `α`: they meet at C, they are two circles
+(`¬ SameCircle α β`), and near C no point of `β` falls outside `α`. Nothing is said of
+the rest of the circles, and no point of `β` within `α` is given: that `β` has such
+points as near C as we please (`Touching.internal_minimum`, which Heath calls "a minimum
+admission", vol. 2, p. 3), and that no point of `β` anywhere falls outside `α`
+(`Touching.internal_within`), are proved. -/
 def TouchesInternallyAt (α β : Circle) (C : Point) : Prop :=
-  OnCircle C α ∧ OnCircle C β ∧ α ≠ β ∧
+  OnCircle C α ∧ OnCircle C β ∧ ¬ SameCircle α β ∧
     Touching.Near C (fun P => OnCircle P β → ¬ OutsideCircle P α)
 
-/-- **Definition III.3**, contact without, read at the point. The circles `α` and `β` touch
-one another externally at C: they meet at C, and near C no point is within both. The
-whole-circle definition, `TouchesExternally`, asks it of every point. -/
+/-- **Definition III.3**, contact without, said at the point. The circles `α` and `β` touch
+one another externally at C: they meet at C, they are two circles (`¬ SameCircle α β`),
+and near C no point is within both. Nothing is said of the rest of the circles: that no
+point anywhere is within both is proved, after III.12 (`TouchesExternallyAt.whole`). The
+clause "two circles" excludes nothing here: were the circles one, a point of the straight
+line from C to another of its points, taken near C, would be within both [III. 2]. It is
+written so that all the words of cutting and touching say "two circles" alike. -/
 def TouchesExternallyAt (α β : Circle) (C : Point) : Prop :=
-  OnCircle C α ∧ OnCircle C β ∧
+  OnCircle C α ∧ OnCircle C β ∧ ¬ SameCircle α β ∧
     Touching.Near C (fun P => InsideCircle P α → ¬ InsideCircle P β)
-
-/-- **Definition III.3**, read at the point. The circles `α` and `β` touch one another at C,
-internally, one within the other, or externally. -/
-def CirclesTouchAt (α β : Circle) (C : Point) : Prop :=
-  TouchesInternallyAt α β C ∨ TouchesInternallyAt β α C ∨ TouchesExternallyAt α β C
 
 /-! ### Definition III.7: the angle of a segment, and the angle of contact -/
 
@@ -219,7 +289,9 @@ circumference that bounds it.
 The kinds may be formed from any points; `MixedAngle.WellFormed` says when they give the
 angle Euclid draws. -/
 inductive MixedAngle where
+  /-- A circular segment named by its chord and a point on its chosen side. -/
   | ofSegment (A B : Point) (α : Circle) (S : Point)
+  /-- An angle of contact named by its vertex, tangent, and circle. -/
   | ofContact (A E : Point) (α : Circle) (B : Point)
 
 namespace MixedAngle
@@ -301,12 +373,6 @@ def FallsShort (m : MixedAngle) (B C : Point) : Prop :=
 
 end MixedAngle
 
-/-- **Definition III.3**, circles that cut one another: they meet at two points, and each
-passes within the other, for a point of `α` is within `β`, and a point of `β` within `α`. -/
-def CirclesCut (α β : Circle) : Prop :=
-  CirclesMeet α β ∧ (∃ P : Point, OnCircle P α ∧ InsideCircle P β) ∧
-    ∃ P : Point, OnCircle P β ∧ InsideCircle P α
-
 /-- **Definitions III.6 and III.9.** The circumference `BKC` of the circle `α`: the part
 of `α` from `B` to `C` on the side of the straight line `BC` where `K` is. It is measured
 by the angle that stands on it at the circumference, taken twice: `∠ B A C + ∠ B A C`,
@@ -343,9 +409,13 @@ noncomputable def standing (α : Circle) (B A C : Point) : Angle :=
 the side; it need not be on the circle. The segment on this arc is the figure contained by
 the straight line `BC` and this circumference. -/
 structure Arc where
+  /-- The circle carrying the arc. -/
   circle : Circle
+  /-- The first endpoint of the arc. -/
   B : Point
+  /-- The second endpoint of the arc. -/
   C : Point
+  /-- A point selecting the side of the chord that contains the arc. -/
   K : Point
 
 /-- The arc is drawn: its two ends are on the circle, and the point naming its side is off
@@ -413,7 +483,7 @@ P of the straight line makes the angle EFP right; and if E is on it, the foot is
 itself. If A and B are one point, every point is on a straight line with them, so the
 foot is E. EF is then the distance of AB from E (Definitions III.4 and III.5,
 extended: it is nothing when AB passes through E, a case Euclid's definitions do not
-take). Every straight line has one foot (`Foot.exists`, `Foot.unique`, by I.12 and I.17). -/
+take). -/
 def Foot (E A B F : Point) : Prop :=
   Collinear A B F ∧ (Collinear A B E → F = E) ∧
     (¬ Collinear A B E → ∀ P : Point, Collinear A B P → P ≠ F → ∠ E F P = ∟)

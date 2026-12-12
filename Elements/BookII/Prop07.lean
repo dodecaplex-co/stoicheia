@@ -34,9 +34,7 @@ theorem Prop7 {A B C : Point} (hACB : Between A C B) :
   -- I say that the squares on AB, BC are equal to twice the rectangle contained by AB, BC and
   -- the square on CA.
   -- For let the square ADEB be described on AB, [I. 46]
-  obtain ⟨P, hP, -⟩ := exists_off_line hAB []
-  obtain ⟨D, E, hsq, hD, hE⟩ := BookI.Prop46 hAB hP
-  obtain ⟨hp, hADEB⟩ := Square.described hsq hD hE
+  obtain ⟨D, E, hsq, hp, hADEB⟩ := Square.on hAB
   -- and let the figure be drawn.
   obtain ⟨N, G, H, F, hBGD, hDNE, hAHD, hEFB, hCGN, hHGF, hBCGF, hGHDN⟩ := hp.figure hACB
   have hBADE : Parallelogram B A D E := hp.rotate.rotate.rotate
@@ -44,7 +42,7 @@ theorem Prop7 {A B C : Point} (hACB : Between A C B) :
     hBADE.complements hBGD (between_symm hACB) hAHD hDNE hEFB hBCGF hGHDN
   -- Then, since AG is equal to GE, [I. 43]
   have h43 : quadArea C A H G = quadArea F G N E :=
-    BookI.Prop43 hBADE hBGD (between_symm hACB) hAHD hDNE hEFB hBCGF hGHDN
+    BookI.Prop43.special hBADE hBGD (between_symm hACB) hAHD hDNE hEFB hBCGF hGHDN
   -- let CF be added to each;
   have hadd : quadArea C A H G + quadArea B C G F =
       quadArea F G N E + quadArea B C G F := CommonNotion2 h43 rfl
@@ -90,7 +88,7 @@ theorem Prop7 {A B C : Point} (hACB : Between A C B) :
     rw [hBAHF.quadArea_rotate]
     refine (Rectangle.of_right hBAHF ?_).eq_rect (len_symm B A) hBF
     rw [angle_onRay_left (OnRay.of_between (between_symm hEFB)) hAB]
-    exact hsq.2.2.2.2.2.2
+    exact hsq.2.2.2.2.2.2.1
   have hrectDouble : rect A B B C + rect A B B C =
       quadArea A H F B + quadArea A H F B := by rw [hAF]
   -- therefore the gnomon KLM and the square CF are equal to twice the rectangle AB, BC.

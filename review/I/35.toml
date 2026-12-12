@@ -1,21 +1,23 @@
 # review/I/35.toml
 [statement]
 scope = "full"
+note = "Parallelograms ABCD, EBCF on the base BC, with A, D, E and F on one straight line, are equal, wherever E falls on that straight line."
 fingerprint = "sha256:f08967fb2f521847"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument in Euclid's arrangement, AD and EF apart with D between A and E, and in that arrangement with the parallelograms named the other way round; the three arrangements Euclid leaves out are argued another way: E between A and D and E at D by Simson's one step, with AE equal to DF by Common Notion 3, and E at A, where the two parallelograms are one. The enunciation covers three arrangements more, which Euclid leaves out: E between A and D, E at D, and E at A. Proclus adds the first two cases, and Heath describes his proof of the first (vol. 1, p. 328). For these two arrangements, E between A and D and E at D, the Lean argues another way, by the one step Robert Simson gives for every arrangement (vol. 1, p. 328): `Prop35.trapezium` takes the equal triangles EAB, FDC from the trapezium ABCF, with no point G. It has those triangles equal by I.4 on AE equal to DF, and it gets that equality another way too: where Euclid adds the common DE to AD and EF (\"therefore the whole AE is equal to the whole DF. [C. N. 2]\"), it takes EF and its equal AD from AF, by Common Notion 3. With E at A, the identity case, F is at D and the two parallelograms are one: the Lean puts F on the ray from A through D (`OnRay.of_sameSideOf`), and at D, since EF is equal to AD (`OnRay.eq_of_len_eq`)."
 
 [[passage]]
 at = "I say that ABCD is equal to the parallelogram EBCF"
 kind = "case"
-note = "Euclid argues one arrangement, with AD and EF apart; the Lean also takes Proclus' two others, E between A and D (`Prop35.between`) and E at D (`Prop35.same`). When E is A, F is D; otherwise `AreParallel.sameSideOf_or` puts E on C's side of AB, towards D, or A on C's side of EB; the Lean applies the three cases directly in the first direction and exchanges the parallelograms in the second, covering Euclid's arrangement with EF before AD as well as Proclus'."
+note = "Euclid argues one arrangement, AD and EF apart with D between A and E. The Lean gives his argument for any two parallelograms on BC so placed, and applies it to ABCD and EBCF, or, when F lies between E and A, to EBCF and ABCD: his figure with the parallelograms named the other way round. Of the arrangements that remain, when E is A, F is D, and the two parallelograms are one. The others are E between A and D, the case Heath describes Proclus adding (vol. 1, p. 328), and E at D, each with the parallelograms named either way round: `AreParallel.sameSideOf_or` puts E on C's side of AB, or A on C's side of EB, and `Prop35.trapezium` takes the equal triangles from the trapezium ABCF in one step, as Simson does (vol. 1, p. 328), with the parallelograms exchanged in the second case. `Prop35.trapezium` takes AD = BC and EF = BC from I.34 again; the separated arrangements and E at A reuse AD = EF, proved at Euclid's sentences."
 
 [[passage]]
 at = "and DE is common"
 kind = "helper"
-helper = "Prop35.figure"
-note = "Euclid lets his figure show that EB and DC meet at G between the parallels, and that E lies between D and F. `Prop35.figure` uses `AreParallel.cross_or` to rule out a crossing of EC and BD and obtain G on EB and DC, then proves E between D and F."
+helper = "Parallelogram.sameBase_cross"
+note = "Euclid lets his figure show that EB and DC meet at G between the parallels, and that E lies between D and F. `Parallelogram.sameBase_cross` rules out a crossing of EC and BD via `AreParallel.cross_or` and obtains G on EB and DC, then proves E between D and F."
 
 [[passage]]
 at = "therefore the whole AE is equal to the whole DF"
@@ -38,25 +40,34 @@ unused = ["hEB_FC"]
 [[passage]]
 at = "Let DGE be subtracted from each"
 kind = "helper"
-helper = "area_cut"
-note = "Euclid takes each equal triangle as its remaining trapezium and DGE together. `area_cut` proves both divisions from D between A and E and the orders proved by `Prop35.figure`, so Common Notion 3 can remove DGE in the next sentence."
+helper = "area_cut_quad"
+note = "Euclid takes each equal triangle as its remaining trapezium and DGE together. `area_cut_quad` proves both divisions from D between A and E and the orders proved by `Parallelogram.sameBase_cross`, so Common Notion 3 can remove DGE in the next sentence."
 
 [[passage]]
 at = "therefore the whole parallelogram ABCD is equal to the whole parallelogram EBCF"
 kind = "helper"
-helper = "area_cut"
-note = "Euclid takes each parallelogram as its trapezium and GBC together. The Lean changes the diameter measuring ABCD with `Parallelogram.quadArea_rotate`, and `area_cut` proves both divisions, so the preceding addition by Common Notion 2 gives equal wholes."
+helper = "quadArea_eq_add_of_between"
+note = "Euclid takes each parallelogram as its trapezium and GBC together. The Lean changes the diameter measuring ABCD with `Parallelogram.quadArea_dcba`, and `quadArea_eq_add_of_between` proves both divisions, so the preceding addition by Common Notion 2 gives equal wholes."
 
 [figure]
 case = "AD and EF apart, with D between A and E, as in Heath's figure"
 
 [review]
 stage = "full"
-commit = "6552a1440"
-reviewer = "Claude Opus 5.5, independent reader"
-lean = "sha256:eee60b54fb026d66"
-run = "card 220, cross-family sign-off: proof by OpenAI Codex, begun from the Claude first mate's scratch proof T35 (54a08e61) and keeping many of its lines, which GPT-6 Astra (Codex) read at b62518e5; read by Claude Opus 5.5; ship XS, reader XS-r-I35-I48, independent re-read at a557715d; #248: re-read whole after its Lean note's Proclus credit was narrowed, independent re-read at a9b2b80f (reader RT-r35b); issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r3; axiom wave two (card 119) merged with main at 6152394a: the merged record read whole with the Lean by Claude Opus 5.5, the family that did not write the Codex proof, reader F2-w2m2cl at f2195c72; card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482b, at 071dc41c5; card #482, re-read by the other family: read in full by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), reader G2-r482cr, at cfa06ffaf; cards #763 to #769, ship AC: read-through 02's items mended, written by Claude, read in full by Claude Opus 5.5, an independent reader who wrote none of it, reader AC-rdI-r1, at 6552a1440"
-text = "sha256:4dc529477c831b0b"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:3ad61b485a5c7599"
+gate = "claude 97 CLEAR (cut at 6b955ead); astra 97 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:3ad61b485a5c7599"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 97 CLEAR; astra 97 CLEAR."
+text = "sha256:574213fea30374ed"
+page = "sha256:6111894df279bc64"
+lemmas = "sha256:90883f966552d95f"
+unread = []
+verdict = "sha256:9ced6666bcd92da9"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

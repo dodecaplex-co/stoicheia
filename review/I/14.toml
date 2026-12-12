@@ -1,32 +1,38 @@
 # review/I/14.toml
 [statement]
 scope = "full"
+note = "With C and D on opposite sides of AB, and the angles ABC, ABD together equal to two right angles, B lies between C and D: CB, BD are one straight line."
 fingerprint = "sha256:c4fcfbf85a2ca03d"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's reductio, with one departure: under \"therefore the angles CBA, ABE are equal to the angles CBA, ABD. [Post. 4 and C. N. 1]\" the Lean leaves out Postulate 4 (`Postulate4`): the statements of I.13 and I.14, kept as they stand, give two right angles as `∟ + ∟`, so the right angles are already one magnitude and Common Notion 1 alone makes the step."
+
+[[route.citation_departures]]
+keys = ["missing:d8fe1c945ca6:Postulate4"]
+reason = "Heath cites Postulate 4 and Common Notion 1 here. I.13's statement already gives each pair of angles as ∟ + ∟, so the right angles are already one magnitude, and the Lean has no use for Postulate 4 beneath this sentence. The statements are kept as they stand."
 
 [[passage]]
 at = "I say that BD is in a straight line with CB"
 kind = "given"
-note = "The statement gives the goal; the note under the sentence says how our Lean puts it."
+note = "The sentence announces the goal, which the statement gives and the proof below proves, so no Lean is needed beneath it; the note under the sentence says how our Lean puts it."
+
+[[passage]]
+at = "let BE be in a straight line with CB"
+kind = "helper"
+helper = "Triangle.side_line"
+note = "Euclid produces CB, a side of his figure, beyond B. `Triangle.side_line` gives the straight line through C and B, and Postulate 2 produces it beyond B to E, as Euclid produces it."
 
 [[passage]]
 at = "the less to the greater"
 kind = "helper"
 helper = "onRay_of_angle_eq"
-note = "Euclid reads off his figure that the angle ABE is a part of the angle ABD; the Lean also takes BD within ABE. `OppositeSidesOf.of_between` and `OppositeSidesOf.sameSideOf` put E and D on one side of AB, and `onRay_of_angle_eq` rules out either placement by making an angle equal to a proper part of itself."
+note = "Euclid reads off his figure that the angle ABE is a part of the angle ABD; the Lean also takes BD within ABE. `OppositeSidesOf.of_between` and `OppositeSidesOf.sameSideOf` put E and D on one side of AB, and `onRay_of_angle_eq` rules out either placement by making an angle equal to a proper part of itself. That BE is another straight line than BD, as his figure draws it under the supposition, `OnRay.between` supplies: were D on the ray from B through E, B would lie between C and D."
 
 [[passage]]
 at = "Similarly we can prove that neither is any other straight line"
 kind = "grouped"
-note = "No second argument is needed: E was any point on CB produced, and the one argument already puts D on CB produced, beyond B."
-
-[[passage]]
-at = "Therefore CB is in a straight line with BD"
-kind = "helper"
-helper = "OnRay.between"
-note = "Euclid concludes that CB and BD form one straight line; `OnRay.between` turns D's lying on the ray from B through E, with B between C and E, into B's lying between C and D."
+note = "No second argument is needed: E was any point on CB produced, and the one argument refutes the supposition whichever it is."
 
 [figure]
 case = "BE within the angle ABD, as in Heath's figure"
@@ -34,11 +40,20 @@ note = "Like Heath's, this figure is drawn for the impossible supposition that B
 
 [review]
 stage = "full"
-commit = "b18bca18"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:0bb35e43d7174b8c"
-run = "card 220, cross-family sign-off: proof by Claude, read by GPT-6 Astra (Codex); ship XS, reader XS-r-I14c, independent re-read at ce345b79; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b18bca18 (reader RT-x3)"
-text = "sha256:fea7f17b7e3d38c5"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:f7b751394b54fce1"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:f7b751394b54fce1"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+text = "sha256:831dd518e13b5522"
+page = "sha256:3ff25cc9aeaa2b62"
+lemmas = "sha256:72a971afd3cc35e4"
+unread = []
+verdict = "sha256:bb2fb025fc9a474d"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

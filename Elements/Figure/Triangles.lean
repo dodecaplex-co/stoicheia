@@ -84,4 +84,48 @@ theorem Triangle.of_line {P Q R : Point} (hP : OnLine P L) (hQ : OnLine Q L) (hP
   rintro ⟨M, hPM, hQM, hRM⟩
   exact hR (line_unique hPQ hPM hQM hP hQ ▸ hRM)
 
+/-- If D lies between A and B of the triangle ABC, then ADC is a triangle:
+D lies on the straight line AB, so A, D and C on one straight line would put
+B on it too. -/
+theorem Triangle.of_between_left {D : Point} (h : Triangle A B C) (hADB : Between A D B) :
+    Triangle A D C := by
+  rintro ⟨L, hA, hD, hC⟩
+  exact h ⟨L, hA, on_line_of_between hADB hA hD, hC⟩
+
+/-- If AB is produced to D, then ADC is a triangle: B lies between A and D,
+so A, D and C on one straight line would put B on it too. -/
+theorem Triangle.of_between_extend {D : Point} (h : Triangle A B C) (hABD : Between A B D) :
+    Triangle A D C := by
+  rintro ⟨L, hA, hD, hC⟩
+  exact h ⟨L, hA, on_line_of_between_ends hABD hA hD, hC⟩
+
+/-- If AB is produced to D, then BDC is a triangle: D and B lie on AB,
+though in the reverse order, so C is off BD too. -/
+theorem Triangle.of_between_beyond {D : Point} (h : Triangle A B C) (hABD : Between A B D) :
+    Triangle B D C := by
+  rintro ⟨L, hB, hD, hC⟩
+  exact h ⟨L, on_line_of_between (between_symm hABD) hD hB, hB, hC⟩
+
+/-- Another point D of the straight line AB, other than A, makes with A and C
+a triangle ADC: the straight line through A and D is AB. -/
+theorem Triangle.of_collinear_right {D : Point} (h : Triangle A B C) (hD : Collinear A B D)
+    (hAD : A ≠ D) : Triangle A D C := by
+  rintro ⟨L, hA, hD_L, hC⟩
+  obtain ⟨M, hAM, hBM, hDM⟩ := hD
+  exact h ⟨L, hA, line_unique hAD hAM hDM hA hD_L ▸ hBM, hC⟩
+
+/-- A side of a triangle is a straight line with the third corner off it. -/
+theorem Triangle.side_line (h : Triangle A B C) :
+    ∃ L : Line, OnLine A L ∧ OnLine B L ∧ ¬ OnLine C L := by
+  obtain ⟨L, hA, hB⟩ := Postulate1 A B h.ne₁₂
+  exact ⟨L, hA, hB, h.off_line hA hB⟩
+
+/-- Two side lines of a triangle from one corner meet only at that corner. -/
+theorem Triangle.side_lines_meet {X : Point} (h : Triangle A B C)
+    (h1 : Collinear A B X) (h2 : Collinear A C X) : X = A := by
+  obtain ⟨L, hA, hB, hX⟩ := h1
+  obtain ⟨M, hA', hC, hX'⟩ := h2
+  exact Classical.byContradiction fun hne =>
+    h.off_line hA hB (line_unique hne hX' hA' hX hA ▸ hC)
+
 end Elements

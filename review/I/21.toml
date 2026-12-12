@@ -15,8 +15,8 @@ note = "The statement gives the point D within the triangle, and BD and DC are n
 [[passage]]
 at = "For let BD be drawn through to E"
 kind = "helper"
-helper = "Prop21.through"
-note = "Euclid takes from his figure that BD produced meets AC beyond D; the Lean uses `crossbar` in `Prop21.through` to find E between A and C on the ray from B through D, since D lies within the angle ABC. The ray rules out B between D and E, and B and D lying on one side of AC rules out E between them (System E, Pasch 3), so D lies between B and E."
+helper = "crossbar"
+note = "Euclid takes from his figure that BD produced meets AC beyond D; the Lean joins BD and produces it to X, whose ray lets `crossbar` find E between A and C. The joined line carries X and E in the order argument: the ray excludes B between D and E, and B and D on one side of AC exclude E between them by Pasch 3, leaving D between B and E."
 
 [[passage]]
 at = "Let EC be added to each"
@@ -47,13 +47,34 @@ at = "But BA, AC were proved greater than BE, EC"
 kind = "grouped"
 note = "Euclid recalls that BA, AC are greater than BE, EC, and concludes at once that they are much greater than BD, DC. One step carries both sentences: it joins that inequality, as first proved, to CE, EB greater than CD, DB, by `Tacit.lt_trans`, a tacit rule of magnitude, which we assume (System E §3.5)."
 
+[[passage]]
+at = "the exterior angle CEB is greater than the angle BAC"
+kind = "helper"
+helper = "angle_onRay_right"
+note = "I.16 gives the angle at A as EAB, which read the other way round is BAE; Euclid reads it as BAC, E lying on AC. The Lean says so by `angle_onRay_right`: E is on the ray from A through C."
+
+[[passage]]
+at = "But the angle BDC was proved greater than the angle CEB"
+kind = "helper"
+helper = "angle_onRay_right"
+note = "Euclid proved BDC greater than CED and recalls it as greater than CEB, D lying on EB. The Lean says so by `angle_onRay_right`: D is on the ray from E through B. `Tacit.lt_trans` then makes BDC much greater than BAC."
+
 [review]
 stage = "full"
-commit = "2e30aceba"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:c08880d789644867"
-run = "proof by Claude; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y2); issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r4; card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482a, at 2e30aceba"
-text = "sha256:39952e5323782701"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:f987f1d3956b6479"
+gate = "claude 100 CLEAR (cut at 6b955ead); astra 100 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:f987f1d3956b6479"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 100 CLEAR; astra 100 CLEAR."
+text = "sha256:0bb8d5566c9bb6d2"
+page = "sha256:762c16e745975e0d"
+lemmas = "sha256:72a971afd3cc35e4"
+unread = []
+verdict = "sha256:b8ae6cba1f82ea5f"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

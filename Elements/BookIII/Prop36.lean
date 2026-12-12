@@ -100,8 +100,11 @@ theorem Prop36 {A B C D : Point} {ABC : Circle} (hD : OutsideCircle D ABC)
       have hAFE : ∠ A F E = ∟ := by
         rw [angle_symm (ne_of_between hAFC) hEF']
         exact hEF A ⟨AC, hA_AC, hC_AC, hA_AC⟩ (ne_of_between hAFC)
+      have hCFE : ∠ C F E = ∟ := by
+        rw [angle_symm (ne_of_between (between_symm hAFC)) hEF']
+        exact hEF C ⟨AC, hA_AC, hC_AC, hC_AC⟩ (ne_of_between (between_symm hAFC))
       -- it also bisects it; [III. 3]
-      have hbisect := (Prop3 hE hA hC hAFC hE_AC).2 hAFE
+      have hbisect := (Prop3 hE hA hC hAFC hE_AC).2 ⟨hAFE, hCFE⟩
       -- therefore AF is equal to FC.
       have hAF : ‖A F‖ = ‖F C‖ := hbisect
       -- Now, since the straight line AC has been bisected at the point F, and CD is added to it,
@@ -160,21 +163,5 @@ theorem Prop36 {A B C D : Point} {ABC : Circle} (hD : OutsideCircle D ABC)
   -- Therefore etc.
   -- Q. E. D.
   exact hresult
-
-/-- The diameter case of III.36, stated on its own for III.37, which takes this case
-first. It is proved from III.36. -/
-theorem Prop36.through_centre {A B C D F : Point} {ABC : Circle}
-    (hF : Centre F ABC)
-    (hA : OnCircle A ABC) (hB : OnCircle B ABC)
-    (hC : OnCircle C ABC)
-    (hDCA : Between D C A) (hACF : Collinear A C F)
-    (hDB : Touches D B ABC) :
-    rect A D D C = sq D B := by
-  obtain ⟨AC, hA_AC, hC_AC, hF_AC⟩ := hACF
-  have hAFC : Between A F C := between_of_centre_chord hF_AC hA_AC hC_AC
-    hF hA hC (ne_of_between (between_symm hDCA))
-  have hFCD : Between F C D := between_inner hAFC (between_symm hDCA)
-  have hD : OutsideCircle D ABC := outside_of_len_gt hF hC (len_lt_of_between hFCD)
-  exact Prop36 hD hA hB hC hDCA hDB
 
 end Elements.BookIII

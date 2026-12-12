@@ -72,7 +72,7 @@ theorem region_rotate_prefix (us vs : List Point) (X : Point) :
     exact hi.trans (convexRegion_rotate A (us ++ vs) X)
 
 /-- Moving a prefix to the end preserves the fan sum. -/
-theorem fanSum_rotate_prefix (us vs : List Point) (h : ConvexOutline (us ++ vs)) :
+theorem fan_sum_rotate_prefix (us vs : List Point) (h : ConvexOutline (us ++ vs)) :
     fanSum (vs ++ us) = fanSum (us ++ vs) := by
   induction us generalizing vs with
   | nil => simp
@@ -81,7 +81,7 @@ theorem fanSum_rotate_prefix (us vs : List Point) (h : ConvexOutline (us ++ vs))
     have hi := ih (vs ++ [A]) (by simpa [List.append_assoc] using hr)
     have he : fanSum (vs ++ A :: us) = fanSum ((us ++ vs) ++ [A]) := by
       simpa [List.append_assoc] using hi
-    exact he.trans (fanSum_rotate h)
+    exact he.trans (fan_sum_rotate h)
 
 /-- The three corners of a fan triangle occur in the outline. -/
 theorem fan_mem {ps : List Point} {t : Point × Point × Point} (ht : t ∈ fan ps) :
@@ -162,8 +162,8 @@ theorem head_not_between {A B V : Point} {ps : List Point}
   have hUM := (half_between_on_line
     ((closedSide_iff_half hAV.symm hVM hAM).mp (hU (V, A) ht B hBm hBV hAB.symm))
     ((closedSide_iff_half hAV.symm hVM hAM).mp (hW (V, A) ht B hBm hBV hAB.symm)) hb hAM).1
-  have he : M = L := line_unique (ne_of_between hb) hUM hAM hUL hAL
-  exact hT.off_line hAL hBL (he ▸ hVM)
+  exact ne_of_between hb
+    (hT.side_lines_meet ⟨L, hAL, hBL, hUL⟩ ⟨M, hAM, hVM, hUM⟩)
 
 /-- No corner lies strictly between two points of the region. -/
 theorem corner_not_between {ps : List Point} (h : ConvexOutline ps) {X : Point}

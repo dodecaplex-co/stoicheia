@@ -7,18 +7,18 @@ import Elements.Figure.Areas
 # Book Zero: parallelograms
 
 "Let ABCD be a parallelogram": from I.34 on, Euclid reads off his figure where the
-corners of a parallelogram lie, and where a straight line drawn across two
-parallels falls. He never doubts that the parallelogram ABCD is the
-parallelogram BCDA; that its two far corners lie on one side of each side; that
-its diameters cross; that a point of a straight line joining two parallels, on the
-inner side of each, lies between them; that parallels keep the order of the points
-they pass through; that a four-sided figure between two parallels either has
-crossing diameters or two sides that cross; or that a parallelogram cut by a
-straight line parallel to two of its sides is the two parallelograms it is cut
-into. These are those facts.
+corners of a parallelogram lie, and where a straight line drawn across two parallels
+falls. He never doubts that the parallelogram ABCD is the parallelogram BCDA; that
+its two far corners lie on one side of each side; that its diameters cross; that a
+point of a straight line joining two parallels, on the inner side of each, lies
+between them; that parallels keep the order of the points they pass through; that a
+four-sided figure between two parallels either has crossing diameters or two sides
+that cross; or that a parallelogram cut by a straight line parallel to two of its
+sides is the two parallelograms it is cut into. These are those facts.
 
-None of their proofs uses Postulate 5: they are read from System E's rules for
-sides (Avigad, Dean and Mumma, §3.4) and its rules for areas (§3.6).
+None of their proofs uses Postulate 5: they draw straight lines by Postulate 1 and
+are read from System E's diagram rules (Avigad, Dean and Mumma, §3.4), those for
+sides among them, and its rules for angles and areas (§3.5 and §3.6).
 -/
 
 namespace Elements
@@ -48,6 +48,20 @@ side AB. (Named from another corner with `.rotate`, the same holds of every
 side.) -/
 theorem Parallelogram.sameSideOf (h : Parallelogram A B C D) : SameSideOf C D A B :=
   h.1.symm.sameSideOf
+
+/-- A parallelogram from its four straight lines. If L is parallel to M and N to O, the
+points where they cross (A on L and O, B on L and N, C on M and N, D on M and O) are
+the corners of the parallelogram ABCD. No corner can be another: two of them always lie on
+straight lines that do not meet. Euclid says "then HLKF is a parallelogram" (I.44) of
+any figure whose sides he has drawn parallel. -/
+theorem Parallelogram.of_lines {O : Line} (hLM : Parallel L M) (hNO : Parallel N O)
+    (hAL : OnLine A L) (hBL : OnLine B L) (hCM : OnLine C M) (hDM : OnLine D M)
+    (hBN : OnLine B N) (hCN : OnLine C N) (hDO : OnLine D O) (hAO : OnLine A O) :
+    Parallelogram A B C D :=
+  ⟨AreParallel.of_parallel (fun e => hNO.symm.not_onLine hAO (e ▸ hBN))
+      (fun e => hNO.not_onLine hCN (e ▸ hDO)) hAL hBL hCM hDM hLM,
+    AreParallel.of_parallel (fun e => hLM.not_onLine hBL (e ▸ hCM))
+      (fun e => hLM.symm.not_onLine hDM (e ▸ hAL)) hBN hCN hDO hAO hNO⟩
 
 /-! ## Between two parallels -/
 
@@ -249,9 +263,148 @@ theorem quadArea_add_of_parallelograms (h₁ : Parallelogram A B F E) (h₂ : Pa
 
 /-! ## The square named from another corner -/
 
+/-- A square in the Lean is exactly Euclid's equilateral, right-angled quadrilateral
+figure: the straight line of each side has the other two corners on one side of it. -/
+theorem Square.iff_figure {A B C D : Point} :
+    Square A B C D ↔
+      (‖A B‖ = ‖B C‖ ∧ ‖B C‖ = ‖C D‖ ∧ ‖C D‖ = ‖D A‖ ∧
+        ∠ D A B = ∟ ∧ ∠ A B C = ∟ ∧ ∠ B C D = ∟ ∧ ∠ C D A = ∟) ∧
+      SameSideOf C D A B ∧ SameSideOf D A B C ∧ SameSideOf A B C D ∧ SameSideOf B C D A := by
+  simp only [Square, SameSideOf, and_assoc]
+
 /-- The square ABCD, named from B, is the square BCDA. -/
-theorem Square.rotate (h : Square A B C D) : Square B C D A :=
-  ⟨h.2.1, h.2.2.1, (h.1.trans (h.2.1.trans h.2.2.1)).symm, h.2.2.2.2.1, h.2.2.2.2.2.1,
-    h.2.2.2.2.2.2, h.2.2.2.1⟩
+theorem Square.rotate (h : Square A B C D) : Square B C D A := by
+  obtain ⟨⟨h₁, h₂, h₃, hA, hB, hC, hD⟩, hAB, hBC, hCD, hDA⟩ := Square.iff_figure.mp h
+  exact Square.iff_figure.mpr
+    ⟨⟨h₂, h₃, (h₁.trans (h₂.trans h₃)).symm, hB, hC, hD, hA⟩, hBC, hCD, hDA, hAB⟩
+
+/-- A parallelogram read from B the other way round, as BADC, has the same
+area as ABCD. -/
+theorem Parallelogram.quadArea_reverse_rotate (h : Parallelogram A B C D) :
+    quadArea B A D C = quadArea A B C D :=
+  (quadArea_reverse B C D A).trans h.quadArea_rotate
+
+/-- A parallelogram read backwards, as DCBA, has the same area as ABCD. -/
+theorem Parallelogram.quadArea_dcba (h : Parallelogram A B C D) :
+    quadArea D C B A = quadArea A B C D :=
+  (quadArea_rotate₂ B A D C).trans h.quadArea_reverse_rotate
+
+/-- A parallelogram named from D, as DABC, has the same area as ABCD. -/
+theorem Parallelogram.quadArea_rotate₃ (h : Parallelogram A B C D) :
+    quadArea D A B C = quadArea A B C D :=
+  (quadArea_rotate₂ B C D A).trans h.quadArea_rotate
+
+/-- Order of corners on the opposite parallel for a parallelogram EBCF when
+E is on C's side of AB: E lies between A and F, and the diagonals AC and BE
+of ABCE cross. -/
+theorem Parallelogram.between_of_sameSideOf {A B C E F : Point} (h : Parallelogram E B C F)
+    {AF : Line} (hA : OnLine A AF) (hE : OnLine E AF) (hF : OnLine F AF)
+    (hCE : SameSideOf C E A B) :
+    Between A E F ∧ ∃ Y : Point, Between A Y C ∧ Between B Y E := by
+  obtain ⟨BC, hB, hC⟩ := Postulate1 B C h.2.1
+  have hAF_BC : Parallel AF BC := (h.2.parallel hB hC hF hE).symm
+  have hAE : A ≠ E := hCE.symm.triangle.ne₁₃
+  obtain ⟨AB, hA_AB, hB_AB⟩ := Postulate1 A B hCE.1
+  obtain ⟨Y, hAYC, hBYE⟩ : ∃ Y : Point, Between A Y C ∧ Between B Y E := by
+    rcases (AreParallel.of_parallel hAE h.2.1 hA hE hB hC hAF_BC).cross_or with
+      hY | ⟨Y, hAYB, hEYC⟩
+    · exact hY
+    · exact absurd (same_side_symm (hCE.sameSide hA_AB hB_AB))
+        (pasch3 hEYC (on_line_of_between_ends hAYB hA_AB hB_AB))
+  obtain ⟨EB, hE_EB, hB_EB⟩ := Postulate1 E B h.1.1
+  have hA_EB : ¬ OnLine A EB := fun h' =>
+    hAF_BC.not_onLine ((line_unique hAE hA hE h' hE_EB) ▸ hB_EB) hB
+  exact ⟨hAYC.of_sameSide (on_line_of_between_ends hBYE hB_EB hE_EB) (same_side_refl hA_EB)
+    (same_side_symm (h.sameSideOf.sameSide hE_EB hB_EB)) hE_EB ⟨AF, hA, hE, hF⟩, Y, hAYC, hBYE⟩
+
+/-- Same-base crossing (Heath on I.35, vol. 1, p. 327): for parallelograms
+ABCD and EBCF on the same base BC with A, D, E in order along AF, EB crosses
+DC at a point G between E and B and between D and C, and E lies between D and
+F. -/
+theorem Parallelogram.sameBase_cross {A B C D E F : Point} (h₁ : Parallelogram A B C D)
+    (h₂ : Parallelogram E B C F) {AF : Line} (hA : OnLine A AF) (hD : OnLine D AF)
+    (hF : OnLine F AF) (hADE : Between A D E) :
+    ∃ G : Point, Between E G B ∧ Between D G C ∧ Between D E F := by
+  have hE : OnLine E AF := on_line_of_between hADE hA hD
+  obtain ⟨BC, hB, hC⟩ := Postulate1 B C h₁.2.1
+  have hAF_BC : Parallel AF BC := (h₁.2.parallel hB hC hD hA).symm
+  have hED : E ≠ D := ne_of_between (between_symm hADE)
+  have hEDBC : AreParallel E D B C := AreParallel.of_parallel hED h₁.2.1 hE hD hB hC hAF_BC
+  obtain ⟨DC, hD_DC, hC_DC⟩ := Postulate1 D C h₁.1.2.1.symm
+  have hAB_DC : SameSide A B DC := h₁.1.sameSideOf.sameSide hC_DC hD_DC
+  have hA_DC : ¬ OnLine A DC := not_on_line_of_same_side hAB_DC
+  have hE_DC : ¬ OnLine E DC := fun hE' => hA_DC (on_line_of_between (between_symm hADE) hE' hD_DC)
+  have hEB : ¬ SameSide E B DC := fun hs =>
+    pasch3 hADE hD_DC (same_side_trans (same_side_symm hAB_DC) (same_side_symm hs))
+  obtain ⟨G, hEGB, hDGC⟩ : ∃ G : Point, Between E G B ∧ Between D G C := by
+    rcases hEDBC.cross_or with ⟨X, hEXC, hBXD⟩ | hG
+    · have hX : ¬ OnLine X DC := fun hX => hE_DC (on_line_of_between (between_symm hEXC) hC_DC hX)
+      exact absurd (same_side_trans (pasch2 (between_symm hEXC) hC_DC hX)
+        (pasch2 (between_symm hBXD) hD_DC hX)) hEB
+    · exact hG
+  have hCE : SameSideOf C E A B :=
+    (SameSideOf.of_onRay (OnRay.of_beyond hADE) h₁.sameSideOf.symm).symm
+  obtain ⟨EB, hE_EB, hB_EB⟩ := Postulate1 E B h₂.1.1
+  have hD_EB : ¬ OnLine D EB := fun hD' =>
+    hAF_BC.symm.not_onLine hB ((line_unique hED hE_EB hD' hE hD) ▸ hB_EB)
+  have hF_EB : ¬ OnLine F EB :=
+    not_on_line_of_same_side (same_side_symm (h₂.sameSideOf.sameSide hE_EB hB_EB))
+  exact ⟨G, hEGB, hDGC, (h₂.between_of_sameSideOf hA hE hF hCE).1.of_sameSide hE_EB
+    (pasch2 (between_symm hADE) hE_EB hD_EB) (same_side_refl hF_EB) hE_EB ⟨AF, hD, hE, hF⟩⟩
+
+/-- Interior angle of a parallelogram split by a point X between B and C:
+AX falls within the angle BAD, so XAD is less than BAD. -/
+theorem Parallelogram.angle_lt_of_between (h : Parallelogram A B C D) (hX : Between B X C) :
+    ∠ X A D < ∠ B A D := by
+  obtain ⟨AB, hA_AB, hB_AB⟩ := Postulate1 A B h.1.1
+  obtain ⟨AD, hA_AD, hD_AD⟩ := Postulate1 A D h.2.2.1.symm
+  obtain ⟨BC, hB_BC, hC_BC⟩ := Postulate1 B C h.2.1
+  have hAD_BC : Parallel AD BC := (h.2.parallel hB_BC hC_BC hD_AD hA_AD).symm
+  have hX_BC : OnLine X BC := on_line_of_between_ends hX hB_BC hC_BC
+  have hX_AB : ¬ OnLine X AB := fun hX_AB =>
+    h.triangle.off_line hA_AB hB_AB (on_line_of_between hX hB_AB hX_AB)
+  have hXC_AB : SameSide X C AB := pasch2 hX hB_AB hX_AB
+  have hXD_AB : SameSideOf X D A B :=
+    SameSideOf.of_line h.1.1 hA_AB hB_AB
+      (same_side_trans (same_side_symm hXC_AB) (h.sameSideOf.sameSide hA_AB hB_AB))
+  have hXB_AD : SameSideOf X B A D :=
+    SameSideOf.of_line h.2.2.1.symm hA_AD hD_AD (hAD_BC.symm.sameSide hX_BC hB_BC)
+  exact angle_lt_of_within_right hXD_AB hXB_AD
+
+/-- Cutting a triangle ABC along points E on AB, G on BC and K on AC splits
+its area into the corner triangle AEK, the complement quadrilateral EBGK and
+the corner triangle KGC (tacit area composition, Heath vol. 1, p. 328). -/
+theorem Triangle.area_cut_complement {E G K : Point} (hABC : Triangle A B C)
+    (hK : Between A K C) (hE : Between A E B) (hG : Between B G C) :
+    △ A B C = △ A E K + quadArea E B G K + △ K G C := by
+  obtain ⟨AB, hA_AB, hB_AB, hC_AB⟩ := hABC.side_line
+  obtain ⟨BC, hB_BC, hC_BC, hA_BC⟩ := hABC.bca.side_line
+  obtain ⟨AC, hA_AC, hC_AC, hB_AC⟩ := hABC.acb.side_line
+  have hKG_BE : SameSideOf K G B E := SameSideOf.of_line (ne_of_between (between_symm hE)) hB_AB
+    (on_line_of_between_ends hE hA_AB hB_AB)
+    (same_side_trans (same_side_symm (pasch2 hK hA_AB fun h => hC_AB (on_line_of_between hK hA_AB h)))
+      (same_side_symm (pasch2 hG hB_AB fun h => hC_AB (on_line_of_between hG hB_AB h))))
+  have hKE_BG : SameSideOf K E B G := SameSideOf.of_line (ne_of_between hG) hB_BC
+    (on_line_of_between_ends hG hB_BC hC_BC)
+    (same_side_trans
+      (same_side_symm (pasch2 (between_symm hK) hC_BC fun h => hA_BC (on_line_of_between (between_symm hK) hC_BC h)))
+      (same_side_symm (pasch2 (between_symm hE) hB_BC fun h => hA_BC (on_line_of_between (between_symm hE) hB_BC h))))
+  obtain ⟨X, hEXG, hBK, hXBne, ⟨L, hB_L, hK_L, hX_L⟩, hnot⟩ := crossbar hKG_BE hKE_BG
+  have hEB : SameSide E B AC := pasch2 hE hA_AC fun h => hB_AC (on_line_of_between hE hA_AC h)
+  have hGB : SameSide G B AC := pasch2 (between_symm hG) hC_AC fun h => hB_AC (on_line_of_between (between_symm hG) hC_AC h)
+  have hXB : SameSide X B AC :=
+    same_side_trans (pasch1 hEXG (same_side_trans (same_side_symm hEB) (same_side_symm hGB))) hEB
+  have hK_AC : OnLine K AC := on_line_of_between_ends hK hA_AC hC_AC
+  have hBXK : Between B X K := by
+    have hXK : X ≠ K := fun e => not_on_line_of_same_side hXB (e ▸ hK_AC)
+    rcases between_cases hXBne.symm hXK hBK hB_L hX_L hK_L with h | h | h
+    · exact h
+    · exact absurd h hnot
+    · exact absurd (same_side_symm hXB) (pasch3 h hK_AC)
+  rw [← quadArea_rotate_of_cross hEXG hBXK]
+  unfold quadArea
+  rw [area_bac A B C, ← area_cut (A := B) hK, area_cba B A K, ← area_cut (A := K) hE,
+    area_bac B K C, ← area_cut (A := K) hG, area_cab A E K, area_cab B G K, area_bca B K E]
+  ac_rfl
 
 end Elements

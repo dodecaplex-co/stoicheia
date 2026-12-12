@@ -1,6 +1,6 @@
 import Elements.Figure.Basics
 import Elements.BookIII.Squares
-import Elements.BookIII.Prop01
+import Elements.BookI.Prop14
 import Elements.BookIII.Prop18
 
 /-!
@@ -9,6 +9,11 @@ import Elements.BookIII.Prop18
 Euclid's text, in Heath's translation: [`heath/III/19.md`](../../heath/III/19.md).
 Below, each of Euclid's sentences is a `--` comment, followed by the Lean that
 carries it out.
+
+The statement asks of A only that CA be at right angles to DE: A need not be on the circle,
+and may lie across DE from the centre, which Euclid's figure does not draw. Where F and A are
+on one side of DE the proof is his. For A across DE it is not: there I.14 puts F, C and A in
+a straight line, and the route is labelled as Euclid's with that step changed.
 -/
 
 namespace Elements.BookIII
@@ -51,15 +56,25 @@ theorem Prop19 {A C D E : Point} {ABC : Circle} (hC : OnCircle C ABC) (hDE : Tou
   -- therefore the angle FCE is equal to the angle ACE,
   have hFCE_ACE : ∠ F C E₁ = ∠ A C E₁ := hFCE.trans hACE.symm
   -- the less to the greater: which is impossible.
-  /- At C only one straight line is at right angles to DE, as in III.1
-     (`Prop1.perpendicular`), so F lies on CA, on whichever side of DE it falls. -/
+  /- In Euclid's figure F and A are on one side of DE. There one of the equal angles FCE,
+     ACE would be a part of the other, so the equal angles put F on CA
+     (`onRay_of_angle_eq`). -/
   have hFC : F ≠ C := fun e => hF_L (e ▸ hC_L)
   have hAC : A ≠ C := fun e => hA_L (e ▸ hC_L)
-  have hE₁CA : ∠ E₁ C A = ∟ := by rw [angle_symm hE₁C hAC]; exact hACE
-  have hE₁CF : ∠ E₁ C F = ∟ := by rw [angle_symm hE₁C hFC, hFCE_ACE]; exact hACE
-  obtain ⟨N, hC_N, hA_N, hF_N⟩ := Prop1.perpendicular (Triangle.of_line hE₁_L hC_L hE₁C hA_L)
-    (Triangle.of_line hE₁_L hC_L hE₁C hF_L) hE₁CA hE₁CF
-  exact hF_AC ⟨N, hA_N, hC_N, hF_N⟩
+  by_cases hs : SameSide F A L
+  · have hray : OnRay F C A :=
+      onRay_of_angle_eq (SameSideOf.of_line hE₁C.symm hC_L hE₁_L hs)
+        (by rw [angle_symm hE₁C hFC, angle_symm hE₁C hAC]; exact hFCE_ACE)
+    obtain ⟨N, hC_N, hA_N, hF_N⟩ := hray.2.2.1
+    exact hF_AC ⟨N, hA_N, hC_N, hF_N⟩
+  · /- Our statement lets A lie across DE from the centre, a case Euclid's figure does not
+       draw. There the two right angles FCE, ACE, on opposite sides of DE, put F, C and A
+       in a straight line [I. 14], which Euclid does not use here. -/
+    have hop : OppositeSidesOf F A E₁ C :=
+      OppositeSidesOf.of_line hE₁C hE₁_L hC_L ⟨hF_L, hA_L, hs⟩
+    obtain ⟨N, hF_N, hC_N, hA_N⟩ := collinear_of_between
+      (BookI.Prop14 hop (by rw [angle_symm hE₁C hFC, angle_symm hE₁C hAC, hFCE, hACE]))
+    exact hF_AC ⟨N, hA_N, hC_N, hF_N⟩
   -- Therefore F is not the centre of the circle ABC.
   -- Similarly we can prove that neither is any other point except a point on AC.
   -- Therefore etc.

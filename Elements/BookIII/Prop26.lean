@@ -8,7 +8,7 @@ import Elements.BookIII.MixedAngles
 import Elements.BookIII.Prop09
 import Elements.BookI.Prop04
 import Elements.BookIII.Prop02
-import Elements.BookIII.Prop20
+import Elements.BookIII.CentreAngles
 import Elements.BookIII.Prop22
 import Elements.BookIII.Prop24
 
@@ -29,15 +29,18 @@ Heath: "As in III. 21, if Euclid's proof is to cover all cases, it requires us t
 cognisance of 'angles at the centre' which are equal to or greater than two right angles.
 Otherwise we must deal separately with the cases where the angle at the circumference is
 equal to or greater than a right angle" (vol. 2, p. 57). Here the angles at the centres are
-`angleAtCentre`, with III.20 in `Elements/BookIII/Prop20.lean`, and may be two right angles
-or more, a reading that is ours, after Heath's notes, and not Euclid's. The proof follows
+`angleAtCentre`, with III.20's companion for such angles, `Prop20.general`, in
+`Elements/BookIII/CentreAngles.lean`, and may be two right angles or more, a reading that
+is ours, after Heath's notes, and not Euclid's. The proof follows
 Euclid's acute argument: equal radii and I.4 give equal bases, and III.24 gives equal
 segments whose circumferences have equal measures (`Prop24.equalMeasure`).
-For obtuse angles, our route reduces the case
-by III.22 to acute equal angles in the opposite segments; Euclid's acute argument and
-his subtraction from equal whole circles give the circumferences in question.
+For obtuse angles, the proof reduces the case, as Heath's note goes on to say it can be
+reduced (the same page), by III.22 to acute equal angles in the opposite segments;
+Euclid's acute argument and his subtraction from equal whole circles give the
+circumferences in question.
 For right angles the bases are diameters, each two radii.
-III.20 makes each angle at the centre double the angle at the circumference.
+That companion makes each angle at the centre, of any size, double the angle at the
+circumference.
 The whole circle is four right angles (`Circumference.whole`). The
 congruence of the remainders BKC, ELF follows by the same subtraction. The given map of
 BAC onto EDF extends radially from an interior neighbourhood to a distance-preserving
@@ -103,8 +106,8 @@ theorem Prop26.same_ray_distance {O X P Q O' X' P' Q' : Point}
     rw [add_comm, len_add_of_between hb, hq, add_comm, len_add_of_between hb']
   rcases lt_trichotomy ‖O P‖ ‖O Q‖ with hlt | heq | hgt
   · exact step hP hQ hP' hQ' hp hq hlt
-  · have e := (hP.of_sameRay hQ).eq_of_len_eq heq
-    have e' := (hP'.of_sameRay hQ').eq_of_len_eq (hp.symm.trans (heq.trans hq))
+  · have e := (hP.of_same_ray hQ).eq_of_len_eq heq
+    have e' := (hP'.of_same_ray hQ').eq_of_len_eq (hp.symm.trans (heq.trans hq))
     rw [e, e', len_self, len_self]
   · simpa only [len_symm] using step hQ hP hQ' hP' hq hp hgt
 
@@ -130,8 +133,8 @@ theorem Prop26.radial_distance {O X Y P Q O' X' Y' P' Q' : Point}
         len_symm P' O', hp, hq]
     · have hr : OnRay Y O X := ⟨hP.1, hQ.1.symm, ht, hb⟩
       have hr' := (Prop26.ray_congr hx hy hxy).mp hr
-      exact Prop26.same_ray_distance hP (hQ.of_sameRay hr.symm)
-        hP' (hQ'.of_sameRay hr'.symm) hp hq
+      exact Prop26.same_ray_distance hP (hQ.of_same_ray hr.symm)
+        hP' (hQ'.of_same_ray hr'.symm) hp hq
   · have ht' : Triangle O' X' Y' := fun h => ht ((BookI.Prop20.collinear_congr hx hy hxy).mpr h)
     have triangle : ∀ {O X Y P Q : Point}, Triangle O X Y →
         OnRay P O X → OnRay Q O Y → Triangle O P Q := by
@@ -197,7 +200,7 @@ theorem Prop26.radial_extension {S : Point → Prop} {f : Point → Point} {O : 
   have hr : OnRay (f P) (f O) (f X) :=
     (Prop26.ray_congr (hd O X hO hXS).symm (hd O P hO hPS).symm
       (hd X P hXS hPS).symm).mp hX.symm
-  exact (hP'.of_sameRay hr).eq_of_len_eq (hp'.trans (hd O P hO hPS).symm)
+  exact (hP'.of_same_ray hr).eq_of_len_eq (hp'.trans (hd O P hO hPS).symm)
 
 /-- An application fixing a neighbourhood fixes every point. The short point on the
 ray to a given point stays fixed; I.20 carries that ray across and its distance fixes
@@ -214,7 +217,7 @@ theorem Prop26.fixed_of_surrounds {S : Point → Prop} {f : Point → Point} {O 
   have eX := hf X (hδS X hXin)
   have hr := (Prop26.ray_congr (hd O X).symm (hd O P).symm (hd X P).symm).mp hX.symm
   rw [eO, eX] at hr
-  exact (hr.of_sameRay hX.symm).eq_of_len_eq (by simpa only [eO] using hd O P)
+  exact (hr.of_same_ray hX.symm).eq_of_len_eq (by simpa only [eO] using hd O P)
 
 /-- The given application and its inverse both extend to the plane. Their composite on the target
 fixes a neighbourhood and hence all points, so the extension is onto. This justifies
@@ -297,10 +300,11 @@ theorem Prop26.remaining_side {A B C K P : Point} (hAK : OppositeSidesOf A K B C
 /-- **The whole circles placed together with the equal parts.** Euclid subtracts BAC
 and EDF from their equal circles (Heath, vol. 2, pp. 56–57). Extend their given congruence
 radially from an interior neighbourhood. The reverse construction makes the extension
-onto. Three points of the given arc then identify the image of its centre by III.9;
+onto. Three points of the given arc then identify the image of its centre, by III.9's
+companion without "within" (`Prop9.general`);
 Definition I.15 and the radius rules carry the whole circle and disk across. Collinearity
 and betweenness keep the sides of BC. In all it uses I.2, I.4, I.8, I.12, I.17,
-I.19, I.20, III.2 and III.9.
+I.19, I.20, III.2 and III.9's companion `Prop9.general`.
 
 The given congruence controls its witness only on the segment and arc. This constructs a
 new map agreeing there, and proves the whole-circle application that the subtraction takes
@@ -336,7 +340,7 @@ theorem Prop26.extend {A B C D E F : Point} {ABC DEF : Circle}
   have hXD : SameSideOf (g X) D E F := hXarc.2.resolve_right hXtri
   obtain ⟨O, hO⟩ := exists_centre ABC
   have hcentre : Centre (g O) DEF := by
-    apply Prop9 hE hF hXarc.1 hXtri.ne₁₂ hXtri.ne₂₃ hXtri.ne₁₃
+    apply Prop9.general hE hF hXarc.1 hXtri.ne₁₂ hXtri.ne₂₃ hXtri.ne₁₃
     · rw [← hgB, ← hgC, hd, hd]
       exact Definition15 hO hB hC
     · rw [← hgC, hd, hd]
@@ -498,7 +502,8 @@ theorem Prop26 {A B C D E F G H K L : Point} {ABC DEF : Circle} (hcircles : Equa
      and ELF (`angleAtCentre`), of any size: if Euclid's proof is to cover all cases, Heath
      says, "it requires us to take cognisance of 'angles at the centre' which are equal to
      or greater than two right angles" (vol. 2, p. 57). Our statement gives one pair at a
-     time, and the other comes from III.20 at the end, under "Therefore etc." -/
+     time, and the other comes from III.20's companion for such angles (`Prop20.general`)
+     at the end, under "Therefore etc." -/
   have euclid : angleAtCentre ABC B K C = angleAtCentre DEF E L F → ∠ B A C = ∠ E D F →
       circumference ABC B K C = circumference DEF E L F ∧
         Arc.Congruent ⟨ABC, B, C, K⟩ ⟨DEF, E, F, L⟩ := by
@@ -535,8 +540,8 @@ theorem Prop26 {A B C D E F G H K L : Point} {ABC DEF : Circle} (hcircles : Equa
         rw [← len_add_of_between hBGC, ← len_add_of_between hEHF, len_symm B G, hGB, hGC,
           len_symm E H]
       exact Prop26.finish hA hB hC hD hE hF hAK hDL hBC hAD
-    /- For obtuse angles at A and D, our route reduces the case
-       by III.22 to acute equal angles in the opposite segments.
+    /- For obtuse angles at A and D, the reduction in Heath's note (vol. 2, p. 57) takes
+       the case, by III.22, to acute equal angles in the opposite segments.
        Euclid's acute argument equates their complementary circumferences;
        his subtraction from equal whole circles gives BKC and ELF. -/
     · obtain ⟨X, hX, hXK⟩ := Prop2.sameSide hB hC hBCK
@@ -552,7 +557,7 @@ theorem Prop26 {A B C D E F G H K L : Point} {ABC DEF : Circle} (hcircles : Equa
       rw [angle_symm tX.ne₂₃ tX.ne₁₃] at hx
       rw [angle_symm tY.ne₂₃ tY.ne₁₃] at hy
       have hXY := CommonNotion3 (hx.trans hy.symm) hAD
-      have px := Prop20 hX hB hC hXA; have py := Prop20 hY hE hF hYD
+      have px := Prop20.general hX hB hC hXA; have py := Prop20.general hY hE hF hYD
       have hcent : angleAtCentre ABC B A C = angleAtCentre DEF E D F := by rw [px, py, hXY]
       obtain ⟨hBAC, seg⟩ := Prop26.acute hcircles hG hH hX hB hC hY hE hF
         hXA hYD hGA hHD hcent hXY
@@ -562,17 +567,18 @@ theorem Prop26 {A B C D E F G H K L : Point} {ABC DEF : Circle} (hcircles : Equa
       exact ⟨hKL, Prop26.remainder hB hC hE hF hAK hDL seg⟩
   -- Therefore etc.
   /- Our statement takes the two pairs of equal angles one at a time, as the enunciation's
-     "whether they stand at the centres or at the circumferences" does, and III.20 gives
-     the other pair: each angle at the centre is double of the angle at the circumference
-     standing on the same circumference, whatever its size. Given at the centres, the
+     "whether they stand at the centres or at the circumferences" does, and III.20's
+     companion `Prop20.general` gives the other pair: each angle at the centre is double of
+     the angle at the circumference standing on the same circumference, whatever its size. Given at
+     the centres, the
      circumferences BKC, ELF are less than semicircles, and the angles at the centres are
      the angles BGC, EHF themselves (`angleAtCentre.within`); the angles at A and D are
      their halves, and so equal. Given at the circumferences, the angles at the centres
      are their doubles, and so equal. -/
   have h₁ : angleAtCentre ABC B K C = ∠ B A C + ∠ B A C :=
-    Prop20 hA hB hC hAK
+    Prop20.general hA hB hC hAK
   have h₂ : angleAtCentre DEF E L F = ∠ E D F + ∠ E D F :=
-    Prop20 hD hE hF hDL
+    Prop20.general hD hE hF hDL
   refine ⟨fun hGK hHL h => ?_, fun h => euclid (by rw [h₁, h₂, h]) h⟩
   have hGH : angleAtCentre ABC B K C = angleAtCentre DEF E L F := by
     rw [angleAtCentre.within hG hB hC hGK, angleAtCentre.within hH hE hF hHL, h]

@@ -5,49 +5,66 @@ note = "The parallelogram stands on whichever side of AB a given point names."
 fingerprint = "sha256:689ae2a29ad313e2"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "The placing is changed: `Prop44.place` rebuilds an equal parallelogram at B by construction where Euclid moves the figure made by I.42. Euclid gives no means for the moving, and our rule of superposition gives no point, so a construction has to stand there. Two parallels are changed: Euclid draws AH parallel to either BG or EF, and KL parallel to either EA or FH, by I.31, and uses each as parallel to both. The Lean draws AH parallel to BG and KL parallel to FH by I.31, and proves AH parallel to EF and KL parallel to EA by I.30 (`Prop30.parallel`), and finds H, L and M by `Prop30.meet`, for which Heath gives no reference here. The rest follows Euclid."
+
+[[route.citation_departures]]
+keys = ["extra:6c9a8e23cb67:Prop30"]
+reason = "Euclid draws AH parallel to either BG or EF and uses it as parallel to both. The Lean draws it parallel to BG by I.31, proves it parallel to EF by I.30, and finds H by I.30; Heath gives no reference to I.30 here."
+passage = "let FG be drawn through to H"
+
+[[route.citation_departures]]
+keys = ["extra:4e6c43a9dd1a:Prop30"]
+reason = "Euclid draws KL parallel to either EA or FH and uses it as parallel to both; the Lean draws it parallel to FH by I.31 and proves it parallel to EA by I.30. The Lean also proves by I.30 that HA and GB, produced, meet KL at L and M, where Euclid reads these meetings off his figure. Heath gives no reference to I.30 here."
+passage = "through the point K let KL be drawn parallel to either EA or FH"
 
 [[passage]]
 at = "let it be placed so that BE is in a straight line with AB"
-kind = "helper"
+kind = "different"
 helper = "Prop44.place"
-note = "A construction stands here in place of Euclid's motion, the placing of a figure. Euclid moves I.42's parallelogram to B as if picking it up; our superposition rule lays a triangle down only in thought and hands back no point, so `Prop44.place` builds an equal parallelogram there, with I.2, I.23, I.31, I.4 and I.34. Its construction finds F through `Prop31.parallelogram` and `Prop30.meet`, using I.30, for which Heath gives no reference here."
+note = "A construction stands here in place of Euclid's motion, the placing of a figure. Euclid moves I.42's parallelogram to B as if picking it up. Our rule of superposition cannot do that: it lets a proof suppose one given triangle applied to another, to prove an equality, and gives no point. So `Prop44.place` builds an equal parallelogram there, with I.2 and I.3's circle, I.23, I.31, I.4 and I.34. Its construction finds F through `Prop31.parallelogram` and `Prop30.meet`, using I.30, for which Heath gives no reference here. Beneath this sentence, `Triangle.side_line` names the placed parallelogram's sides BG, EF and FG as straight lines."
 
 [[passage]]
 at = "let FG be drawn through to H"
-kind = "helper"
-helper = "Prop30.meet"
-note = "Euclid takes H where FG meets the parallel AH and treats AH as parallel to both BG and EF. The Lean draws AH by I.31, finds H with `Prop30.meet`, and proves AH parallel to EF with `Prop30.parallel`, both using I.30, for which Heath gives no reference here."
+kind = "different"
+helper = "Prop30.parallel"
+note = "Postulate 2 produces FG beyond G, as Euclid draws it through; its endpoint names the ray from G on which H lies. The parallels put H on that ray, so the produced order gives H, G, F in order. Euclid draws AH parallel to either BG or EF by I.31 and uses it as parallel to both. The Lean draws AH parallel to BG by I.31 and proves it parallel to EF with `Prop30.parallel`, by I.30, for which Heath gives no reference here. It finds H, where FG meets AH, with `Prop30.meet`, by I.30 too."
 
 [[passage]]
 at = "Therefore the angles BHG, GFE are less than two right angles"
 kind = "helper"
-helper = "angle_add_of_within"
-note = "Euclid reads BHG as a part of AHF. The Lean puts B within AHF using the sides of the parallels, applies `angle_add_of_within` and Common Notion 5, and uses the order H, G, F, proved by `Between.of_sameSide` beneath the construction of AH, to identify the angles."
+helper = "Parallelogram.angle_lt_of_between"
+note = "Euclid reads BHG as a part of AHF. With B between A and E on the side AE of the parallelogram HAEF, `Parallelogram.angle_lt_of_between` puts B within AHF using the sides of the parallels and applies `angle_add_of_within` and Common Notion 5; the Lean uses the order H, G, F, proved from the produced ray beneath the construction of AH, to identify the angles."
+
+[[passage]]
+at = "Let them be produced and meet at K"
+kind = "helper"
+helper = "Parallel.not_onLine"
+note = "Postulate 2 produces HB beyond B and FE beyond E, as Euclid produces them. K is the point where Postulate 5 makes them meet, and the parallels put K off BG and H off AB (`Parallel.not_onLine`); under \"and let HA, GB be produced to the points L, M\", the sides of BG and AB put K on the rays named by K₁ and K₂, and the produced orders then give H, B, K and F, E, K in order."
 
 [[passage]]
 at = "through the point K let KL be drawn parallel to either EA or FH"
-kind = "helper"
+kind = "different"
 helper = "Prop30.parallel"
-note = "Euclid takes a parallel to FH as parallel to EA too. The Lean draws KL by I.31 and uses `Prop30.parallel` (I.30, for which Heath gives no reference here) to prove it parallel to EA."
+note = "Euclid draws KL parallel to either EA or FH by I.31 and uses it as parallel to both. The Lean draws KL parallel to FH by I.31 and proves it parallel to EA with `Prop30.parallel`, by I.30, for which Heath gives no reference here."
 
 [[passage]]
 at = "and let HA, GB be produced to the points L, M"
 kind = "helper"
 helper = "Prop30.meet"
-note = "Euclid takes L and M where HA and GB produced meet KL. The Lean finds both with `Prop30.meet` (I.30), then uses `Between.of_sameSide` to put A between H and L and B between G and M."
+note = "Postulate 2 produces HA beyond A and GB beyond B, as Euclid produces them. He takes L and M where they meet KL; the Lean finds both with `Prop30.meet` (I.30), then uses the produced points to name the rays beyond A and B. The parallels put L and M on those rays, and their produced orders give H, A, L and G, B, M in order."
 
 [[passage]]
 at = "therefore LB is equal to BF"
 kind = "helper"
-helper = "Prop43"
-note = "Euclid applies I.43 to the complements in HLKF. Beneath the earlier constructions, `Between.of_sameSide` puts B between H and K, A between H and L, M between K and L, E between F and K, and G between H and F; these are the five orders `Prop43` takes here."
+helper = "Prop43.special"
+note = "Euclid applies I.43 to the complements in HLKF. Beneath the earlier constructions, the produced rays put B between H and K, A between H and L, E between F and K, and G between H and F; `Parallel.between` puts M between K and L. Together these are the five orders `Prop43.special`, I.43 in Euclid's figure, takes here."
 
 [[passage]]
 at = "And, since the angle GBE is equal to the angle ABM"
 kind = "helper"
 helper = "Prop15"
-note = "Euclid uses the vertical angles at B. The Lean applies I.15 with A, B, E in order from `Prop44.place` and G, B, M in order from `Between.of_sameSide` beneath the production of GB."
+note = "Euclid uses the vertical angles at B. The Lean applies I.15 with A, B, E in order from `Prop44.place` and G, B, M in order from the produced ray beneath the production of GB."
 
 [[passage]]
 at = "Therefore the parallelogram LB equal to the given triangle C has been applied"
@@ -57,11 +74,20 @@ note = "Euclid concludes that LB, equal to C, has been applied to AB in the angl
 
 [review]
 stage = "full"
-commit = "54901a33e"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:85b0745263c930f7"
-run = "card 220, cross-family sign-off: Prop44's proof by OpenAI Codex, begun from the Claude first mate's scratch proof T44 (54a08e61) and keeping many of its lines, and incorporating the Claude Lean bosun's two Prop31.line substitutions at ab0c30c5; GPT-6 Astra (Codex) read the retained T44 lines, the two substitutions and the Claude first mate's Prop44.place at bd86a7b6, and Claude Opus 5.5 read the final proof; ship XS, reader XS-r-I44-I47, independent re-read at 78fb461d; read-through 02 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y4); previous reviewer: Claude Opus 5.5, independent reader; card #295, ship R3: re-read in full after the disclosures (written by Claude, crew R3-d-w1), by GPT-6 Astra (Codex), reader R3-d-r1, at 7103f442a; card #767, ship PR767: the carried steps named as helpers (read-through 02, item 45), written by Claude, read in full by GPT-6 Astra (Codex), reader PR767-r1, at 29b408c8c; card #767, ship PR767: helpers named as the declaration under each passage (the checker's finding), written by Claude, read in full by GPT-6 Astra (Codex), reader PR767-r3, at 54901a33e"
-text = "sha256:8c0f20b22e23647a"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:fd40b68b8dd0ecb7"
+gate = "claude 97 CLEAR (cut at 6b955ead); astra 97 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:fd40b68b8dd0ecb7"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 97 CLEAR; astra 97 CLEAR."
+text = "sha256:ece235bd6cffaff4"
+page = "sha256:157df1339efab681"
+lemmas = "sha256:54e14ccb3b6c3e1c"
+unread = []
+verdict = "sha256:53d0442dd9614d90"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

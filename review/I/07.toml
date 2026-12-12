@@ -5,31 +5,31 @@ note = "Stated positively: two points on one side of AB, each as far from A and 
 fingerprint = "sha256:4ebf3fea121843e1"
 
 [route]
-kind = "euclid"
-note = "The proof follows Euclid, by way of I.5. After it, the Lean proves a rule of System E from I.7, Definition I.15 and `Tacit.circle_eq`: Circle 4 (`Tacit.not_same_side_of_circles_meet`), that two circles do not meet at two points on one side of the straight line through their centres. So a proof of I.7 from that rule would argue in a circle."
+kind = "modified"
+note = "Euclid's argument, by way of I.5, for the case he proves: AD crosses CB, and the meeting point Y falls between A and D. His enunciation covers a case he leaves out, in which D falls short of Y, within the triangle ABC, so that AD and DB lie wholly within AC and CB. Heath says that Proclus gives it as the answer to an objection, which the second part of I.5 refutes (vol. 1, p. 260). For the case Euclid leaves out, where D falls within the triangle ABC, short of the point Y where AD meets CB, the Lean argues as Proclus does, in `Prop7.short`: AC is produced to E; AC being equal to AD, the angles ECD and YDC under the base of the triangle ACD are equal [I. 5]; ECD is greater than BCD, and BDC than YDC, so BDC is greater by far than BCD; but DB being equal to CB, BDC is equal to BCD [I. 5], which is impossible. Heath draws AD produced to F where the Lean has it produced to Y already. After the proof, in `Elements/BookI/HelpersRules.lean`, the Lean proves a rule of System E from I.7, Definition I.15 and Book Zero's `Tacit.on_circle_of_len_eq`: Circle 4 (`Tacit.not_same_side_of_circles_meet`), that two circles which do not have the same points (`¬ SameCircle`) do not meet at two points on one side of the straight line through their centres. So a proof of I.7 from that rule would argue in a circle."
 
 [[passage]]
 at = "For, if possible, given two straight lines AC, CB"
 kind = "case"
-helper = "Prop7.within"
-note = "Euclid draws AD crossing CB; the Lean also takes AC crossing DB, his figure with C and D exchanged, and D within ABC or C within ABD, which `Prop7.within` answers as Proclus does, by the angles under the base of I.5. The Lean uses `Prop7.triangle` to rule out D on AC or BC, making ACD and BCD triangles, and `Prop7.cases` to prove that these four positions exhaust the possibilities."
+helper = "Prop7.short"
+note = "Euclid draws AD crossing CB. The Lean first proves that A, C and D are not in one straight line (`Triangle.of_sameSideOf_len_eq`), then that AD meets BC or AC meets BD (`SameSideOf.crossbar_or`, by `crossbar`): the first is Euclid's figure or Proclus', the second the same with C and D exchanged. Where D falls short of the meeting point Y, within the triangle ABC, `Prop7.short` answers as Proclus does, by the angles under the base of I.5; so Y lies between A and D, as Euclid draws it."
 
 [[passage]]
 at = "and let CD be joined"
-kind = "given"
-note = "Euclid joins C to D; the Lean names ACD and BCD by their corners, so the join needs no separate step here. `Prop7.figure` draws the straight line CD later to establish the angles' parts."
+kind = "carried"
+note = "Euclid joins C to D; the Lean joins CD by Postulate 1, C and D being distinct by the supposition. The incidences of CD supply the arm at C in the angle addition that makes ACD greater than YCD."
 
 [[passage]]
 at = "therefore the angle ADC is greater than the angle DCB"
 kind = "helper"
-helper = "Prop7.figure"
-note = "Euclid reads off his figure that CB falls within the angle ACD. The Lean uses `Prop7.figure` to split ACD into ACB and BCD and show that ACB is not nothing, then Common Notion 5 and the equality of ACD and ADC to compare ADC with DCB."
+helper = "Tacit.angle_add_of_inside"
+note = "Euclid reads off his figure that CB falls within the angle ACD. CB passes through Y, between A and D, so the Lean uses the joined line CD as one arm in `Tacit.angle_add_of_inside`. The positive angle ACY and Common Notion 5 make YCD less than ACD; `angle_onRay_left` names YCD as DCB, and ACD equals ADC."
 
 [[passage]]
 at = "therefore the angle CDB is much greater than the angle DCB"
 kind = "helper"
-helper = "Prop7.figure"
-note = "Euclid takes for granted that DA falls within the angle CDB; `Prop7.figure` above splits CDB into CDA and ADB and proves that ADB is not nothing. The Lean uses these facts with Common Notion 5 and the preceding comparison."
+helper = "angle_lt_of_between"
+note = "Euclid takes for granted that DA falls within the angle CDB. DA passes through Y, between B and C, so `angle_lt_of_between` makes CDA, named through Y by `angle_onRay_left`, less than CDB; with the preceding comparison, DCB is less than CDB."
 
 [figure]
 case = "AD crossing CB, with a supposed second point D, as in Heath's figure"
@@ -37,11 +37,20 @@ note = "Like Heath's, this figure draws Euclid's impossible supposition. CA and 
 
 [review]
 stage = "full"
-commit = "f800e27f1"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-run = "proof by Claude; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y1); #525, read-through 03's editorial leftovers: re-read whole by GPT-6 Astra (Codex), the family that did not write the original proof (#478), independent reader RD-s6, at f800e27f1"
-lean = "sha256:1fcc4bde7434d49b"
-text = "sha256:e65a5c02f253d34d"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:d8589d9fcdf86a7d"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+lean = "sha256:d8589d9fcdf86a7d"
+text = "sha256:38083b6f4ead2f24"
+page = "sha256:574a629dd562d028"
+lemmas = "sha256:1448021958f09c03"
+unread = []
+verdict = "sha256:6b4214434acdd06e"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

@@ -60,7 +60,10 @@ axiom exists_centre (α : Circle) : ∃ O : Point, Centre O α
 
 Rules 1, 2, 3, 6 and 7 ("let A be the intersection of …") are immediate from
 the meanings of `LinesMeet`, `LineMeetsCircle` and `CirclesMeet`, so only the
-rules that say *where* the crossing point lies need stating. -/
+rules that say *where* the crossing point lies need stating. Intersections 5 is not stated
+here: a weaker rule, that a straight line going on beyond a point within a circle passes
+out of it, is, and Intersections 5 is proved from it with Postulate 2 and Intersections 4
+(`line_circle_beyond`, in `Tacit/Transfer.lean`). -/
 
 /-- A straight line through a point B inside a circle, heading out to a point
 C outside it, cuts the circle between B and C. (Intersections 4) -/
@@ -68,11 +71,15 @@ axiom line_circle_between {B C : Point} {L : Line} {α : Circle}
     (hB : InsideCircle B α) (hBL : OnLine B L) (hC : OutsideCircle C α) (hCL : OnLine C L) :
     ∃ A : Point, OnCircle A α ∧ OnLine A L ∧ Between B A C
 
-/-- A straight line through a point B inside a circle, produced beyond B
-away from C, cuts the circle there. (Intersections 5) -/
-axiom line_circle_beyond {B C : Point} {L : Line} {α : Circle}
-    (hB : InsideCircle B α) (hBL : OnLine B L) (hCL : OnLine C L) (hCB : C ≠ B) :
-    ∃ A : Point, OnCircle A α ∧ OnLine A L ∧ Between A B C
+/-- A straight line that goes on beyond a point B within a circle passes out of the circle: if
+the straight line from C through B has a point A beyond B, it has a point D beyond B that is not
+within the circle. The rule gives that point D. It does not produce the straight line: A must be
+given first (Postulate 2 gives it), and A may itself lie within the circle. Nor does it give the
+crossing (Intersections 4 gives that). With them it yields Intersections 5 (`line_circle_beyond`,
+proved in `Tacit/Transfer.lean`). -/
+axiom line_leaves_circle {A B C : Point} {L : Line} {α : Circle}
+    (hB : InsideCircle B α) (hBL : OnLine B L) (hCL : OnLine C L) (hAL : OnLine A L)
+    (h : Between C B A) : ∃ D : Point, OnLine D L ∧ Between C B D ∧ ¬ InsideCircle D α
 
 /-- Two circles that cut one another do so on each side of the straight line
 through their centres. (Intersections 8) -/

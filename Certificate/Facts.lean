@@ -20,16 +20,12 @@ straight from Lean's own proof terms:
   shared step, each with the lemma that brings it in;
 * which Common Notions it rests on, found by a walk that goes wherever
   `collectAxioms` goes, so that, like the postulates, they include those of the
-  entries it cites, with the calculus's `Coincidence.step` counted as Common Notion 4
-  when named in a walked local declaration's value;
+  entries it cites;
 * which proved rules it rests on: the tacit rules that are theorems now, which
   `collectAxioms` passes through without a trace, found by a walk that goes wherever it
   goes and must find exactly the axioms it finds;
 * which shared steps it calls on (`Prop30.meet`, `Prop34.bisect`, `Rectangle.eq_rect`),
-  and the entries each one brings in;
-* for I.4 and I.8, whose derivations cite laws inside a hypothetical placement, each law
-  their own Lean names, the theorems that prove it, and the construction rules beneath
-  those proofs (`cited_laws`).
+  and the entries each one brings in.
 
 Every walk of a proof reads a declaration in the same way, through `mentions`: its type, its
 value and an inductive type's constructors, as `collectAxioms` reads them. The walks reject a
@@ -37,7 +33,8 @@ constant from any imported module outside `Elements`, `Init`, `Std` and `Lean`, 
 the declaration and its module. Only Lean's own modules may end a walk at this boundary:
 those under `Init`, `Std` and `Lean` whose `.olean`, as the search path finds it, lies in
 the library of the running Lean toolchain. A module's name is not evidence of its origin.
-The run checks itself against Lean: for every entry, the axioms `collectAxioms` finds must be exactly
+The run checks itself against Lean: for every entry, the axioms `collectAxioms` finds must be
+exactly
 those the entry uses itself, together with those of the entries it cites and of the
 Common Notions it calls on; those it uses itself must be exactly those its own Lean
 names, together with those it inherits; and the walk that finds its proved rules must find
@@ -53,7 +50,7 @@ itself, not from the source text, that every axiom lives in `Elements/Foundation
 that the primitive words stay opaque, that no axiom has changed what it says, and that
 no word a statement uses (`Touches`, `rect`, `Parallel`) has changed what it means.
 
-The results go to `facts.json`, which `scripts/render.py` turns into
+The results go to `facts.json`, which `v1 render` turns into
 `CERTIFICATE.md`, `GRAPH.md` and the pages under `book/`.
 -/
 
@@ -71,16 +68,6 @@ def commonNotions : List (Name × String) :=
    (``Elements.CommonNotion3, "C.N. 3"), (``Elements.CommonNotion4, "C.N. 4"),
    (``Elements.CommonNotion4.angle, "C.N. 4"), (``Elements.CommonNotion4.triangle, "C.N. 4"),
    (``Elements.CommonNotion5, "C.N. 5")]
-
-/-- The restricted calculus's marker for Common Notion 4. Each congruence constructor
-takes a `Coincidence` argument; a derivation taking the step supplies `Coincidence.step`.
-Like `#print axioms`, this records proof-term dependencies: count the step when a walked
-local declaration's value names it, without evaluating the proof. A transformer that
-only passes a derivation's own marker along as a bound variable does not introduce a step.
-Reaching the marker through a type's constructor list alone does not count either.
-The single backtick permits this tooling to land before the calculus declares the name.
-The marker changes only the reported notions. -/
-def coincidenceStep : Name := `Elements.Superposition.Coincidence.step
 
 /-- The books, their Lean namespaces and how many propositions each has. A proposition
 of a later book may cite one of an earlier book, and the walk below records it by its
@@ -152,29 +139,63 @@ axioms and at the Common Notions. A use of a porism is recorded as the porism it
 
 At an axiom of this project the walk goes on through its statement, as `collectAxioms`
 does: an axiom stated in words that themselves rested on axioms would bring those in
-too. -/
-def directDeps (env : Environment) (toolchain entries : NameSet) (root : Name) : m Deps := do
+too.
+
+`whereOf` maps each `where` helper of an entry, declared inside it, to the entry
+(`Prop46.construction` to I.46). A call of one, by another entry or through a lemma, is a
+call of that entry's own construction: the walk records the entry as cited, and goes on
+through the helper as before. `Elements.BookI.Prop1.construction` and
+`Elements.BookI.Prop11.construction` are the exceptions: each keeps the statement its entry,
+I.1 or I.11, had until 5 December 2026. When that entry is in `entries`, a call of its
+helper stops there unless `root` is itself an entry in that entry's namespace and the
+call is reached through its own declarations. The exception lasts through that namespace's
+helpers, Lean's auxiliary declarations and project axioms' statements; it ends on entering
+an external lemma, even if the path returns to the namespace. At the boundary, the walk
+cites the entry and takes nothing else from the helper or its proof (no axiom, citation or
+lemma), as before. -/
+def directDeps (env : Environment) (toolchain entries : NameSet) (root : Name)
+    (whereOf : NameMap Name := {}) : m Deps := do
   let cns := commonNotions.map (·.1)
+  let home := if (``Elements.BookI.Prop1).isPrefixOf root then ``Elements.BookI.Prop1
+    else if (``Elements.BookI.Prop11).isPrefixOf root then ``Elements.BookI.Prop11 else root
   let mut seen : NameSet := {}
-  let mut todo : Array Name := #[root]
+  let mut seenOutside : NameSet := {}
+  let mut todo : Array (Name × Bool) := #[(root, true)]
   let mut deps : Deps := {}
   while h : todo.size > 0 do
-    let c := todo.back
+    let (c, inHome) := todo.back
     todo := todo.pop
-    if seen.contains c then continue
-    seen := seen.insert c
+    if inHome then
+      if seen.contains c then continue
+      seen := seen.insert c
+    else
+      if seenOutside.contains c then continue
+      seenOutside := seenOutside.insert c
     unless ← isLocal env toolchain c do continue
     let some ci := env.find? c | continue
     for d in mentions ci do
       let isProject ← isLocal env toolchain d
       if d == ``sorryAx then deps := { deps with hasSorry := true }
       else if d == root then continue
+      /- I.1 and I.11 keep their former main statements in construction helpers.
+         Keep the same entry boundary for every external caller. -/
+      else if d == ``Elements.BookI.Prop1.construction &&
+          entries.contains ``Elements.BookI.Prop1 &&
+          !(inHome && entries.contains root && (``Elements.BookI.Prop1).isPrefixOf root) then
+        deps := { deps with cites := deps.cites.insert ``Elements.BookI.Prop1 }
+      else if d == ``Elements.BookI.Prop11.construction &&
+          entries.contains ``Elements.BookI.Prop11 &&
+          !(inHome && entries.contains root && (``Elements.BookI.Prop11).isPrefixOf root) then
+        deps := { deps with cites := deps.cites.insert ``Elements.BookI.Prop11 }
       else if entries.contains d then deps := { deps with cites := deps.cites.insert d }
       else if cns.contains d then deps := { deps with notions := deps.notions.insert d }
       else if (env.find? d).any (·.isAxiom) then
         deps := { deps with direct := deps.direct.insert d }
-        if isProject && !seen.contains d then todo := todo.push d
-      else if isProject && !seen.contains d then todo := todo.push d
+        if isProject then todo := todo.push (d, inHome)
+      else if isProject then
+        if let some e := whereOf.find? d then
+          if e != root then deps := { deps with cites := deps.cites.insert e }
+        todo := todo.push (d, inHome && (home.isPrefixOf d || d.isInternal))
   return deps
 
 /-- Every Common Notion beneath `root`, as `collectAxioms` finds every axiom beneath it:
@@ -183,10 +204,7 @@ and what they cite in turn, and stops only at the Common Notions themselves and 
 declarations from Lean's own modules. Any other module outside `Elements` is refused.
 So the Common Notions are counted like the postulates, definitions and tacit rules,
 including those of the entries
-a proof cites. A walked local declaration's value naming `Coincidence.step` also records
-Common Notion 4. As with `#print axioms`, this follows named proof-term dependencies:
-passing a marker along as a bound variable adds no step, while naming the constant in
-a helper counts even if evaluation would not take that branch. -/
+a proof cites. -/
 def allNotions (env : Environment) (toolchain : NameSet) (root : Name) : m NameSet := do
   let cns := commonNotions.map (·.1)
   let mut seen : NameSet := {}
@@ -202,10 +220,6 @@ def allNotions (env : Environment) (toolchain : NameSet) (root : Name) : m NameS
       notions := notions.insert c
       continue
     let some ci := env.find? c | continue
-    if let some v := ci.value? (allowOpaque := true) then
-      let used := v.getUsedConstants
-      if used.contains coincidenceStep then
-        notions := notions.insert ``Elements.CommonNotion4
     for d in mentions ci do
       unless seen.contains d do todo := todo.push d
   return notions
@@ -247,12 +261,14 @@ def beneath (env : Environment) (toolchain rules : NameSet) (root : Name) : m Be
 
 /-- The shared steps `root` calls on itself: this project's own lemmas and definitions
 that live outside the namespace `home`, such as a lemma of Book Zero, `Prop30.meet`, the
-corollary `Prop34.bisect` or `Rectangle.eq_rect`. `home` is a proposition's own name, and
-for a porism or a companion its proposition's, so that `Prop1.middle` is III.1 Por.'s
-own helper, as it is III.1's. The walk passes through the helpers in `home`
-(`Prop7.figure`) and Lean's auxiliary declarations, and stops at each shared step, as at
-entries, axioms and Common Notions: what a shared step calls on in turn is its own
-business, counted by `directDeps` from it. -/
+corollary `Prop34.bisect` or `Rectangle.eq_rect`. For an entry, `home` is its proposition's
+name, so that `Prop1.middle` is III.1 Por.'s own helper, as it is III.1's; for a shared
+step walked on its own, `home` is that step's name. The walk passes through the helpers in
+`home` (`Prop47.within`) and Lean's auxiliary declarations, and stops at each shared step,
+as at entries, axioms and Common Notions: what a shared step calls on in turn is its own
+business, counted by `directDeps` from it. When I.1 or I.11 is in `entries`, it also
+stops at that entry's construction helper (`Elements.BookI.Prop1.construction` or
+`Elements.BookI.Prop11.construction`) outside `home`, and records no shared step there. -/
 def sharedSteps (env : Environment) (toolchain entries : NameSet) (root home : Name) :
     m NameSet := do
   let cns := commonNotions.map (·.1)
@@ -269,6 +285,9 @@ def sharedSteps (env : Environment) (toolchain entries : NameSet) (root home : N
     for d in mentions ci do
       let isProject ← isLocal env toolchain d
       if entries.contains d then continue
+      if ((d == ``Elements.BookI.Prop1.construction && entries.contains ``Elements.BookI.Prop1) ||
+          (d == ``Elements.BookI.Prop11.construction && entries.contains ``Elements.BookI.Prop11)) &&
+          !home.isPrefixOf d then continue
       if (env.find? d).any (·.isAxiom) then continue
       if cns.contains d || !isProject then continue
       if home.isPrefixOf d || d.isInternal then todo := todo.push d
@@ -279,23 +298,23 @@ def sharedSteps (env : Environment) (toolchain entries : NameSet) (root home : N
 own Lean names, and the lemmas through which it inherits the rest. -/
 structure Own where
   /-- The axioms its own declarations name: the declaration itself, the helpers in the
-  namespace `home` (`Prop7.figure`, and `Prop1.middle` for III.1 Por.) and Lean's
+  namespace `home` (`Prop47.within`, and `Prop1.middle` for III.1 Por.) and Lean's
   auxiliary declarations. -/
   axioms : NameSet := {}
   /-- The lemmas those declarations call on: this project's own declarations outside
-  `home` that are not entries, axioms or Common Notions, such as a lemma of Book Zero
+  `home` that are not entries, axioms or Common Notions (nor, when their entries are in
+  `entries`, the construction helpers of I.1 and I.11), such as a lemma of Book Zero
   (`EqualCircles.radii`) or a shared step (`Prop5.base`, or `Prop1.perpendicular` for
   III.19). What a lemma brings in is counted by `directDeps` from it. -/
   lemmas : NameSet := {}
-  /-- Its own declarations themselves: the declaration, its helpers in `home` and Lean's
-  auxiliary declarations for them, as the walk visits them. `cited_laws` reads the laws
-  they name. -/
-  decls : NameSet := {}
 
 /-- Walk `root` as `directDeps` does, through `mentions`, and in the same steps, but pass
 only through its own declarations, as `sharedSteps` does: the helpers in `home` and Lean's
-auxiliary declarations. At any other declaration of this project that is not an entry, an
-axiom or a Common Notion, record it as a lemma and stop. So an axiom is `own` when the
+auxiliary declarations. When I.1 or I.11 is in `entries`, it also stops at that entry's
+construction helper (`Elements.BookI.Prop1.construction` or
+`Elements.BookI.Prop11.construction`) outside `home`, as at an entry. At any other
+declaration of this project that is not an entry, an axiom or a Common Notion, record it as
+a lemma and stop. So an axiom is `own` when the
 proposition's own Lean names it, and every other axiom `directDeps` finds comes in through
 one of the `lemmas`; the run checks that it does. At an axiom of this project the walk
 reads its statement, as `directDeps` and `collectAxioms` do. -/
@@ -311,10 +330,12 @@ def ownDeps (env : Environment) (toolchain entries : NameSet) (root home : Name)
     seen := seen.insert c
     unless ← isLocal env toolchain c do continue
     let some ci := env.find? c | continue
-    unless ci.isAxiom do own := { own with decls := own.decls.insert c }
     for d in mentions ci do
       let isProject ← isLocal env toolchain d
       if d == ``sorryAx || d == root || entries.contains d || cns.contains d then continue
+      if ((d == ``Elements.BookI.Prop1.construction && entries.contains ``Elements.BookI.Prop1) ||
+          (d == ``Elements.BookI.Prop11.construction && entries.contains ``Elements.BookI.Prop11)) &&
+          !home.isPrefixOf d then continue
       if (env.find? d).any (·.isAxiom) then
         own := { own with axioms := own.axioms.insert d }
         if isProject && !seen.contains d then todo := todo.push d
@@ -323,21 +344,7 @@ def ownDeps (env : Environment) (toolchain entries : NameSet) (root home : Name)
       else own := { own with lemmas := own.lemmas.insert d }
   return own
 
-/-! ## Construction rules, and the laws a derivation cites
-
-A construction rule is an axiom whose conclusion, once this project's definitions are
-unfolded, asserts `Exists` in positive position (docs/FORMALIZATION.md, "Construction
-rules"). The names below take a single backtick, as `coincidenceStep` does, so that the
-certificate also runs on a library without the restricted calculus. -/
-
-/-- The laws a restricted derivation may cite, as a type. -/
-def citedType : Name := `Elements.Superposition.Cited
-
-/-- What a cited law asserts in an interpretation: `Cited.Holds I c`. -/
-def citedHolds : Name := `Elements.Superposition.Cited.Holds
-
-/-- The interpretation in Euclid's own words, in which the restricted rule is assumed. -/
-def primitivesName : Name := `Elements.primitives
+/-! ## Construction rules -/
 
 /-- How deep a statement is read, an unfolded definition counting as a step down: far more
 than any statement here needs, so a definition that unfolds without end fails the run
@@ -447,53 +454,8 @@ positive position, once this project's definitions are unfolded? -/
 def constructs (env : Environment) (toolchain : NameSet) (ty : Expr) : m Bool :=
   assertsExists env toolchain readDepth true (conclusion ty)
 
-/-- The constructor `c` of `Cited` that the statement `ty` says holds in Euclid's own
-words: `ty` is exactly `Cited.Holds primitives c`. -/
-def provesLaw? (ty : Expr) : Option Name :=
-  match ty.consumeMData.getAppFn, ty.consumeMData.getAppArgs with
-  | .const h _, #[.const i _, .const c _] =>
-    if h == citedHolds && i == primitivesName then some c else none
-  | _, _ => none
-
-/-- The theorems beneath `root` that prove a cited law, by its constructor among `laws`:
-each a theorem whose statement is exactly `Cited.Holds primitives c`. The walk reads every
-declaration through `mentions`, goes through every declaration of this project, and stops
-at the other entries: a law proved only inside a proposition that `root` cites is not
-found. -/
-def lawProofs (env : Environment) (toolchain entries : NameSet) (root : Name)
-    (laws : Array Name) : m (Std.HashMap Name (Array Name)) := do
-  let mut seen : NameSet := {}
-  let mut todo : Array Name := #[root]
-  let mut found : Std.HashMap Name (Array Name) := {}
-  while h : todo.size > 0 do
-    let c := todo.back
-    todo := todo.pop
-    if seen.contains c then continue
-    seen := seen.insert c
-    unless ← isLocal env toolchain c do continue
-    let some ci := env.find? c | continue
-    if let .thmInfo _ := ci then
-      if let some law := provesLaw? ci.type then
-        if laws.contains law then found := found.insert law ((found.getD law #[]).push c)
-    for d in mentions ci do
-      if d != root && entries.contains d then continue
-      unless seen.contains d do todo := todo.push d
-  return found
-
-/-- The theorems among `decls` that prove a cited law among `laws`, by its constructor, as
-`lawProofs` recognises them. Given an entry's own declarations and the lemmas they call on
-(`Own.decls` and `Own.lemmas`), these are the proofs its own Lean names directly. -/
-def namedProofs (env : Environment) (decls : NameSet) (laws : Array Name) :
-    Std.HashMap Name (Array Name) := Id.run do
-  let mut found : Std.HashMap Name (Array Name) := {}
-  for d in decls.toList do
-    if let some ci@(.thmInfo _) := env.find? d then
-      if let some law := provesLaw? ci.type then
-        if laws.contains law then found := found.insert law ((found.getD law #[]).push d)
-  return found
-
 /-- Where `n` is declared, as a path from the repository root and the line of its
-name: `("Elements/BookII/Rectangles.lean", 98)` for `Rectangle.eq_rect`. -/
+name: `("Elements/BookI/Squares.lean", 77)` for `Rectangle.eq_rect`. -/
 def declaredAt {m : Type → Type} [Monad m] [MonadEnv m] [MonadLiftT BaseIO m]
     (n : Name) : m (String × Nat) := do
   let env ← getEnv
@@ -518,7 +480,7 @@ def propRef (n : Name) : String :=
 
 /-- The reference of an entry, in its one written form (Certificate/FIELDS.md):
 `"III.1"` for `Elements.BookIII.Prop1`, `"III.1 Por."` for `Elements.BookIII.Prop1.porism`,
-and a companion's as `companions` gives it, `"I.40 general"`. -/
+and a companion's as `companions` gives it, `"I.40 join"`. -/
 def refOf (n : Name) : String :=
   match companions.lookup n with
   | some r => r
@@ -549,7 +511,7 @@ def projectDecls (env : Environment) : Array (Name × String) × Array Name := I
   return (axs, opaques)
 
 /-- The words the axioms and the entries are stated in: every definition, instance,
-theorem, opaque, inductive type, structure and constructor of this project that the
+theorem, opaque, inductive type, structure, constructor and recursor of this project that the
 statement of an axiom, a proposition, a porism or a companion reaches. The walk starts
 from the constants of the statements of `roots`, goes on through every word's type, a
 definition's or an instance's value and an inductive type's constructors, and stops at
@@ -644,7 +606,8 @@ run_cmd do
     match c with
     | .str p s =>
       unless propSet.contains p do logError m!"companion {c} is not in a proposition's namespace"
-      if s == "porism" then logError m!"companion {c}: a porism is an entry of its own, not a companion"
+      if s == "porism" then
+        logError m!"companion {c}: a porism is an entry of its own, not a companion"
       else unless r == s!"{propRef p} {s}" do
         logError m!"companion {c} should be listed as \"{propRef p} {s}\", not \"{r}\""
     | _ => logError m!"companion {c} is not in a proposition's namespace"
@@ -659,6 +622,19 @@ run_cmd do
     for (c, r) in mine.qsort (·.2 < ·.2) do
       ordered := ordered.push ⟨c, r, "companion", p⟩
   let entrySet := NameSet.ofList (ordered.map (·.name)).toList
+  /- The `where` helpers of the entries: a declaration named in an entry's namespace and
+     declared inside the entry's own declaration, as `Prop46.construction` is inside
+     `Prop46`. `directDeps` records a call of one as a use of its entry. -/
+  let mut whereOf : NameMap Name := {}
+  for (n, _) in env.constants.toList do
+    let p := n.getPrefix
+    unless entrySet.contains p && !entrySet.contains n && !n.isInternal do continue
+    unless env.getModuleIdxFor? n == env.getModuleIdxFor? p do continue
+    let some rn ← findDeclarationRanges? n | continue
+    let some rp ← findDeclarationRanges? p | continue
+    let le (a b : Position) : Bool := a.line < b.line || (a.line == b.line && a.column ≤ b.column)
+    if le rp.range.pos rn.range.pos && le rn.range.endPos rp.range.endPos then
+      whereOf := whereOf.insert n p
   /- facts.json lists the propositions, then the porisms, then the companions. -/
   let subjects := ordered.filter (·.kind == "proposition") ++ ordered.filter (·.kind == "porism")
     ++ ordered.filter (·.kind == "companion")
@@ -668,7 +644,7 @@ run_cmd do
   let mut depsOf : Std.HashMap Name Deps := {}
   for s in ordered do
     axiomsOf := axiomsOf.insert s.name (← collectAxioms s.name)
-    depsOf := depsOf.insert s.name (← directDeps env toolchain entrySet s.name)
+    depsOf := depsOf.insert s.name (← directDeps env toolchain entrySet s.name whereOf)
   for (cn, _) in commonNotions do
     axiomsOf := axiomsOf.insert cn (← collectAxioms cn)
   let euclidOnly (xs : Array Name) : Array Name :=
@@ -704,6 +680,8 @@ run_cmd do
         (nameStr n, toJson ((cites.toList.map refOf).toArray.qsort (· < ·)))
       ruleSet := ruleSet.insert n
   let mut entries : Array Json := #[]
+  /- Lean's axioms beneath each shared step the entries list, found once per step. -/
+  let mut sharedStepAxioms : Std.HashMap Name Json := {}
   /- What each lemma an entry calls brings in, found once. -/
   let mut lemmaAxioms : Std.HashMap Name (Array Name) := {}
   /- Every axiom any entry rests on, with its module, beside those this project
@@ -723,10 +701,6 @@ run_cmd do
   for a in known.toList do
     let some ci := env.find? a | continue
     if ← constructs env toolchain ci.type then construction := construction.insert a
-  /- The laws a derivation may cite, in the order of their type. -/
-  let laws : Array Name := match env.find? citedType with
-    | some (.inductInfo v) => v.ctors.toArray
-    | _ => #[]
   for s in subjects do
     let p := s.name
     let axs := axiomsOf.getD p #[]
@@ -734,6 +708,19 @@ run_cmd do
       modules := modules.insert (nameStr a) (moduleOf env a)
       axiomNames := axiomNames.insert (nameStr a) a
     let deps := depsOf.getD p {}
+    /- III.10's own reach stops at entries and proved tacit rules, whose internal
+       constructions belong to those rules, and at the construction helpers of I.1 and
+       I.11, as calls of those entries (`directDeps`). It passes through ordinary helpers,
+       even outside Prop10's namespace. Treat the forbidden rule as a boundary too,
+       exposing the call without unfolding its proof. -/
+    if s.ref == "III.10" then
+      let forbidden := `Elements.Tacit.line_circle_beyond
+      let mut boundary := entrySet.insert forbidden
+      for r in ruleSet.toList do boundary := boundary.insert r
+      let reach ← directDeps env toolchain boundary p
+      if reach.cites.contains forbidden then
+        logError m!"III.10: its own reach calls on Tacit.line_circle_beyond (directly or \
+          through a helper outside the certificate entries)"
     /- The self-check: Lean's own axioms of the entry are exactly those it uses itself,
        with those of the entries it cites and of the Common Notions it calls on. -/
     let mut expected : NameSet := {}
@@ -766,7 +753,8 @@ run_cmd do
         lemmaAxioms := lemmaAxioms.insert lem
           (euclidOnly (← directDeps env toolchain entrySet lem).direct.toList.toArray)
       for a in lemmaAxioms.getD lem #[] do
-        unless ownFound.contains a do inherited := inherited.insert a ((inherited.getD a #[]).push lem)
+        unless ownFound.contains a do
+          inherited := inherited.insert a ((inherited.getD a #[]).push lem)
     /- The second self-check: what the entry uses itself is exactly what its own Lean
        names, with what it inherits through its lemmas. -/
     let direct := euclidOnly deps.direct.toList.toArray
@@ -805,66 +793,16 @@ run_cmd do
     for st in steps.toList.toArray.qsort (nameStr · < nameStr ·) do
       let reached := (← directDeps env toolchain entrySet st).cites
       if reached.isEmpty then continue
+      unless sharedStepAxioms.contains st do
+        let stepAxioms := euclidOnly (← collectAxioms st)
+        sharedStepAxioms := sharedStepAxioms.insert st
+          (toJson ((stepAxioms.map nameStr).qsort (· < ·)))
       let (file, line) ← declaredAt st
       shared := shared.push <| Json.mkObj [
         ("name", Json.str (nameStr st)),
         ("brings_in", Json.arr ((ordered.filter (reached.contains ·.name)).map (Json.str ·.ref))),
         ("file", Json.str file),
         ("line", toJson line)]
-    /- The laws its own declarations name, each with the theorems that prove it and the
-       construction rules beneath those proofs. A law named with no proof found fails the
-       run: an empty list of rules would claim a law proved with none. -/
-    let mut citedJson : Array Json := #[]
-    let mut named : Array Name := #[]
-    for law in laws do
-      if own.decls.toList.any fun d => (env.find? d).any fun ci => (mentions ci).contains law then
-        named := named.push law
-    unless named.isEmpty do
-      let reached ← lawProofs env toolchain entrySet p named
-      let direct := namedProofs env (own.lemmas.toList.foldl (·.insert ·) own.decls) named
-      for law in named do
-        let all := reached.getD law #[]
-        if all.isEmpty then
-          logError m!"{s.ref}: its own Lean names the law {law}, but no theorem stating \
-            exactly `Cited.Holds primitives {law}` is reached from it without passing \
-            through another entry"
-        /- The proofs its own Lean names directly, when there are any and every proof
-           reached lies beneath one of them; otherwise every proof reached. -/
-        let mine := direct.getD law #[]
-        let mut beneath : NameSet := {}
-        for d in mine do
-          for x in (← lawProofs env toolchain entrySet d #[law]).getD law #[] do
-            beneath := beneath.insert x
-        let found := (if !mine.isEmpty && all.all beneath.contains then mine else all).qsort
-          (nameStr · < nameStr ·)
-        let rulesBeneath (proofs : Array Name) : Elab.Command.CommandElabM NameSet := do
-          let mut rules : NameSet := {}
-          for proof in proofs do
-            for a in ← collectAxioms proof do
-              if construction.contains a then rules := rules.insert a
-          return rules
-        let rules ← rulesBeneath found
-        /- The self-check: the proofs listed have beneath them every construction rule
-           beneath any proof reached. If they ever differ, the run fails. -/
-        let everyRule ← rulesBeneath all
-        unless rules.toList == everyRule.toList do
-          logError m!"{s.ref}: the proofs listed for the law {law} have the construction \
-            rules {rules.toList} beneath them, but the proofs reached have {everyRule.toList}"
-        let mut proofsJson : Array Json := #[]
-        for proof in found do
-          let (file, line) ← declaredAt proof
-          proofsJson := proofsJson.push <| Json.mkObj [
-            ("name", Json.str (nameStr proof)), ("file", Json.str file), ("line", toJson line)]
-        let short := match law with
-          | .str _ x => x
-          | _ => law.toString
-        citedJson := citedJson.push <| Json.mkObj [
-          ("law", Json.str short),
-          ("proofs", Json.arr proofsJson),
-          ("construction_rules", Json.arr ((rules.toList.map nameStr).toArray.qsort (· < ·)
-            |>.map Json.str))]
-    let cited : List (String × Json) :=
-      if citedJson.isEmpty then [] else [("cited_laws", Json.arr citedJson)]
     let family : List (String × Json) := if s.kind == "proposition" then
         [("attached", Json.arr ((attachedTo p).map (Json.str ·.ref)))]
       else [("of", Json.str (refOf s.home))]
@@ -876,6 +814,8 @@ run_cmd do
       ("cites", Json.arr ((deps.cites.toList.map refOf).toArray.qsort (· < ·) |>.map Json.str)),
       ("common_notions", Json.arr (notionRefs.eraseDups.toArray.map Json.str)),
       ("axioms", Json.arr ((found.map nameStr).qsort (· < ·) |>.map Json.str)),
+      /- Preserve the empty field in the published certificate format. -/
+      ("superposition_keeps", Json.arr #[]),
       ("proved_rules", Json.arr ((under.rules.toList.map nameStr).toArray.qsort (· < ·)
         |>.map Json.str)),
       ("direct_axioms", Json.arr ((deps.direct.toList.map nameStr).toArray.qsort (· < ·)
@@ -885,14 +825,51 @@ run_cmd do
       ("lean_foundations", Json.arr (foundations.map (Json.str ∘ nameStr))),
       ("shared_steps", Json.arr shared),
       ("enunciation", Json.str (doc.getD "")),
-      ("statement", Json.str statement)] ++ cited
+      ("statement", Json.str statement)]
+  /- The shared steps reached through other shared steps (rubric v2 4.6; 19 November 2026).
+     An entry's `shared_steps` stops at the first shared step, as `sharedSteps` does, and
+     each entry keeps exactly that. Here every step of the certificate's table gets the
+     shared steps it calls on itself, found by the same walk from it, with its own name as
+     the home it passes through, and kept when they bring in an entry; a step found so that
+     no entry lists is written once more apart, with what it brings in, where it is declared
+     and the axioms beneath it, and its own calls are walked in turn. -/
+  let mut stepCalls : Array (String × Json) := #[]
+  let mut through : Array (String × Json) := #[]
+  let mut stepDone : NameSet := {}
+  let mut citesOf : Std.HashMap Name NameSet := {}
+  let mut stepTodo : Array Name := (sharedStepAxioms.toArray.map (·.1)).qsort (nameStr · < nameStr ·)
+  while h : stepTodo.size > 0 do
+    let st := stepTodo.back
+    stepTodo := stepTodo.pop
+    if stepDone.contains st then continue
+    stepDone := stepDone.insert st
+    let mut calls : Array Name := #[]
+    for c in (← sharedSteps env toolchain entrySet st st).toList.toArray.qsort (nameStr · < nameStr ·) do
+      let reached ← match citesOf.get? c with
+        | some r => pure r
+        | none => do
+          let r := (← directDeps env toolchain entrySet c).cites
+          citesOf := citesOf.insert c r
+          pure r
+      if reached.isEmpty then continue
+      calls := calls.push c
+      unless sharedStepAxioms.contains c || (through.any (·.1 == nameStr c)) do
+        let (file, line) ← declaredAt c
+        through := through.push (nameStr c, Json.mkObj [
+          ("brings_in", Json.arr ((ordered.filter (reached.contains ·.name)).map (Json.str ·.ref))),
+          ("file", Json.str file),
+          ("line", toJson line),
+          ("axioms", toJson (((euclidOnly (← collectAxioms c)).map nameStr).qsort (· < ·)))])
+        stepTodo := stepTodo.push c
+    stepCalls := stepCalls.push (nameStr st, Json.arr (calls.map (Json.str ∘ nameStr)))
   let axiomModules := modules.toArray.qsort (fun a b => a.1 < b.1)
   /- The statement of every axiom, and every word those statements and the entries'
      statements are written in. -/
   let mut axiomTypes : Array (String × Json) := #[]
   for (key, _) in axiomModules do
     let some ci := (axiomNames.get? key).bind env.find? | throwError "axiom {key} vanished"
-    axiomTypes := axiomTypes.push (key, Json.str (← Elab.Command.liftTermElabM <| printExpr ci.type))
+    axiomTypes :=
+      axiomTypes.push (key, Json.str (← Elab.Command.liftTermElabM <| printExpr ci.type))
   let mut words : Array (String × Json) := #[]
   let roots := (axiomModules.filterMap fun (key, _) => axiomNames.get? key) ++ subjects.map (·.name)
   for w in ← vocabulary env toolchain roots do
@@ -910,6 +887,10 @@ run_cmd do
     ("opaque", Json.arr ((opaques.map nameStr).qsort (· < ·) |>.map Json.str)),
     ("axiom_types", Json.mkObj axiomTypes.toList),
     ("vocabulary", Json.mkObj words.toList),
+    ("shared_step_axioms", Json.mkObj ((sharedStepAxioms.toArray.map fun (n, axs) =>
+      (nameStr n, axs)).qsort (·.1 < ·.1)).toList),
+    ("shared_steps_through", Json.mkObj (through.qsort (·.1 < ·.1)).toList),
+    ("step_calls", Json.mkObj (stepCalls.qsort (·.1 < ·.1)).toList),
     ("proved_rules", Json.mkObj (provedRules.qsort (·.1 < ·.1)).toList),
     ("proved_rule_foundations", Json.mkObj (provedRuleFoundations.qsort (·.1 < ·.1)).toList),
     ("proved_rule_cites", Json.mkObj (provedRuleCites.qsort (·.1 < ·.1)).toList),

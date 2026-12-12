@@ -49,7 +49,7 @@ theorem Prop33 {A B C₁ C C₂ : Point} (hAB : A ≠ B) (hC : Triangle C₁ C C
     -- Let AE be drawn at right angles to DA, let AB be bisected at F, let FG be drawn from the
     -- point F at right angles to AB, and let GB be joined.
     obtain ⟨L, hD_L, hA_L⟩ := Postulate1 D A hDA
-    obtain ⟨X, hXB, hX⟩ := BookI.Prop11 hDA ⟨L, hD_L, hA_L, hA_L⟩ hD.cab
+    obtain ⟨X, hXB, hX⟩ := BookI.Prop11.construction hDA ⟨L, hD_L, hA_L, hA_L⟩ hD.cab
     have hDAX : ∠ D A X = ∟ := hX D ⟨L, hD_L, hA_L, hD_L⟩ hDA
     have hXA : X ≠ A := fun e => (hXB.triangle) ⟨L, hD_L, hA_L, e ▸ hA_L⟩
     have hBA : B ≠ A := hAB.symm
@@ -71,7 +71,7 @@ theorem Prop33 {A B C₁ C C₂ : Point} (hAB : A ≠ B) (hC : Triangle C₁ C C
     have hF_M : OnLine F M := on_line_of_between_ends hAFB hA_M hB_M
     have hFA : F ≠ A := (ne_of_between hAFB).symm
     have hFB : F ≠ B := (ne_of_between (between_symm hAFB)).symm
-    obtain ⟨Y, hYX, hY⟩ := BookI.Prop11 hAB ⟨M, hA_M, hB_M, hF_M⟩ hXD.triangle
+    obtain ⟨Y, hYX, hY⟩ := BookI.Prop11.construction hAB ⟨M, hA_M, hB_M, hF_M⟩ hXD.triangle
     have hY_M : ¬ OnLine Y M := not_on_line_of_same_side (hYX.sameSide hA_M hB_M)
     have hFY : F ≠ Y := fun e => hY_M (e ▸ hF_M)
     obtain ⟨LX, hX_LX, hA_LX⟩ := Postulate1 X A hXA
@@ -184,7 +184,7 @@ theorem Prop33 {A B C₁ C C₂ : Point} (hAB : A ≠ B) (hC : Triangle C₁ C C
     -- let AE be drawn at right angles to AD, let AB be again bisected at F, let FG be drawn at
     -- right angles to AB, and let GB be joined.
     obtain ⟨L, hD_L, hA_L⟩ := Postulate1 D A hDA
-    obtain ⟨X, hXB, hX⟩ := BookI.Prop11 hDA ⟨L, hD_L, hA_L, hA_L⟩ hD.cab
+    obtain ⟨X, hXB, hX⟩ := BookI.Prop11.construction hDA ⟨L, hD_L, hA_L, hA_L⟩ hD.cab
     have hDAX : ∠ D A X = ∟ := hX D ⟨L, hD_L, hA_L, hD_L⟩ hDA
     have hXA : X ≠ A := fun e => (hXB.triangle) ⟨L, hD_L, hA_L, e ▸ hA_L⟩
     have hBA : B ≠ A := hAB.symm
@@ -220,7 +220,7 @@ theorem Prop33 {A B C₁ C C₂ : Point} (hAB : A ≠ B) (hC : Triangle C₁ C C
     have hF_M : OnLine F M := on_line_of_between_ends hAFB hA_M hB_M
     have hFA : F ≠ A := (ne_of_between hAFB).symm
     have hFB : F ≠ B := (ne_of_between (between_symm hAFB)).symm
-    obtain ⟨Y, hYX, hY⟩ := BookI.Prop11 hAB ⟨M, hA_M, hB_M, hF_M⟩ hXD.triangle
+    obtain ⟨Y, hYX, hY⟩ := BookI.Prop11.construction hAB ⟨M, hA_M, hB_M, hF_M⟩ hXD.triangle
     have hY_M : ¬ OnLine Y M := not_on_line_of_same_side (hYX.sameSide hA_M hB_M)
     have hFY : F ≠ Y := fun e => hY_M (e ▸ hF_M)
     obtain ⟨LY, hF_LY, hY_LY⟩ := Postulate1 F Y hFY

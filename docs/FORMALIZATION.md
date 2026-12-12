@@ -2,12 +2,14 @@
 
 How a proposition of Euclid becomes a Lean theorem here, what the theorem may claim, how
 the Lean follows the argument, where its lemmas live, and what each kind of check shows.
-[STYLE.md](STYLE.md) says how the page reads; [WORKFLOW.md](WORKFLOW.md) says who does
-what, and when; [AGENTS.md](../AGENTS.md) holds the priorities and the ten rules. The
-Lean is plain Lean 4.35, with no Mathlib and no other dependency (run
-`export PATH=$HOME/.elan/bin:$PATH` first). This standard follows Astra's
-[draft guide](reports/outside-review-01-guide.md), sections 4 to 7 and 12, adapted to
-the project as it is.
+The Lean is plain Lean 4.35, with no Mathlib and no other dependency (put the toolchain the
+README's [Run it](../README.md#run-it) installs on your `PATH` first). In this public Book I cut, plain-Lean
+[`v1`](../v1/README.md)
+runs the shipped release checks; internal development guides (`docs/STYLE.md`, `docs/WORKFLOW.md`,
+`AGENTS.md`, `docs/reports/outside-review-01-guide.md`) and private-repository tooling
+(`scripts/`, `Staging/`, `model/`, `book/names.md`) live in the development repository
+and are not shipped in this cut. Of `tests/`, which lives there too, the cut ships one file, the
+audit regression [`tests/r771-audit-test.lean`](../tests/r771-audit-test.lean) (section 7).
 
 ## 1. What the code says, and who decides
 
@@ -15,46 +17,46 @@ the project as it is.
 intended. When the code, the book's brief, the review record and the page disagree, the
 disagreement is recorded (in the review record, or as a brief correction) and every
 document it touches is reconciled. It is never settled by quietly editing whichever is
-easiest. The early briefs (0001–0003) are kept as written, as history; the current
-decisions for each book are in its brief ([Book I](briefs/book-I.md),
-[Book II](briefs/book-II.md), [Book III](briefs/0004-book-III.md)), which agrees with the
-code.
+easiest. The early briefs (0001–0003) are kept as history in the development repository.
+This cut carries the current [Book I brief](briefs/book-I.md), which agrees with the code;
+the later books' briefs are not shipped here.
 
 **No guide grants authority.** This page, STYLE, WORKFLOW and every other guide describe
 the standard. None of them grants authority to change the foundations, weaken a check or
 publish. Those decisions belong to the repository's owner, working with the coordinator
-of the work ([WORKFLOW.md](WORKFLOW.md)), and each is recorded in a decision entry of
-its own, `docs/decisions/<YYYY-MM-DD>-<slug>.md` ([WORKFLOW.md](WORKFLOW.md), section 10,
+of the work (`docs/WORKFLOW.md`), and each is recorded in a decision entry of
+its own, `docs/decisions/<YYYY-MM-DD>-<slug>.md` (`docs/WORKFLOW.md`, section 10,
 "Decision entries"), as those written before entry files are in
-[0002-decisions.md](briefs/0002-decisions.md):
+`docs/briefs/0002-decisions.md`:
 
 - **The foundations:** everything in `Elements/Foundations/` (the postulates, Definition
   I.15, the tacit rules, the primitive words and magnitudes, the definitions of each book,
   the phrases), and `Certificate/axioms.lock`.
 - **Weakening the checks:** weakening, skipping or removing a check, an expected value, a
   lock or a schema, anywhere in the check inputs and protected paths that
-  [WORKFLOW.md](WORKFLOW.md), section 10, "Landing work: pull requests", lists (their one
+  `docs/WORKFLOW.md`, section 10, "Landing work: pull requests", lists (their one
   home). None is ever loosened to let a change through. Adding or strengthening a check is
   ordinary work, done by the owner the orders name, with a regression test where a guard
-  defect is fixed ([WORKFLOW.md](WORKFLOW.md), section 8). Either way a change to a
-  protected path ([WORKFLOW.md](WORKFLOW.md), section 10, "Protected paths") is named file
+  defect is fixed (`docs/WORKFLOW.md`, section 8). Either way a change to a
+  protected path (`docs/WORKFLOW.md`, section 10, "Protected paths") is named file
   by file in a decisions entry and given a security review before it is merged; a check
-  change is a pull request of its own ([WORKFLOW.md](WORKFLOW.md), section 10, "Landing
+  change is a pull request of its own (`docs/WORKFLOW.md`, section 10, "Landing
   work: pull requests").
 - **Publishing:** tags, releases and their notes, the GitHub description, and anything
-  sent outside the repository. Landing work on main is delegated to the coordinator: a
-  pull request, opened and merged with a merge commit through `scripts/safe_push.py`
-  alone ([WORKFLOW.md](WORKFLOW.md), section 10, "Landing work: pull requests").
+  sent outside the repository. In this public Book I cut, `v1 tag` gates release cuts;
+  landing work on main via `scripts/safe_push.py` belongs to the private development repository
+  (not shipped in this public cut).
 
 Within an authorized assignment, the coordinator makes the routine decisions delegated to
-that role ([WORKFLOW.md](WORKFLOW.md)).
+that role (`docs/WORKFLOW.md`).
 
 ## 2. Statements
 
 ### Writing one
 
 - The theorem is `Elements.Book<book>.Prop<n>` (`Elements.BookIII.Prop31`), and its
-  docstring is Heath's enunciation, exactly; `check_fidelity.py` insists.
+  docstring is Heath's enunciation, exactly; `v1 agree` checks this for Book I in this public cut
+  (alongside `check_fidelity.py` in the private development repository).
 - A problem is an `∃` theorem returning what it constructs, with the properties that make it
   a solution; a theorem is an implication.
 - Hypotheses come from the setting-out, and conclusions from "I say that".
@@ -66,12 +68,10 @@ that role ([WORKFLOW.md](WORKFLOW.md)).
   than … by" is an equation (the less with the excess is the greater). In a proposition's
   statement and the geometric steps of its proof, no coordinates or real numbers appear,
   and no number measures a length, an angle or an area. Beneath those steps, numbers may
-  serve the machinery and say nothing of a figure: the superposition rule numbers its
-  symbols (`Symbols`, in `Elements/Foundations/Superposition/Soundness.lean`), with
-  `Symbols.ofList` computing the numbering from lists of names supplied by I.4 and I.8, as
-  `valuation_encodes` writes a literal over two numbered symbols (`Fin 2`, in
-  `Elements/Foundations/Superposition/Restriction.lean`); and a tactic may take a count,
-  as `congr 1` does in Book Zero. The zero magnitude is written `0`, in some laws,
+  serve the machinery and say nothing of a figure: a tactic may take a count, as `congr 1`
+  does in Book Zero. (Until 14 November 2026 the superposition rule, then a calculus of
+  derivations over symbols, numbered its symbols as well; the calculus has left the
+  edition.) The zero magnitude is written `0`, in some laws,
   definitions, helpers and proofs: it stands for no magnitude (no length, no angle, no
   area), never for a number Euclid uses. So `‖A B‖ ≠ 0` says that AB is not nothing, and
   `0 < ∠ A C B` that the angle ACB is not nothing. Counts may appear, natural numbers, of
@@ -81,9 +81,9 @@ that role ([WORKFLOW.md](WORKFLOW.md)).
   finite straight line crosses (`crossingCount`); the closed lines round a point
   (`Outline.depth`); and the tiles and triangles of a division, with the sides they share.
   Counts are added and compared, and two are compared by their remainders on division by
-  two, as `crossing_parity_independent` compares two crossing counts. They are part of how
+  two, as `Parity.parity_independent` compares two crossing counts. They are part of how
   a figure is defined, not of Euclid's argument
-  ([decision of 22 October 2026](decisions/2026-10-22-figures-promoted.md)).
+  (decision of 22 October 2026).
 - Each book's phrases, and how its statements say them, are in its brief.
 
 ### Coverage: does it say what Euclid says?
@@ -123,17 +123,17 @@ three words are the home of these terms:
 
 - **full:** every clause, for every configuration Euclid's words admit, in the meaning the
   representation gives them. A statement that leaves out one of his hypotheses, and so
-  claims more, is still full (III.9's point need not be within the circle), and is tagged
+  claims more, is still full (III.10's circles need not cut), and is tagged
   `hypothesis-dropped`.
 - **restricted:** every clause, but only under extra hypotheses that exclude configurations
-  his words admit (I.40's main theorem alone, its bases end to end).
+  his words admit (as `Prop40.special` is, taken alone, its bases end to end).
 - **partial:** some clause has no formal conclusion (as in III.16 and III.31 before their
   mixed-angle companions); the record quotes it
   and gives a clause map.
 
 **A statement, once approved, is frozen:** others write against it. Never change an
 approved statement, a porism's or a definition without the coordinator's approval, through
-the correction in [WORKFLOW.md](WORKFLOW.md). If it seems wrong or too weak, stop work on
+the correction in `docs/WORKFLOW.md`. If it seems wrong or too weak, stop work on
 it and say so, with the case that fails; do not work round it. A changed statement or
 representation makes the proof, commentary, figure and review claims built on it stale, and
 the record's fingerprint shows it.
@@ -145,26 +145,37 @@ there ("from this it is manifest"), and certified as an entry of its own ("III.1
 under every policy check. The proposition is not finished until its porism is. A citer cites
 the porism by its own name, as Heath's "[III. 1, Por.]" does.
 
-### Companions beside Euclid's worked configuration
+### Companions beside the main theorem
 
-Where a statement is narrower than Euclid's words, the general result is a companion
-theorem beside the unchanged `PropN`, which stays as Euclid's worked configuration under
-his sentences: `Prop40.general`, `Prop45.outline`, `Prop14.outline`, and the old statement
-as a corollary (`Prop40.special`) where it helps citers. A companion of a third kind ties
+In Book I the main theorem `PropN` states the whole enunciation, and its proof carries Euclid's
+sentences. Where his worked configuration is narrower than his words, it may stay as a
+companion beside `PropN`, derived from it or proved on its own, where it helps citers:
+`Prop39.special`, `Prop40.special` and `Prop45.pair` keep the narrower
+statements their main names held until 16 November 2026. The former companion
+Prop47.special keeps its statement in `Elements/Deprecated.lean`, deprecated since
+5 December 2026: its six side hypotheses were unused by `Prop47`. On 16 November the owner put the general
+forms of I.39, I.40, I.45 and I.47 under the main names (a change of statement, not of
+name; the general forms' former names stay as deprecated aliases in
+`Elements/Deprecated.lean`). `Prop43.special` keeps Euclid's figure for I.43, the
+statement `Prop43` held until 26 November 2026; since then `Prop43` states that case and
+Proclus's two further cases, which its proof takes from the companions `Prop43.apart` and
+`Prop43.overlap` (`review/I/43.toml`). Book II's II.14 still
+gives its general form as a companion, `Prop14.outline`. A companion of a third kind ties
 a definition to a reading of Euclid's word, where the definition reads the word one way of
 several or makes a choice the word does not: III.13's agreements,
 `Prop13.touchesInternally_iff`, `Prop13.touchesExternally_iff` and
-`Prop13.circlesTouch_iff`, prove for any two circles that touching read of the whole
-circles, our reading, holds exactly when touching read at the point of contact, Heath's,
-does; and III.18's `Prop18.contact_locallyEqual` proves that the angle of contact along a
-straight line touching a circle is, near the point of contact, the same angle whichever
-straight line into the circle names its branch. The fidelity check reads only
-`theorem PropN`, so Heath's sentences stay where they are. A companion is listed in the
-edition's companions list, [`Elements/Companions.lean`](../Elements/Companions.lean) (who
-adds its entry, and when: [WORKFLOW](WORKFLOW.md), section 4); it gets a certificate entry
-("I.40 general"), which `Certificate/Facts.lean` checks; it is named in the review
-record's `companions`; and it is shown on the page with its own certificate. Each
-companion is approved as a statement with `sorry` before anyone proves it.
+`Prop13.circlesTouch_iff`, prove for any two circles that touching read at the point of
+contact, Heath's reading and ours, holds exactly when the circles are placed as wholes
+in the way Euclid draws them; and III.18's `Prop18.contact_locallyEqual` proves that the
+angle of contact along a straight line touching a circle is, near the point of contact,
+the same angle whichever straight line into the circle names its branch. The fidelity
+check reads only `theorem PropN`, so Heath's sentences stay where they are. A companion is
+listed in the edition's companions list,
+[`Elements/Companions.lean`](../Elements/Companions.lean) (who adds its entry, and when:
+WORKFLOW, section 4); it gets a certificate entry ("I.40 join"), which
+`Certificate/Facts.lean` checks; it is named in the review record's `companions`; and it
+is shown on the page with its own certificate. Each companion is approved as a statement
+with `sorry` before anyone proves it.
 
 ### Names, and how they change
 
@@ -173,7 +184,13 @@ names are an interface, and they change only in the open.
 
 - **How names are made.** A proposition is `Elements.Book<book>.Prop<n>`, declared in its
   file's module, `Elements.Book<book>.Prop<nn>`; its porism and its companions are
-  `PropN.porism` and `PropN.<word>`, in the same file. A helper is named for the step it
+  `PropN.porism` and `PropN.<word>`, in the same file, but for thirteen companions declared
+  elsewhere: `Prop30.unique` in `Elements/BookI/HelpersParallels.lean`; `Prop43.apart` and
+  `Prop43.overlap` in `Elements/BookI/HelpersComplements.lean`; I.45's seven, `Prop45.append`,
+  `Prop45.sum`, `Prop45.apart`, `Prop45.figure`, `Prop45.fan`, `Prop45.fan_boundary` and
+  `Prop45.pair`, in `Elements/BookI/HelpersFan.lean`; `Prop47.sq` in
+  `Elements/BookI/Squares.lean`; and III.20's `Prop20.circumference` and `Prop20.general` in
+  `Elements/BookIII/CentreAngles.lean`. A helper is named for the step it
   supplies (section 6). Other new names follow Lean's own conventions, as the community's
   [naming guide](https://leanprover-community.github.io/contribute/naming.html) sets them
   out: a theorem in `snake_case` (`Prop5.base`, `collinear_of_between`), a predicate or a
@@ -185,11 +202,12 @@ names are an interface, and they change only in the open.
   keep Euclid's numbers.
   A fact about a type is declared in that type's namespace, so dot notation finds it.
   For example, declare `Elements.Arc.measure_eq_iff`, not `Elements.BookIII.Arc.measure_eq_iff`.
-  [The table of names](../book/names.md), which `scripts/render.py` writes from
-  `facts.json`, gives every proposition, porism and companion with its module, its page
-  and its certificate.
+  (in this public Book I cut, `book/names.md` is not shipped — see [CERTIFICATE.md](../CERTIFICATE.md)
+  and [`book/I/`](../book/I/index.md); `scripts/render.py` generates `book/names.md` from `facts.json`
+  in the private development repository).
 - **A released name stays, or is deprecated first.** A released name is one that a
-  release tag's `Elements` declares (`book-I`, `book-II`, `book-III` and each after),
+  release tag's `Elements` declares (`book-I`, `book-II` and `book-III`, the earlier
+  releases' tags, then `stoicheia-book-I`, the tag of this release of Book I, and each after),
   helpers and Book Zero included. It is never renamed or removed without a deprecated
   alias for one release: the old name stays, marked deprecated and pointing to its
   replacement, through the next release, and may go in the release after. Lean then warns
@@ -204,18 +222,34 @@ names are an interface, and they change only in the open.
   A definition's alias is an `abbrev` under the same attribute
   (`abbrev OldName := @NewName`), and a declaration
   removed with nothing to replace it stays as it was for that release, marked
-  `@[deprecated (since := "YYYY-MM-DD")]`. A change in the foundations is still the
-  owner's decision (section 1). `Staging/` and `Audit/` are not released, and their
-  names promise nothing.
+  `@[deprecated (since := "YYYY-MM-DD")]`. The one exception is a removal the owner
+  approves with no alias. He has named nine, all names of `book-III` that he deleted on
+  13 and 14 November 2026. Four are axioms, since an axiom kept under a deprecated name
+  would still be assumed: `Tacit.circle_eq`, `Tacit.area_congruent`,
+  `Tacit.angle_le_two_right` and `Tacit.angle_eq_zero_of_same_ray` are gone, with no alias
+  and nothing that replaces them by name. Five are definitions: the three words for
+  touching said of whole circles, `CirclesTouch`, `TouchesInternally` and
+  `TouchesExternally`, which each statement that used them now writes out in full, the
+  words said at the point (`CirclesTouchAt`, `TouchesInternallyAt`, `TouchesExternallyAt`)
+  staying; and `Isosceles` and `RightAngledTriangle`, which no statement or proof used.
+  In the private development repository (not shipped in this public cut), `tests/released_names_removed.txt`
+  is the list that holds each of the nine, a row a name, with the decision entry that approves
+  its removal; `scripts/check_released_names.py` accepts no
+  other removal; and the release notes say that the nine are removed and point to the README,
+  which names them. A change in the foundations
+  is still the owner's decision (section 1). `Staging/` is private to the development repository;
+  [`Audit/`](../Audit) is shipped in this cut. Names in either promise nothing.
 - **A statement that changes keeps its name.** A proposition's, porism's or companion's
   statement changes only by an approved correction (WORKFLOW, section 2). `PropN` names
   Euclid's proposition whatever its statement, so the name goes with the new statement,
   and where citers need the old one it stays beside it as a companion, as
-  [brief 0006](briefs/0006-statements.md) keeps III.24's statement before stage 3 as
+  brief 0006 keeps III.24's statement before stage 3 as
   `Prop24.equalCircles`. A helper's or a Book Zero fact's statement may change between
   releases; its name follows the rule above.
-- **The release notes list the changes:** every name deprecated or removed, and every
-  statement changed, with where its old form now stands.
+- **The release notes record the changes:** every name deprecated or removed, listed there
+  or in a file they point to, and every statement changed, with where its old form now
+  stands or how a proof that used it changes. Book I's notes do not yet hold a full
+  comparison with `book-III`'s statements, and say so.
 
 ## 3. Representations
 
@@ -241,8 +275,8 @@ in a circle.
 [review/terms.toml](../review/terms.toml) in each affected record, and shown on each
 affected page. A new tag is added there, with its meaning, before any record uses it. A full
 formal model of every axiom is valuable further assurance, and a milestone of its own, now
-complete: Lean checks, in [`model/`](../model/README.md), that the ordinary plane satisfies
-every locked law ([MODEL.md](../tests/model/MODEL.md#the-formal-model)). It is not a
+complete: in the private development repository (not shipped in this public cut), Lean checks in `model/` that the ordinary plane satisfies
+every locked law (`tests/model/MODEL.md`). It is not a
 prerequisite for each new representation, and it does not show that a representation
 captures the object in the text.
 
@@ -250,20 +284,20 @@ The representations Books I–III rest on:
 
 | Euclid | Ours | Bridge, or limit | Tag |
 |---|---|---|---|
-| a straight line | a whole straight line, `Line`, named by any two points (Postulate 1) | producing it costs nothing | |
+| a straight line | a whole straight line, `Line`, named by any two points (Postulate 1) | Postulate 2 produces a finite straight line beyond an end (`produce`); `produce_longer` makes it long enough to cut from | |
 | lengths, angles, areas | `Magnitude` of one kind each, added and compared only | Common Notions proved as theorems | |
 | a right angle | Definition I.10 as a predicate, and Postulate 4 making every right angle `∟` | | |
-| superposition | `Tacit.superposition`, a restricted inference in System E's style, used directly only in I.4 and I.8 | a checked derivation over symbols exports one equality of lengths, angles or triangles about the given figure; it constructs nothing inside the placement and no exported formula names the placed corners or side ([the rule](../Elements/Foundations/Tacit/Superposition.lean), [Book I's reading](briefs/book-I.md#representations)). The rule numbers a figure's symbols internally, from the list of the figure's lettered points and straight lines (`Symbols.ofList`): a proof names only those, so section 2's sentence, that no number appears in a statement or a proof, holds of I.4 and I.8 too | |
-| the rectangle contained, the square on | `rect`, `sq`, areas defined from lengths | `exists_rect`, `Rectangle.contained`, `Rectangle.eq_rect`, `Square.described` | `side-not-square` (II.14) |
-| a rectilineal figure | given by its outline, `Outline`: finitely many simple closed lines of sides, apart or nested, so that a figure may have holes, separate pieces or contacts at corners; its region read from the sides by the parity of a ray's crossings (`Outline.Region`); and equal to the figure meaning equal to its area, `Outline.area`, the sum of every division of it into triangles that lie apart. The older forms take the figure with its division, checked: triangles that lie apart (`Apart`), triangles fitted together (`Fitted`, `Rectilineal`), or Euclid's from one corner (`Fitted.fan`); equal to the figure means equal to those triangles together | in Book Zero, `division_exists` divides every outline, the content theorem, `Apart.area_eq_of_same_region`, after David Hilbert's theory of content, gives every division of it the same sum (`area_eq`, `area_congr`, `area_of_same_boundary`), and `apart_has_outline` gives every `Apart` an outline with exactly its region; beside I.45, `Prop45.fan_boundary` gives the checked fan its outline, the closed line through its corners in order; and `outline_bounded`, in Book I after I.29, puts every figure within a triangle | `figure-with-dissection`, for the older forms |
-| a circle's centre | `exists_centre` gives one for every circle; named centres remain where other hypotheses or conclusions use them geometrically | III.1 finds it by Euclid's construction; proofs obtain other centres from the geometric data, by that construction where Heath's "[III. 1]" stands (`Prop1.of_circle`), or from the rule where Euclid takes a centre with no reference ([decision of 26 October 2026](decisions/2026-10-26-centre-by-iii1.md)) | |
+| superposition | `Tacit.superposition`, an elimination rule for a given second triangle, used directly only in I.4 and I.8: where the triangles ABC and DEF have DE equal to AB and FD to CA, and either the angle EDF equal to the angle BAC or EF equal to BC, a proof that two magnitudes are equal may suppose ABC applied to DEF, A on D and B on E, its third corner on F's side of DE; the triangle so laid down keeps its sides, its angles and its area. I.8 applies the rule with the triangles named BCA and EFD: B on E, C on F, and the remaining corner on D's side of EF | the rule gives no point: the remaining corner is supposed only in its premise; where it falls is what I.4 and I.8 prove, I.4 by two reductions to the impossible where Euclid gives only a "because" (a departure its page names) and I.8 by I.7, as Euclid does, and Common Notion 4 then carries the kept parts over. It does not lay off a length: the triangle DEF is given. That the triangle laid down keeps its area is assumed with the rule, not proved; I.4's equal triangles rest on it, and the certificate names it on I.4 and on every entry that rests on I.4 ([the rule](../Elements/Foundations/Tacit/Superposition.lean), [Book I's reading](briefs/book-I.md#representations)). Until 14 November 2026 the rule was a restricted inference in System E's style, a calculus of derivations over symbols (brief 0009); on that day it became one plain placement, which gave the corner laid down, and on 15 November 2026, by the owner's decision of that day, the rule above | |
+| the rectangle contained, the square on | `rect`, `sq`, areas defined from lengths | `exists_rect`, `Rectangle.contained`, `Rectangle.eq_rect`, `Square.described` | `rectangle-by-its-sides` (I.47, I.48), `side-not-square` (II.14) |
+| a rectilineal figure | given by its outline, `Outline`: finitely many simple closed lines of sides, apart or nested, so that a figure may have holes, separate pieces or contacts at corners; its region read from the sides by the parity of a ray's crossings (`Outline.Region`); and equal to the figure meaning equal to its area, `Outline.area`, the sum of every division of it into triangles that lie apart. The older forms take the figure with its division, checked: triangles that lie apart (`Apart`), triangles fitted together (`Fitted`, `Rectilineal`), or Euclid's from one corner (`Fitted.fan`); equal to the figure means equal to those triangles together | in Book Zero, `division_exists` divides every outline, the content theorem, `Apart.area_eq_of_same_region`, after David Hilbert's theory of content, gives every division of it the same sum (`area_eq`, `area_congr`, `area_of_same_boundary`), and `apart_has_outline` gives every `Apart` an outline with exactly its region; and beside I.45, `Prop45.fan_boundary` gives the checked fan its outline, the closed line through its corners in order | `figure-with-dissection`, for the older forms |
+| a circle's centre | `exists_centre` assumes one for every circle, as Euclid's Definitions I.15 and I.16 presuppose, and nothing proves it; named centres remain where other hypotheses or conclusions use them geometrically | III.1 finds it by Euclid's construction; proofs obtain other centres from the geometric data, by that construction where Heath's "[III. 1]" stands (`Prop1.of_circle`), or from the rule where Euclid takes a centre with no reference (decision of 26 October 2026) | |
 | a circumference | twice the angle standing on it, `circumference`, `standing`, and for an arc `Arc.measure`; no radius; equal circumferences in III.26 and III.28 are equal in measure and congruent, `Arc.Congruent`; in III.27 and III.29 they are congruent, and in their companions `Prop27.of_measure` and `Prop29.of_measure` equal in measure | proved facts in `Circumferences.lean`; III.20's companion `Prop20.circumference` proves that every circumference is its angle at the centre (`angleAtCentre`, the next row), whatever its size; `Arc.measure_eq_iff` and `Arc.congruent_iff`, in `Arcs.lean` after III.29, say what equal measures and congruence come to | `angle-measure`, `redundant-hypothesis` |
-| the angle at the centre standing on a circumference | `angleAtCentre α B K C`: for the centre E and a diameter AEF with A and F on opposite sides of BC, F on K's side, the angles BEF and FEC together, as in III.20's first figure; it may be two right angles or more, a reading made after Heath's notes on III.20 and III.21 (vol. 2, pp. 47–49), not Euclid's, whose angles are less than two right angles | `angleAtCentre.diameter`: every such diameter gives the same angle; `angleAtCentre.congr`: it is the same for every point that names K's side of BC; `angleAtCentre.within`: it is the rectilineal angle BEC when E is on the other side of BC from K; `angleAtCentre.semicircle`: two right angles when E is on BC; `angleAtCentre.reflex`: with the angle BEC it makes four right angles when E is on K's side; `angleAtCentre.reflex_gt`: it is then greater than two right angles; `angleAtCentre.size`: less than two right angles, two right angles or greater, as E lies; and `Prop20.circumference`: the measure `circumference α B K C` is this angle, for every circumference | `angle-at-centre` |
+| the angle at the centre standing on a circumference | `angleAtCentre α B K C`: for the centre E and a diameter AEF with A and F on opposite sides of BC, F on K's side, the angles BEF and FEC together, as in III.20's first figure; it may be two right angles or more, a reading made after Heath's notes on III.20 and III.21 (vol. 2, pp. 47–49), not Euclid's, whose angles are less than two right angles. III.20 and III.21 do not use it: III.20 is stated of Euclid's angle BEC, with the centre on A's side of BC, and this angle is that of its companions `Prop20.general` and `Prop20.circumference`, in `CentreAngles.lean` after III.21, and of III.26 and III.27, which cite the first | `angleAtCentre.diameter`: every such diameter gives the same angle; `angleAtCentre.congr`: it is the same for every point that names K's side of BC; `angleAtCentre.within`: it is the rectilineal angle BEC when E is on the other side of BC from K; `angleAtCentre.semicircle`: two right angles when E is on BC; `angleAtCentre.reflex`: with the angle BEC it makes four right angles when E is on K's side; `angleAtCentre.reflex_gt`: it is then greater than two right angles; `angleAtCentre.size`: less than two right angles, two right angles or greater, as E lies; and `Prop20.circumference`: the measure `circumference α B K C` is this angle, for every circumference | `angle-at-centre` |
 | a segment | its circle, the ends of its base and a point naming its side, `Arc`, with its points, `InSegment`, and its circumference's, `OnArc`; equal segments read through Common Notion 4 as segments that coincide, `Arc.Congruent` | `placement`, from I.4 and I.8, lays one on another in III.24; only III.24 and `Arcs.lean` may cite it | `segment-with-circle` |
 | an angle of a straight line and a circumference | `MixedAngle`, the region it opens near its vertex, compared there with a rectilineal angle | the companions of III.16 and III.31 prove the comparisons; III.18's carry the angle of contact, with its comparisons, to every straight line touching a circle, and `Prop18.contact_locallyEqual` shows that near the point of contact it does not depend on the straight line into the circle that names its branch; no addition, ratio or motion of mixed angles is claimed | `mixed-angles-local` |
-| circles cutting | `CirclesCut`: meeting at two points, each circle with a point within the other | `CirclesCut.symm` exchanges the circles; the bridge `CirclesCut.of_meet`, in `Elements/BookIII/Cutting.lean` after III.8, derives this reading from two different circles meeting at two points, obtaining centres internally, by III.7 and III.8; III.10's last step cites it with III.5, and `Audit/Crossing.lean` checks it against the statement proved there before | |
-| the same circle, as in III.10's "in the same circle ABC" (vol. 2, p. 23) | Lean's equality of `Circle`: one name is one circle, and two names are one circle only by [the rule](../Elements/Foundations/Tacit/Transfer.lean) `Tacit.circle_eq`, System E's Diagram-segment 2, that circles with one centre and equal radii are one, each use taking both radii to a point on both circles; two circles are different when something is true of one and not of the other, as a point of one within the other (`Prop13.touchesInternally_iff`) | Euclid states no such rule, though III.5 and III.6 prove that circles which cut or touch have different centres, and `Audit/Overlaps.lean` derives both from it, with Generalities 3 and 4 (ours do not rest on it); `Prop25.complete` concludes by it that III.25's circle is the segment's, and Circle 4 (`Tacit.not_same_side_of_circles_meet`), `TouchesInternallyAt.between` and, beneath III.10's last step, `CirclesCut.cut_point` take it the other way round, that different circles through one point have different centres | |
-| circles touching | meeting without crossing anywhere (the whole-circle reading Heath reports as Todhunter's); contact within has a point of the inner circle within the outer and none outside it; contact without has no point within both; beside it, the reading at the point of contact, which Heath prefers (`TouchesInternallyAt`, `TouchesExternallyAt`, `CirclesTouchAt`): the circles meet at the point; within, they are two circles, and near the point no point of the inner circle is outside the outer; without, near the point no point is within both | `within_point` in `Audit/`, by III.10, gives the point within for the earlier reading, with no centre input; these later bridges compare readings, not steps in III.5 or III.6. III.13 still proves uniqueness of contact. III.13's companions `Prop13.touchesInternally_iff`, `Prop13.touchesExternally_iff` and `Prop13.circlesTouch_iff` prove, for any two circles and any point, that each whole-circle definition holds exactly when its reading at the point does, so a statement that speaks of circles touching may be read either way | `touching-whole-circles` |
+| circles cutting | at a point, `CirclesCutAt`: the circles meet there, are two circles (`¬ SameCircle`), and each, however near the point, has points within the other and points outside it (`CrossesAt`). Euclid does not define "cut"; this is our reading | III.5 is stated in it. That circles which cut at a point meet at a second, each passing within the other, the figure Euclid draws, is proved after III.10 (`CirclesCutAt.whole`), and the converse at each common point of such circles after III.13 (`Prop13.circlesCut_iff`) | `touching-at-the-point` |
+| the same circle; "two circles" | `SameCircle α β`: every point is on α exactly when it is on β. "Circle" is here the circumference, as in Heath's footnote to III.10 (vol. 2, p. 23), and circles that are the same in this sense are those that, in his words, "coincide altogether" (vol. 2, p. 12). Two circles are different when some point is on one and not on the other (`different_iff`). No statement or definition of the edition uses Lean's equality of `Circle`, and no rule says when two names of the type `Circle` are one: circles with the same points may be two objects in Lean, and everything said of a circle is carried from one to the other by proof | Euclid defines no such term. III.10, III.23 and III.25's companion `Prop25.complete` conclude it. Circles with the same points have the same centre and the same points within (`SameCircle.centre`, `SameCircle.inside`, in `Elements/BookIII/CircleIdentity.lean`, by III.9), and III.24 carries both so. That circles with one centre and a common point are the same is Heath's, from his note on III.5 (vol. 2, p. 12; `Prop6.coincide`, with `Prop6.combined`), proved after III.6 by Euclid's argument for III.5 and III.6, not assumed; III.10 ends by it, `Prop13.no_inside_cases` and `CirclesCut.cut_point` take it to tell two centres apart, and Circle 4 (`Tacit.not_same_side_of_circles_meet`), which comes after I.7, takes the same step from Definition I.15 and Book Zero's `on_circle_of_len_eq` | |
+| circles touching | at a point, as Heath prefers to read Definition III.3 (vol. 2, p. 3), `CirclesTouchAt`: the circles meet there, are two circles, and do not cut one another there; contact within, `TouchesInternallyAt`: near the point no point of the inner circle is outside the outer; contact without, `TouchesExternallyAt`: near the point no point is within both. Nothing is said of the rest of the circles | III.6, III.11, III.12 and III.13 are stated in these words. What Euclid's figures show of the whole circles, which have no words of their own, is proved: before III.11 and III.12, by three common points and III.10, that the inner circle is nowhere outside the outer and that of circles touching without neither passes within the other (`Touching.internal_within`, `Touching.external_apart`, in `Elements/BookIII/Touching.lean`); after III.13, that circles which touch have no other common point (`Prop13.common`) and that the reading at the point and the whole-circle figures say the same (`Prop13.touchesInternally_iff`, `Prop13.touchesExternally_iff`, `Prop13.circlesTouch_iff`) | `touching-at-the-point` |
 
 The details, and the reasons, are in the book briefs.
 
@@ -278,7 +312,8 @@ For a construction, say:
 
 The existence of a background object is not circular. III.1 meaningfully shows that the
 point it constructs is the centre of a given circle; `exists_centre` supplies the
-background existence within the proof.
+background existence within the proof. That existence is assumed: III.1 uses it, and so
+does not prove it.
 
 Where a problem recovers an object from partial information, keep apart the construction
 core, which receives only the data the problem gives, and the correctness argument, which may
@@ -298,7 +333,8 @@ of constructions is a separate project.
 
 - **Heath's words are `--` comments, word for word.** Read in order, the full-line `--`
   comments inside `theorem PropN`'s proof are Heath's proof exactly (indentation aside), and
-  the docstring is his enunciation; `check_fidelity.py` fails on any difference. A porism's
+  the docstring is his enunciation; `v1 agree` enforces this for Book I in this public cut
+  (alongside `check_fidelity.py` in the private development repository). A porism's
   sentence is a `--` line in its proposition's proof.
 - **The Lean for each sentence sits directly under it.** What a sentence with no Lean
   under it needs, and where a `/- … -/` remark may stand among sentences, is in
@@ -316,7 +352,7 @@ construction, its premises, and the diagram fact or lemma it needed.
 - **No dummy citations.** Never add a theorem call to make the Lean's dependencies match
   Heath's references. A call that obtains what Euclid's step obtains, by Euclid's means,
   is not a dummy citation, even when the proof then uses less than the call returns
-  ([decision of 26 October 2026](decisions/2026-10-26-centre-by-iii1.md)). The Lean
+  (decision of 26 October 2026). The Lean
   cites what its argument uses; a difference from Heath's references is shown on the page
   (the generated line, a passage note), and explained in the mishnah only when it is this
   proposition's story.
@@ -330,13 +366,13 @@ construction, its premises, and the diagram fact or lemma it needed.
   the record tags it `redundant-hypothesis` where that is the truth. A hypothesis of
   Euclid's that goes unused in his own argument as well as ours stays as he states it,
   with no tag, for the tag marks a redundancy our representation makes
-  ([decisions, 22 October 2026](decisions/2026-10-22-euclids-idle-hypotheses.md)). In
+  (decisions, 22 October 2026). In
   III.8, Euclid's proof and ours compare DE with DF on the concave circumference without
   using that F, the more remote, is on it, and DK with DL on the convex circumference
   without using that L, the more remote, is on it.
 - A checked intermediate fact tied to a real sentence of Euclid is legitimate, even if the
   final proof term could do without it.
-- **The sweep lists the candidates.** `python3 scripts/sweep_citations.py` lists every
+- **The sweep lists the candidates (private repository, not shipped in this public cut).** `python3 scripts/sweep_citations.py` lists every
   binding in a proof that Lean's unused-variables linter, its tactic analysis on, finds
   unused; every `obtain` whose whole result goes unused, as
   `obtain ⟨KF, -, -⟩ := Postulate1 …`, which the linter cannot see; every `have`, `let`
@@ -346,11 +382,11 @@ construction, its premises, and the diagram fact or lemma it needed.
   the record: the passage whose `at` begins a sentence of that run of `--` lines lists
   the binding, by the name the proof gives it, in its `unused`, as `unused = ["hAB_FC"]`
   for I.16's equal bases, or `this` for an anonymous `have`; and
-  `check_fidelity.py` fails a name there that the Lean beneath does not bind
+  `check_fidelity.py` (in the private repository) fails a name there that the Lean beneath does not bind
   ([review/SCHEMA.md](../review/SCHEMA.md);
-  [decisions, 21 October 2026](briefs/0002-decisions.md#21-october-2026)). Nothing else
+  decisions, 21 October 2026). Nothing else
   declares a hit, and a helper hit is fixed, never declared. The release waits until each
-  hit is fixed or declared ([WORKFLOW](WORKFLOW.md), section 10).
+  hit is fixed or declared.
 - Cite further earlier results when the argument needs them, and say what each does.
 - Prefer local proofs whose facts and cases follow the argument. Automation (`ac_rfl` to
   close a sum of magnitudes, and the like) is fine for a local step it checks.
@@ -367,22 +403,30 @@ take his route, for his inferences are the proposition's content.
 Where the Lean must part from him, keep his sentences, put Lean under them that does the same
 work, and label the change where it happens: a `/- … -/` remark in the Lean, and a passage in
 the review record. A step argued another way is a `different` passage, and makes the route
-`modified` or `alternative`; a lemma for a step he takes for granted (`helper`), sentences
-carried by one step (`grouped`), a case his figure leaves aside (`case`), a step the
-statement already gives (`given`) and a passage with no Lean (`unformalized`) leave his
-route as it is ([review/SCHEMA.md](../review/SCHEMA.md)). A substantial alternative proof is displayed as an alternative, with
-Euclid's text kept in full and no suggestion that unrelated Lean carries its sentences
-(III.24's proof by the radii, from stage 3 on). Where an axiom already contains the
-proposition (III.2), the proof reconstructs Euclid's reasoning within our foundations and does
-not establish the rule: the record's `[overlap]` and the overlap catalogue
-(`docs/reports/overlaps.md`) say so. Changes to the parser or renderer that such a layout
-needs are shared infrastructure, and never a licence to bypass the fidelity check.
+`modified` or `alternative`; other passages mark a lemma for a step he takes for granted
+(`helper`), sentences carried by one step (`grouped`), a case his figure leaves aside
+(`case`), a step the statement already gives (`given`) or a passage with no Lean
+(`unformalized`). Helpers and facts he reads off his figure without writing them, groupings,
+steps already given and cases taken in his own argument or beyond his statement leave his
+route `euclid`, when no citation or construction changes. A case within his statement that
+his proof does not reach and the Lean proves by an argument not his (`case`, as A = B in
+I.2), another construction, a citation departure or a sentence of his proof reached by a
+proposition he does not cite there or an argument not his makes the route `modified`
+([review/SCHEMA.md](../review/SCHEMA.md)). A substantial alternative proof
+is displayed as an alternative, with Euclid's text kept in full and no suggestion that
+unrelated Lean carries its sentences (III.24's proof by the radii, from stage 3 on). Where
+an axiom already contains the proposition, or supplies a step of its proof (as
+`exists_centre` does in III.1, and superposition's kept area in I.4), the proof
+reconstructs Euclid's reasoning within our foundations and does not establish the rule:
+the record's `[overlap]` and the overlap catalogue (`docs/reports/overlaps.md`) say so.
+Changes to the parser or renderer that such a layout needs are shared infrastructure, and
+never a licence to bypass the fidelity check.
 
 ### Helpers
 
 A helper supplies one identified step: what Euclid reads off the figure, a case he leaves to
 the reader, a fact he takes for granted. Its docstring says which. It never hides the whole
-conclusion behind a name: if `Prop7.figure` proved I.7, the page would show nothing of
+conclusion behind a name: if `Prop7.short` proved I.7, the page would show nothing of
 Euclid's argument. I.7 is the example to follow: its helpers settle where D can fall and what
 the figure shows, and the main proof keeps every step of Euclid's reductio. The sweep above
 reads each proof term and lists a proposition, porism or companion whose proof comes down,
@@ -417,21 +461,18 @@ helper another page has proved is imported and cited with a pointer ("as in III.
   in `Elements/BookIII/Circumferences.lean` for those that cite III.20–III.22; in
   `Elements/BookIII/Feet.lean`, after III.2, for `foot_between`, whose last step is Circle
   1, proved after III.2 since 26 October 2026
-  ([the entry that moved the step](decisions/2026-10-25-circle-1-bookzero.md),
-  [the retirement](decisions/2026-10-26-circle-1-retired.md)); and in
-  `Elements/BookI/OutlineBound.lean`, after I.29, for `outline_bounded`, which cites I.23
-  and uses Postulate 5 (brief 0013). A new shared module (stage 2's
+  (the entry that moved the step,
+  the retirement). A new shared module (stage 2's
   `Elements/Figure/Sums.lean`, stage 3's placement and arcs, brief 0013's figures given by
   their outlines, in `Elements/Figure/` and `Elements/Foundations/Figures.lean`) has an
   owner, and its place in the order is set in the brief.
 - **Imports.** Import `Elements.Figure.Basics`, the book's ground, every proposition cited,
   and the module of every shared step cited (`Elements.BookI.Helpers`,
-  `Elements.BookI.HelpersParallels`). A proof cites an earlier book as `BookI.PropN`, `BookII.PropN`, and does not open
-  it: in a Book III file a bare `Prop4` means III.4.
-- **Staging,** `Staging/`, holds the statements that a stage of brief 0005, or of a later
+  `Elements.BookI.HelpersParallels`). A proof cites an earlier book as `BookI.PropN`,
+  `BookII.PropN`, and does not open it: in a Book III file a bare `Prop4` means III.4.
+- **Staging (private repository, not shipped in this public cut),** `Staging/`, holds the statements that a stage of brief 0005, or of a later
   brief, adds or changes, each with `sorry` where its proof is due, until it moves to
-  `Elements/`, and only the proofs that [WORKFLOW.md](WORKFLOW.md), section 2, "What proofs
-  `Staging/` may hold", allows there.
+  `Elements/`, and only the proofs allowed there during development.
   Its files import the modules of `Elements` they need. `lake build Staging` builds every
   file under `Staging/`, whether or not the root `Staging.lean` imports it, so a staged
   file need not be added to the root; nothing outside `Staging/` imports them, so nothing
@@ -446,36 +487,68 @@ dependencies.
 
 ## 7. The foundations, and the policies the checks enforce
 
+<!-- claim:postulate2-derivable:earlier-set -->
+On 13 November 2026, Postulate 2 was proved in Lean from the other 47 axioms of the
+edition's earlier set of 48. Euclid's postulates stay axioms even where derivable;
+that is the edition's rule. The line and circle rules used in that derivation have
+since changed, and the current set is the 42 axioms of `Certificate/axioms.lock`.
+The earlier derivation has not been checked against this set, and no current lemma
+in `Audit/` proves Postulate 2 without using it, so no claim of derivability from the
+current set is made.
+
 - **Every assumption is an `axiom` in `Elements/Foundations/`:** the five postulates,
-  Definition I.15 and <!-- count:tacit-rules -->42<!-- /count --> tacit rules, <!-- count:axioms -->48<!-- /count --> in all, each tacit rule from System E (or
-  LeanEuclid's corrections of it) with its citation, save two of our own: every circle has
-  a centre (`exists_centre`), added by the owner's decision of 18 October 2026, whose
-  content is Euclid's Definitions I.15 and I.16 ([brief 0008](briefs/0008-centre.md),
-  section 2); and a circle's radius is not nothing (`radius_ne_zero`), added by the
-  owner's decision of 25 October 2026
-  ([its decisions entry](decisions/2026-10-25-radius-rule.md)), since Euclid draws every
-  circle with a distance (Postulate 3). A new rule, or a change to one, is a foundation
-  decision (section 1);
+  Definition I.15 and <!-- count:tacit-rules -->36<!-- /count --> tacit rules, <!-- count:axioms -->42<!-- /count --> in all, each tacit rule from System E (or
+  LeanEuclid's corrections of it) with its citation, save one that answers to none of its rules
+  (AXIOMS.md, section 4; its section 1 marks nine choices in how we write the geometry): every circle has
+  a centre (`exists_centre`), added by the owner's decision of 18 October 2026, which
+  Euclid's Definitions I.15 and I.16 presuppose (brief 0008,
+  section 2), and which stays an assumption that nothing in the edition proves. A second
+  rule of ours, that a circle's radius is not nothing (`radius_ne_zero`), added by the
+  owner's decision of 25 October 2026 (its decisions entry)
+  since Euclid draws every circle with a distance (Postulate 3), gave way by the owner's
+  decision of 14 November 2026 (Metric 1 whole)
+  to System E's Metric 1 taken whole, `len_eq_zero_iff`: a length is nothing exactly when
+  its two ends are one point. The radius rule, and `len_self`, Metric 1's first half, are
+  proved from it (section 7, "Rules now proved"). One assumption is carried inside a
+  rule: superposition's triangle laid down keeps its area, as it keeps its sides and
+  angles, and the certificate names it wherever a proof rests on it. Four rules left the
+  lock by the owner's decisions of 13 and 14 November 2026
+  (the unused rules,
+  the kept area,
+  the same circle), each deleted, and none
+  kept as a theorem in System E's form:
+  two that no proof used (the upper bound in System E's Metric 5, that no angle is greater
+  than two right angles, and the forward half of its Diagram-angle 1), Metric 9, whose work
+  the kept area now does in I.4, and Diagram-segment 2, that
+  circles with one centre and equal radii are one circle, in whose place "the same
+  circle" is defined (section 3) and Euclid's III.5 and III.6 do their own work.
+  [AXIOMS.md](../AXIOMS.md#4-our-set-beside-system-e), section 4, "What System E assumes
+  and we do not take", says of each of the four what is proved here and what is assumed. A new
+  rule, or a change to one, is a foundation decision (section 1);
   `Certificate/axioms.lock` holds every axiom's exact statement, with every definition that
   the axioms' statements or the propositions', porisms' and companions' statements reach
   (`Touches`, `rect`, `Parallel`), so that no word can change what an axiom or a claim
-  says. It changes only through
+  says, and `v1 prove` enforces [`Certificate/axioms.lock`](../Certificate/axioms.lock)
+  (all <!-- count:axioms -->42<!-- /count --> axioms and locked `[vocabulary]` definitions) in this public cut. In the private
+  development repository (not shipped in this cut), it changes only through
   `check_fidelity.py --write-lock`, together with a decisions entry, and with the model
-  brought to it in the same change, as
-  [tests/model/MODEL.md, "Changing the axioms"](../tests/model/MODEL.md#changing-the-axioms),
-  says; otherwise CI's `model` job fails. Review an axiom's statement and strength, not
+  brought to it in the same change, as `tests/model/MODEL.md`, "Changing the axioms",
+  says. No CI job holds the model to the lock: the one workflow, `verify`, runs none of
+  the model's checks (section 9). At a release, `v1 chain` asks for the formal model's
+  check: its control E22 is red unless the record of that check, given as evidence, is
+  green and names the digest of the cut's manifest, and the model's pin of the lock, given
+  with it, holds this lock's digest. Review an axiom's statement and strength, not
   only the count. An assignment to finish a proof is never permission to add an axiom that
   asserts its conclusion.
 - **Nothing gets round the kernel:** no `native_decide`, `decide +native`,
-  or any other command of the kinds below, in any Lean file the edition builds: under
-  `Elements/`, `Staging/` and `Audit/`, and in their roots, `Elements.lean`,
-  `Staging.lean` and `Audit.lean`, and under `model/`, except the package's own
-  `model/.lake`, which the scan never enters. Mathlib imports are allowed in the model.
-  Only in `model/Check.lean` and `model/Check/`, `run_cmd` may be the first word on its
+  or any other command of the kinds below, in any Lean file the edition builds under
+  [`Elements/`](../Elements) and [`Audit/`](../Audit) (and, in the private development repository,
+  `Staging/` and `model/`, which are not shipped in this public cut). Only in the private
+  repository's `model/Check.lean` and `model/Check/`, `run_cmd` may be the first word on its
   line followed by `Check.Generator.<ident>` or `(Check.Generator.<ident>`, since those
   files run the generator. Every other forbidden command or attribute is still refused
-  there, and an `axiom` is refused everywhere under `model/`. `check_fidelity.py` matches
-  each as a whole word, and `#eval`, `#exit`, `#guard_panic`, `#time`, `#with_exporting`
+  there, and an `axiom` is refused everywhere under `model/`. In the private repository,
+  `check_fidelity.py` matches each as a whole word, and `#eval`, `#exit`, `#guard_panic`, `#time`, `#with_exporting`
   and `#guard` also closed up to the word after them, since Lean reads the longest
   command it knows (`#evalx` is `#eval x`), in
   the Lean with its comments and the text of its string and character literals taken
@@ -530,8 +603,11 @@ dependencies.
     begins with `doc_` or `builtin_doc_` (`doc_role`, `doc_directive`, `doc_code_block`,
     `doc_command` and the rest). A reading of Lean 4.35's attributes found these to
     register code that Lean, its editor or Lake runs. A list of names trails the
-    attributes each Lean release adds, so this one may not be complete, and review still
-    reads every staged file and audit lemma;
+    attributes each Lean release adds, so the scan also refuses every attribute that is
+    not one of the five the edition uses, `deprecated`, `expose`, `inherit_doc`,
+    `irreducible` and `simp` (`ATTRIBUTES_ALLOWED`; `scripts/negative/attribute_allowlist.py`
+    plants `csimp` and `instance`, which no name above catches): an attribute a later Lean
+    adds is refused until it is added to that list, in a change of its own;
   - `implemented_by`, `extern` and `unsafe` put code in place of a definition;
   - `#guard_msgs` with `drop`, in any of its forms (`(drop all)`, `(drop error)`,
     `(drop warning)`, `(drop info)`, `(warning, drop all)` and the rest, with or without
@@ -540,7 +616,7 @@ dependencies.
     with `drop warning` the warning that a declaration uses `sorry` is gone. It is
     refused in every file the scan reads, the audit lemmas and the model among them, with
     no exception, since no file needs it
-    ([decisions, 21 October 2026](briefs/0002-decisions.md#21-october-2026)); a need for
+    (decisions, 21 October 2026); a need for
     one is asked for in a change of its own;
   - `#guard_msgs` with `substring`, in any setting (`(substring := true)`, or `false`),
     with or without spaces, beside any filter or option: with `substring := true` the
@@ -556,7 +632,7 @@ dependencies.
     and `model/Model/Audit.lean` pins one refusal of `#check`. Neither wraps a
     declaration, and review reads any new pin there. The scan reads both files, so the
     allow-list names what it would otherwise refuse
-    ([decisions, 21 October 2026](briefs/0002-decisions.md#21-october-2026)). A
+    (decisions, 21 October 2026). A
     `#guard_msgs` whose docstring pins only info messages or warnings, as the audit
     lemmas' pins do, or that has none, is not refused;
   - `#guard_panic`, which takes every message of the command it wraps out of the build
@@ -591,7 +667,7 @@ dependencies.
     Every literal there is read, a `&"…"`, which declares no token, among them, and a
     string in the next command too when that command begins with a word of a library,
     as Mathlib's `lemma`. It is refused in every file the scan reads, with no exception,
-    since none declares one ([the decision entry](decisions/2026-10-22-scan-token-boundaries.md)
+    since none declares one (the decision entry
     gives the count);
   - `#exit` stops Lean reading the file, though a reader and the checks here read on.
 - **Superposition** only in I.4 and I.8.
@@ -600,8 +676,8 @@ dependencies.
   `Elements/BookIII/Placement.lean` and `Elements/BookIII/Placement/`, no other Lean under
   `Elements/` names `placement` or a lemma of the `Placement` namespace, and no entry but
   III.24 calls on one.
-- **Postulate 5.** No proof before I.29 uses Postulate 5 or a rule declared in
-  `Elements.Tacit.Euclidean`; Books II and III come after Book I and may use it throughout.
+- **Postulate 5.** No proof before I.29 uses Postulate 5; I.31's proof does not use it
+  either. Books II and III come after Book I and may use it throughout.
 - **Circle 2 and Circle 3.** Neither `Tacit.inside_of_between` nor
   `Tacit.outside_of_between` is an axiom: since 24 October 2026 both are theorems, proved
   after III.2 in `Elements/BookIII/Prop02.lean`. No entry before III.2 may use either,
@@ -620,164 +696,47 @@ dependencies.
   both figures and a mishnah, and so is every porism and companion attached to it.
 - **Primitive words stay `opaque`,** so Lean knows of them only what the axioms say.
 
-`check_fidelity.py` enforces these for every certificate entry, porisms and companions
-included. `negative_tests.py` plants a break of these kinds to show each is caught: an
-axiom declared outside the foundations, in each of `Elements/`, `Staging/`, `Audit/`,
-`model/Model/` and `model/Check/`,
-one of them after another command on its line; an axiom missing from the lock, and one
-weakened; Postulate 5 and a Euclidean-only rule before I.29; superposition outside I.4
-and I.8; Circle 2 or Circle 3 in a proposition's, porism's or companion's axioms,
-Circle 3 renamed where the certificate keeps it (in the lock while it was an axiom, among
-the proved rules now); Circle 2 proved with neither Circle 3 beneath it nor III.2
-cited, with a matching case that rests on Circle 3, locked again for it, and must pass;
-and both
-proved with neither beneath, citing nothing or an III.2 that rests on Circle 3, with a
-matching case citing the real III.2 that must pass;
-placement among the shared steps of an entry other than III.24, and a lemma of
-its namespace named in another file under `Elements/`; a later citation, one of them
-named only in a helper's statement; every forbidden command, and an attribute for each
-ending and prefix the scan knows, in each of those five folders, and `#exit` at the end
-of each root; generator `run_cmd` calls, plain and parenthesised, outside the model's
-Check files, and calls there to another namespace or after another command on the line;
-other forbidden commands on an allowed generator call's line or in its arguments;
-`set_option«debug».skipKernelTC` and the other spellings of the `debug.` and `doc.`
-options with no space before the guillemet, `#eval`, `#exit` and `#guard_panic` closed up
-to the word after them, and `#guard_msgs` with `drop`, with `substring`, and under a
-docstring that pins an error, each in each of its forms, in a scratch copy of I.1's file;
-`set_option` closed up to decimal, hexadecimal, scientific and underscore-separated
-numbers, after a projection and after a declared notation ending in `.`, with whitespace
-or a comment beside it, and `axiom` closed up to such a number, with controls that
-preserve ordinary projections; `set_option` and `axiom` closed up to the postfix `⁻¹`,
-and to `#time` and `#with_exporting`, which are refused too before a `def` and alone on
-their line; `#guard` closed up to the word after it; `set_option` closed up to a
-declared token ending in `℃`; a declared token
-ending in a letter, a digit, `_`, `'`, `!` or `?`, after a notation's other token on its
-second line too, with `set_option` closed up to it; a character literal, a raw string and
-an `s!`'s string closed up to a name or token that holds a character outside ASCII, each
-before `set_option`, each in a scratch copy of its own;
-the same pin at a new file beside each file of its allow-list, at each file's name in the
-other's folder, in `Audit/` and in `Staging/`, and a pin whose `error:` ends its line;
-a proposition imported by Book Zero; a `sorry` in a
-complete book; and a primitive word no longer opaque. Some of the forbidden commands
-stand after a string, a raw string or a character literal holding `/-`, `-/`, `]` or `"`,
-and one in an interpolated string's hole, and a string whose braces Lean could read as
-code is planted too. The source scan names each finding's file and line, except for
-symbolic links to files or directories in the scanned trees and root files, which are
-refused by their paths and never followed, a link at `model/.lake` among them. I.1's
-figure, idea figure and mishnah are each removed in turn, and the fidelity check names
-the one missing, since Book I is complete. Past the scan, a copy of I.1 outside the tree,
-with `set_option debug.skipKernelTC true` and a `run_cmd` that adds `True.intro` as a
-proof of `False`, is compiled over I.1's `.olean`, and leanchecker's replay (section 9)
-must refuse that declaration by name. The tests also check
-that generator calls first on their line are allowed in `model/Check.lean` and
-`model/Check/`, that an axiom in a `.lake` folder of `model/Model/` or `model/Check/` is
-caught while one in `model/.lake` is not read, that a link named `.lake`, to a
-directory, a file or nothing, is refused in `model/`, `model/Model/` and `model/Check/`,
-that a `#guard_msgs` that checks its messages or passes them on, one under a docstring
-that pins an info message, `error:` in a theorem's own docstring, a comment or a module
-docstring before a `#guard_msgs`, `#guard_msgs` and `#guard_expr` beside `#guard`, a
-declared token ending in a symbol, a string after a notation's `=>`, and the words of
-each of these commands in a comment or a string, are not refused, that the pin passes at
-each file of its allow-list, that the scan reads the literals of a declaration as Lean
-does, over two lines, after a spaced precedence, raw, escaped or with a gap, to the next
-command begun by `@[` or a `#` command, and no string outside one nor a dotted name's
-word, that it marks a literal closed up as above but no other, and that the unplanted
-tree passes.
-They plant source files in place, the `.lake` links and the scratch copy of I.1's file
-in small trees of their own, and copy only `facts.json` and that one copy of I.1, never
-`model/.lake`.
+In this public Book I cut, plain-Lean [`v1 prove`](../v1/README.md) stages a clean copy of
+the tree, builds every shipped Lake library (`Elements` and `Audit`), evaluates
+[`Certificate/ReleaseI.lean`](../Certificate/ReleaseI.lean) (checking Book I's frozen
+statements, Postulate 5 boundary before I.29 and on I.31, superposition restricted to I.4
+and I.8, citation order, and zero `sorryAx`), checks [`Certificate/Facts.lean`](../Certificate/Facts.lean)
+against [`Certificate/axioms.lock`](../Certificate/axioms.lock) (every locked axiom's exact
+statement and every locked `[vocabulary]` definition), walks every non-toolchain module in the
+built environment to reject any `sorryAx` (unused declarations, instances, and `warn.sorry false`
+included) or unlocked axiom regardless of namespace, and replays `Elements` with
+`leanchecker --fresh Elements`. Alongside it, `v1 agree` stages and rebuilds current sources,
+checks Heath's enunciation and `--` proof comments against Lean-resolved
+`Elements.BookI.Prop<n>` declarations, resolves Lean citations across Book I pages and comments,
+checks relative links/anchors across all Markdown files in the cut outside `v1/`, and
+enforces recursive single-owner Book I coverage in `units/units.json`.
 
-The first two policies hold in `Staging/` (section 6), `Audit/` and `model/` as well,
-with the model's Check allowance above. Nothing there reaches the certificate, so the
-source scan is what enforces them:
-`check_fidelity.py`'s `check_rules` reads every `.lean` file under `Elements/`,
-`Staging/` and `Audit/`, and the three roots, and every `.lean` file under `model/`,
-without entering the directory `model/.lake`, whose contents go unscanned; a link at
-`model/.lake` is refused like any other link, and a `.lake` folder deeper in the model is
-read like any other. It refuses an `axiom` anywhere outside
-`Elements/Foundations/` and every command and attribute the list above names, with only
-two exceptions: the generator `run_cmd` allowance in `model/Check.lean` and
-`model/Check/`, and the error pins of `model/Check/RoundTrip.lean` and
-`model/Model/Audit.lean`.
-`MODEL_CHECK_RUN_CMD` names that allowance in the script; it exempts only `run_cmd`,
-so its arguments and any further command on the line are still scanned. Book Zero's
-import rule and the placement policy remain confined to `Elements/`. It reads each file's
-bytes decoded as UTF-8, with no newline translation, so a `--` comment ends only at a
-line feed, as it does for Lean, and reads comments, literals and number endings as Lean
-4.35's tokenizer does, so a string cannot hide a command by opening a comment or ending an
-attribute's brackets, and a word closed up to a number remains visible. An adjacent
-numeric projection stays a projection; where a declared `.` notation makes a longer
-number the competing reading, the longer boundary stays visible too. Whitespace and
-comments end projection adjacency, as they do in Lean. A name ends where Lean 4.35 ends
-it, made only of the characters its `isIdFirst` and `isIdRest` take, so a letter or digit
-that no name holds, as the `¹` of the postfix `⁻¹`, does not join the word after it
-(`1⁻¹set_option` is `1`, `⁻¹` and `set_option`); and it ends sooner, before any of the 96
-characters a Lean name may hold that Python's `\w` does not take, as `℃`, which no file
-uses, so that a word after a token ending in one, as a library's, is seen to begin
-(`2 +℃1set_option`). Ending a name early, or blanking a character, shows the scan more
-words, and changes nothing else, but where a character literal, a raw string, or an
-`s!`, `m!`, `f!` or `throwError` follows closed up: Lean may read on through it as part
-of the name or a token, so the scan refuses the literal or the raw string, and takes no
-such word to begin an interpolated string (the list above). It refuses a token the file
-declares that ends in a character a name may hold (the list above). It does not read the
-rest, and these stay open, each example built in Lean 4.35 as written:
-- Lean's own tokens that begin with `#`
-  ([#320](https://github.com/dodecaplex-co/stoicheia/issues/320)), which the scan reads as
-  `#` and the name after it. Lean reads the longest token it knows, so
-  `#check1set_option«debug».byAsSorry true in theorem …` is `#check`, `1` and
-  `set_option`, and builds on `sorryAx`, and `#whereaxiom planted : False` is `#where`
-  and an axiom, while the scan reads the names `check1set_option` and `whereaxiom`. Those
-  the list above refuses in every form, `#eval`, `#exit`, `#guard_panic`, `#time`,
-  `#with_exporting` and `#guard`, are refused closed up or not. A fixed list of the rest
-  would not do: which `#` tokens Lean has depends on what the file imports (`#widget`
-  comes with `import Lean`, not with `Init` alone), and a file may declare a longer one,
-  so the list would misread a file that lacks one and could hide the code after it
-  (`s!"{5#widget'}'"`, where Lean reads `5#widget'` as a bit-vector literal and the `}`
-  closes the hole).
-- Lean's other own tokens ([#317](https://github.com/dodecaplex-co/stoicheia/issues/317)).
-  Of those that end in a name's character, four end in `'`, `]'`, `×'`, `Σ'` and `⊕'`;
-  the scan blanks the `Σ` and refuses a literal after it, but
-  takes the `'` of the other three for a character literal's opening, so that
-  `def T : Type := Nat ⊕'"' "`, with a coercion from `String` to `Type`, and
-  `set_option«debug».byAsSorry true in theorem …` on the next line, builds on `sorryAx`
-  while the scan reads the command as a string's text. Three end in `-` or `/`, `<-`,
-  `//` and `\/`, and before a `-` the scan reads a comment where Lean reads none:
-  `def S : Type := {x : Int //-1 < x}` and that `set_option` line build on `sorryAx`.
-- A token the file declares that ends in a symbol, which is allowed
-  ([#317](https://github.com/dodecaplex-co/stoicheia/issues/317)): one that holds a
-  comment's opening or a quote hides the code after it, as `infixl:65 " ⊕-- " => Nat.add`
-  and `def k : Nat := 1 ⊕--2set_option«debug».byAsSorry true in theorem …` do.
-- A token of a library a file imports, as Mathlib's `''` or `#find`, and a token declared
-  by a command the list above does not name: neither is read.
+### Private-repository checks not shipped in this public cut
 
-A lone carriage return (a `\r` not followed by `\n`) is refused in any scanned file: Lean
-refuses one between tokens but accepts it inside a comment or a literal, where a `--` comment does not end at it, so a
-reader with universal newlines would end the comment there and let a string open behind
-it that swallows the code, a forbidden command among it. CRLF files are allowed, as Lean
-allows them (it reads `\r\n` as `\n`), and no tracked `.lean` file has a carriage return
-today. Beyond that it reads words, not Lean's grammar nor the tokens a file declares, so it
-catches a slip but not a command disguised from it on purpose, nor an attribute it does
-not list: review still reads every
-staged file, audit lemma and model file. In `Elements/` the certificate reads the axioms
-from Lean itself as well. In `model/`, the scan reads words and the replay reads proofs:
-after `lake build`, CI's `formal-model` job runs `scripts/check_model_kernel.py`, in which
-leanchecker replays every compiled declaration of the model's `Model` and `Check` libraries
-through Lean's kernel again, apart from the build (#121); a module compiled in the package
-outside those two libraries is an error, by name. That replay runs without `--fresh`, so
-what those modules import is loaded, not replayed; then leanchecker replays the whole
-environment of `Check`, which has no Mathlib, from nothing (`--fresh`). So Lean's own
-library is replayed here as far as `Check` loads it, `Std` and every `Lean` module among it
-(`Check/Generator.lean` has `import Lean`), and so are the library's declarations that
-`Check` imports, which, with `Init`, are `check_kernel.py`'s as well. What `Model` loads
-through Mathlib is loaded, not replayed: Mathlib's declarations, and five of `Lake`'s
-modules outside `Check`'s environment, are left to Mathlib's own checks, on Mathlib's
-toolchain. Its self-test plants a theorem of `False` added without the kernel's check,
-which `lake build` accepts and the check must reject by name, in the model's libraries and
-in a package that `Check` requires
-([model/README.md](../model/README.md#the-ci-job), "The CI job").
-The checks' own Lean, `Certificate/Facts.lean`, which writes `facts.json`, is not
-scanned: it is a protected path ([WORKFLOW.md](WORKFLOW.md), section 10), changed only
-with a decisions entry and a security review.
+The public Book I cut ships none of `scripts/`, `Staging/`, or `model/`. Of `tests/` it ships
+one file, the audit regression [`tests/r771-audit-test.lean`](../tests/r771-audit-test.lean),
+which [the page of axioms](../AXIOMS.md#the-tacit-rules-36) cites for the three rules that take
+a point clear of a finite list: under one interpretation, in which there is a single point, it
+has Lean's kernel check that the other 39 axioms hold and that those three fail, though their
+plain forms hold. It is a test, not a file the edition builds, so the rule above against
+commands that run a program does not reach it: it uses `run_cmd` to write out each interpreted
+statement, and adds each as a theorem, which the kernel checks. `v1`'s control B-91 compiles it
+as a module of the cut; the build of `Elements` or of `Audit` does not. To run it, from the root
+of the cut, give
+`lake build Audit` and then `lake env lean tests/r771-audit-test.lean`: it passes when the
+second command exits 0, and it then prints
+`r771-audit-test: PASS (39 remaining axioms; three singleton counterexamples; no avoid-list dependencies)`.
+In the
+private development repository, `scripts/check_fidelity.py`, `scripts/negative_tests.py`,
+`scripts/check_kernel.py` (running `nanoda` on exports), and `scripts/check_model_kernel.py`
+run additional source scans and replays over `Elements/`, `Staging/`, `Audit/`, and `model/`
+(including the Mathlib-backed Euclidean model `Model` and `Check` packages, `model/.lake`
+exclusion rules, and `model/Check/` `run_cmd` generator allowlists). Historical Python
+lexical-scanner edge cases tracked against `scripts/check_fidelity.py` (#320 on `#`-prefixed
+tokens, #317 on quote/comment-like tokens such as `]'`, `×'`, `⊕'`, `//`, `\/` and declared
+operator tokens) apply to that private Python source scanner rather than to this public cut's
+compiled-environment Lean checks in `v1 prove`. [`Certificate/Facts.lean`](../Certificate/Facts.lean)
+remains the build-time certificate generator under `Certificate/`.
 
 ### Rules now proved
 
@@ -788,14 +747,14 @@ proof to the assumptions it uses.
 
 | Theorem under `Elements.Tacit` | System E label | Derivation and home |
 |---|---|---|
-| `adjacent_eq_of_right` | Diagram-angle 3 | I.13 makes adjacent angles two right angles; Common Notion 3 removes the given right angle. Proved after I.13 in [`Prop13.lean`](../Elements/BookI/Prop13.lean). |
-| `not_same_side_of_circles_meet` | Circle 4 | Definition I.15 gives equal distances from each centre, `circle_eq` tells the centres apart, and I.7 excludes two common points on the same side. Proved after I.7 in [`Prop07.lean`](../Elements/BookI/Prop07.lean). |
+| `adjacent_eq_of_right` | Diagram-angle 3, one half (Postulate 4 is the other) | I.13 makes adjacent angles two right angles; Common Notion 3 removes the given right angle. Proved after I.13, in [`HelpersRules.lean`](../Elements/BookI/HelpersRules.lean). |
+| `not_same_side_of_circles_meet` | Circle 4 | Of two circles that are not the same circle (`¬ SameCircle`). Their centres are two points, for about one centre circles with a common point have the same points, by Definition I.15 and Book Zero's `on_circle_of_len_eq`; and I.7 excludes two common points on the same side. Proved after I.7, in [`HelpersRules.lean`](../Elements/BookI/HelpersRules.lean). |
 | `centre_unique` | Generalities 2 | The straight line through two supposed centres A and B, produced beyond B to P and beyond A to Q on the circle (Intersections 5), would make BP less than AP, which is AQ (Definition I.15), and AQ less than BQ, which is BP. Proved from the foundations in [`Circles.lean`](../Elements/Figure/Circles.lean); until 26 October 2026 two supposed centres bisected the same straight line through the circle, by Circle 1 and Definition I.15. |
 | `inside_of_between` | Circle 2 | III.2's corollary `Prop2.within`, III.2 for points on or within the circle. Proved after III.2 in [`Prop02.lean`](../Elements/BookIII/Prop02.lean) since 24 October 2026; from 19 October it was proved from Circle 3 in `Circles.lean`. |
 | `exists_point_outside_circle` | Points 9 | A point between two points on the circle is within it, by III.2; Postulate 2 produces the line beyond the circumference, avoiding the given finite list, and III.2, by `Prop2.within`, puts the new point outside. Proved after III.2 in `Prop02.lean` since 24 October 2026, when Circle 3 joined it there; it was proved in `Circles.lean`, from Circle 3, before. |
 | `line_meets_circle_of_opposite_sides` | Intersection 2 | Intersection 1, betweenness and Pasch 2 locate a crossing between the given points (Book Zero's `between_at_crossing`); III.2, by `Prop2.within`, puts it inside, and Intersections 5 gives two distinct points of the circle on the line. Proved after III.2 in `Prop02.lean` since 24 October 2026, when Circle 3 joined it there; it was proved in `Circles.lean`, from Circle 3, before. |
 | `triple_incidence3` | Triple incidence 3 | Angle addition and positivity, Intersection 1, and the order and side rules locate a crossing and carry its side relation to the given point. Proved in `Circles.lean`. |
-| `inside_of_angle_add` | Diagram-angle 2, converse | I.13, angle addition, positivity and the side rules exclude each way the point could lie outside the angle. Proved after I.13 in `Prop13.lean`; the forward rule, `angle_add_of_inside`, stays an axiom. |
+| `inside_of_angle_add` | Diagram-angle 2, converse | I.13, angle addition, positivity and the side rules exclude each way the point could lie outside the angle. Proved after I.13, in `HelpersRules.lean`; the forward rule, `angle_add_of_inside`, stays an axiom. |
 
 The proofs of Points 9 (`exists_point_outside_circle`) and Intersection 2
 (`line_meets_circle_of_opposite_sides`) used Circle 3; since 24 October 2026 they take
@@ -826,15 +785,15 @@ contains a retired axiom, Circle 2 or Circle 3, and none cites a proposition.
 | `same_side_refl` | Same side 1 | Choose a point on its side and apply transitivity to that relation twice. Proved in `RuleBase.lean`. |
 | `triple_incidence1` | Triple incidence 1 | Two angle decompositions would make each of two angles greater than the other. Proved in `RuleBase.lean`. |
 | `pasch3` | Pasch 3 | Join A and C to another point of the line: Pasch 2 puts B within the angle they make there, and Triple incidence 1 then forbids A and C one side. Proved in `RuleBase.lean`. |
-| `inside_not_on` | Generalities 4 | The point is not the centre, by our radius rule; the straight line from the centre through it, produced beyond it, meets the circle (Intersections 5), and the radius there would be the radius to the point and something more. Proved in `RuleBase.lean`, from the centre that `exists_centre` gives; until 26 October 2026 Circle 1 put the point between itself and a crossing. |
-| `eq_of_len_eq_zero` | Metric 1 | A circle drawn about one end through the other (Postulate 3) has the straight line for a radius, and a radius is not nothing (our `radius_ne_zero`, section 7). Proved in `RuleBase.lean`; until 26 October 2026 it was proved from Generalities 3 and 4 and Diagram-segment 3's half, and so rested on Circle 1 and Diagram-segment 2. |
+| `inside_not_on` | Generalities 4 | The point is not the centre, by the radius rule, proved from Metric 1; the straight line from the centre through it, produced beyond it, meets the circle (Intersections 5), and the radius there would be the radius to the point and something more. Proved in `RuleBase.lean`, from the centre that `exists_centre` gives; until 26 October 2026 Circle 1 put the point between itself and a crossing. |
+| `eq_of_len_eq_zero` | Metric 1 | Read off Metric 1 taken whole (`len_eq_zero_iff`), since 14 November 2026. Proved in `RuleBase.lean`; from 26 October to 14 November 2026 a circle drawn about one end through the other (Postulate 3) had the straight line for a radius, and the radius rule made it something; before that it was proved from Generalities 3 and 4 and Diagram-segment 3's half, and so rested on Circle 1 and Diagram-segment 2. |
 | `inside_of_len_lt` | Diagram-segment 4 | A point outside would lie beyond a circumference crossing, whose radius is shorter than its distance. Proved in [`Incidence.lean`](../Elements/Figure/Incidence.lean). |
 | `len_lt_of_inside` | Diagram-segment 4 | Produce the line from the centre through the interior point to the circumference; its distance is a part of the radius. Proved in `Incidence.lean`. |
 | `ne_of_between_ends` | Between 1 | Coincident endpoints would make a sum containing a positive length equal to zero. Proved in `Incidence.lean`. |
 | `on_line_of_between` | Between 2 | Join the endpoints and use incidence of the middle point and uniqueness of their line. Proved in `Incidence.lean`. |
 | `between_of_between_left` | Between 4 | Length addition and strict comparison exclude the other two orders of A, D and C. Proved in `Incidence.lean`. |
 | `between_of_between_right` | Between 5 | Collinear orders, length comparison and one extension exclude both contrary arrangements. Proved in `Incidence.lean`. |
-| `circles_meet_of_on_inside_outside` | Intersection 4, in LeanEuclid's corrected form | Take the first circle's centre (`exists_centre`), and `circlesMeet_of_centre`, which takes it as a hypothesis, does the rest: on the second circle, the centre is the witness; within it or outside it, a crossing of the second circle lies between that centre and a point on or within the first circle, and so within the first by Diagram-segment 4, giving the two witnesses for Intersection 5. Proved in `Incidence.lean`. I.22, the rule's one user before 26 October 2026, has the centre and now calls `circlesMeet_of_centre` instead, so it rests on neither `exists_centre` nor Circle 1. Until 26 October 2026 the crossing was taken from any point within the first circle and put within it by Circle 1. |
+| `circles_meet_of_on_inside_outside` | Intersection 4, in LeanEuclid's corrected form | Take the first circle's centre (`exists_centre`), and `circlesMeet_of_centre`, which takes it as a hypothesis, does the rest: on the second circle, the centre is the witness; within it or outside it, a crossing of the second circle lies between that centre and a point on or within the first circle, and so within the first by Diagram-segment 4, giving the two witnesses for Intersection 5. Proved in `Incidence.lean`. I.22, the rule's one user before 26 October 2026, has the centre and now reaches `circlesMeet_of_centre` instead, through `CirclesMeet.of_triangle_ineq`, so it rests on neither `exists_centre` nor Circle 1. Until 26 October 2026 the crossing was taken from any point within the first circle and put within it by Circle 1. |
 | `exists_point_opposite_side` | Points 6 | Produce the line from B through a point of L; Pasch 3 separates its endpoints. Proved in `Incidence.lean`. |
 | `circles_meet_opposite_side` | Intersections 9 | Choose a point opposite B and take the common circle point on that point's side. Proved in `Incidence.lean`. |
 | `exists_point_between` | Points 3 | A smaller concentric circle supplies one interior division; repeat within a smaller segment to avoid each forbidden point. Proved in `Incidence.lean`. |
@@ -849,7 +808,7 @@ contains a retired axiom, Circle 2 or Circle 3, and none cites a proposition.
 | `exists_point_on_circle` | Points 7 | Intersect a line through an interior point that avoids every other forbidden point. Proved in [`CirclePoints.lean`](../Elements/Figure/CirclePoints.lean). |
 
 24 October 2026: Circle 3 became a theorem, taking the lock from 49 axioms to 48 (#294;
-[the decision entry](decisions/2026-10-24-circle-3-retired.md)). It keeps its name and
+the decision entry). It keeps its name and
 exact type, and is proved after III.2 in `Prop02.lean`, where Circle 2, Points 9 and
 Intersection 2 (above) moved with it, each keeping its name and type.
 
@@ -870,7 +829,7 @@ the circle on AB. The proved
 Intersection 2 has no user in the published proofs.
 
 26 October 2026: Circle 1 became a theorem, taking the lock from 49 axioms to 48 (#477;
-[the decision entry](decisions/2026-10-26-circle-1-retired.md)). It keeps its name and
+the decision entry). It keeps its name and
 exact type, and is proved after III.2 in `Prop02.lean`, beside Circle 2 and Circle 3. Book
 Zero, III.1, its porism and III.2 had stopped using it that day: where the point within is
 the centre, Book Zero's `between_of_centre_chord` gives the step from Definition I.15,
@@ -884,6 +843,37 @@ From III.7 on, 19 entries use it through their own proofs and the proved rules b
 them, and each cites III.2; an entry before III.2 that used it would cite III.2 too, which
 the check on later citations refuses.
 
+14 November 2026: two rules became theorems, and one rule took their place, taking the lock
+from 44 axioms to 43 (the decision entry).
+System E's Metric 1 is assumed whole, `len_eq_zero_iff`: a length is nothing exactly when its
+two ends are one point. Each of the two keeps its name and exact type.
+
+| Theorem under `Elements.Tacit` | System E label | Derivation and home |
+|---|---|---|
+| `len_self` | Metric 1, its first half | Read off Metric 1 taken whole. Proved in [`Metric.lean`](../Elements/Foundations/Tacit/Metric.lean). |
+| `radius_ne_zero` | none: a rule of our own until 14 November 2026 | Were the centre on its own circle, the circle would be that one point: a point within it (Points 8), joined to the centre and produced (Intersections 5), would meet the circle there, and so lie between the centre and itself, and by Metric 1 the two lengths would be nothing. Proved in `RuleBase.lean`. |
+
+14 November 2026, the same day: two more rules became theorems, and one rule took their
+place, taking the lock from 43 axioms to 42. Three points on one straight line make no
+triangle, `area_eq_zero_of_collinear`: System E's Metric 6 and the first half of its
+Diagram-area 1, said once. Each of the two keeps its name and exact type; the Book Zero lemma
+that said the same, `Elements.area_eq_zero_of_collinear`, stays as a deprecated name for the
+rule (`Elements/Deprecated.lean`).
+
+| Theorem under `Elements.Tacit` | System E label | Derivation and home |
+|---|---|---|
+| `area_degenerate` | Metric 6 | A triangle with a repeated corner has its corners on one straight line: through A and B (Postulate 1), or, when B is A, through A and a point taken apart from it (Points 1). Proved in [`RuleBase.lean`](../Elements/Figure/RuleBase.lean). |
+| `area_eq_zero_of_on_line` | Diagram-area 1, its first half | Read off the one rule; its guard that the first two corners differ is no longer used. Proved in [`Transfer.lean`](../Elements/Foundations/Tacit/Transfer.lean). |
+
+14 November 2026, the same day: Intersections 5 became a theorem, and a weaker rule took its
+place, one for one. A straight line that goes on beyond a point within a circle passes out
+of the circle (`line_leaves_circle`): the rule gives no point beyond B unless one is given,
+which is Postulate 2's work, and not the crossing, which is Intersections 4's.
+
+| Theorem under `Elements.Tacit` | System E label | Derivation and home |
+|---|---|---|
+| `line_circle_beyond` | Intersections 5 | Postulate 2 produces the straight line from C through B beyond B; `line_leaves_circle` gives a point D of it beyond B not within the circle; D is on the circle, or Intersections 4 gives the crossing between B and D; and lengths, with the three orders of three points on a line, put B between that crossing and C. Proved in [`Transfer.lean`](../Elements/Foundations/Tacit/Transfer.lean), before Book Zero, since Book Zero's order lemmas rest on it. |
+
 ## 8. Completion claims
 
 A completion label and its certificate cover the same declarations: the main theorem, its
@@ -896,24 +886,27 @@ generated from `facts.json` and the review records, never written by hand.
 
 ## 9. What the checks show
 
-Each kind of evidence establishes something definite, and leaves something to review. A
-claim on a page, in the README or in release notes says which kind of evidence it rests on.
+Each kind of evidence below establishes something definite, and leaves something to review.
+A claim on a page or in the README says which kind of evidence it rests on. `v1 scan`,
+`v1 reads`, `v1 score` and `v1 tag` read files this public Book I cut does not hold, and none
+of them can pass on this cut alone; [the README](../README.md#release-checks-that-need-the-development-repository)
+says what they need. `v1` has more subcommands than the table names; see [its README](../v1/README.md).
 
 | Evidence | What it establishes | What it leaves to review |
 |---|---|---|
-| Lean accepts the theorem | The formal derivation is accepted by the kernel, under its dependencies. | Whether the statement and its hypotheses express the intended claim. |
-| The kernel replays pass (`scripts/check_kernel.py`) | Every declaration of the compiled `Elements` library, Lean's own included, is accepted again: by Lean's kernel, replayed from nothing (`leanchecker --fresh`), so no declaration reached the compiled files without the kernel's check; and by nanoda, a checker written separately, which admits only the locked axioms and Lean's three, by name. | Only nanoda stands apart from a fault in the code of Lean's kernel: leanchecker runs the same kernel as `lake build`. The axioms nanoda admits are matched by name, so whether each states what the lock records is the lock check's question. Both check Lean's logic, so a fault in the logic itself would pass them both; and they establish nothing about meaning. |
-| No `sorryAx` in the dependency closure | No admitted proof hole remains in that closure. | Whether an assumption or a definition already contains the result (an overlap). |
-| The fidelity check passes | The `--` lines and the enunciation match Heath's text, under the checker's normalization. | Whether the Lean beneath them carries those sentences and follows their argument. |
-| The policy and lock checks pass | Superposition, the Postulate 5 boundary, citation order, axiom placement, forbidden commands and the axioms' exact statements are as recorded. | Whether helpers fill gaps faithfully, and whether a policy captures what it is meant to. |
-| A current review record | A named reviewer read the statement, route, representation and passages at a named commit and recorded them; the fingerprint shows the statements are unchanged since. | It is a reader's judgment; the cold outside reading, which is the independent audit, and the acceptance checklist test it. |
-| The edition review | Commentary, quotations, figures and scope descriptions agree with the reviewed mathematics. | |
-| Regeneration is clean | The pages, certificate and graph match the sources and the generator. | Whether their descriptions of scope and meaning are accurate. |
-| The figure checks pass | The files display, and their letters, palette and strokes meet the structural rules. | Whether the drawn geometry and the case shown agree with the proof. |
-| The numerical model tests (`tests/model/`) | The locked axioms held in the configurations sampled from a standard model of the plane, exactly where coordinates allow, and 15 planted mutations of 14 statements (thirteen rules, assumed or now proved, and the placement that supports superposition) were caught; two of the mutations weaken the same rule, `triple_incidence2`, in different ways. | A proof of consistency: a test can find a counterexample but cannot show there is none, and laws no harness reaches rest on a hand argument. |
-| The hyperbolic check (`tests/model/hyperbolic.py`) | Every axiom but Postulate 5 held in the configurations sampled from the hyperbolic plane, and Postulate 5 failed there. | Non-derivability: numerical tests do not establish that a statement failing there cannot be proved without Postulate 5. |
-| The informal model argument | A reasoned interpretation of each law in the standard plane. | A machine-checked proof. |
-| The formal model ([#73](https://github.com/dodecaplex-co/stoicheia/issues/73): [`model/`](../model/README.md), a Lake package of its own with a pinned Mathlib, built by CI's `formal-model` job) | Lean checks that the ordinary Euclidean plane satisfies every law in this revision's foundations: all <!-- count:axioms -->48<!-- /count --> laws of the lock, generated from the elaborated declarations with the translation checked, each proved in the plane with only Lean's own axioms beneath it, and gathered in `model_exists`, with no hypothesis left. This establishes a model relative to Lean's logical foundations and Mathlib's construction of the real numbers, so the consistency of the axioms is a theorem relative to those. The model holds the lock's hash, so any change to the lock fails its build until the model is brought to it ([MODEL.md](../tests/model/MODEL.md#the-formal-model)). | That every formal statement captures Euclid's intended meaning. Non-derivability: that a statement cannot be proved without Postulate 5 still rests on the numerical hyperbolic check, until a hyperbolic model is built. |
+| Lean accepts the theorem (`lake build`, `lake build Audit`) | The formal derivation in `Elements/` or `Audit/` is accepted by the kernel, under its dependencies. | Whether the statement and its hypotheses express the intended claim. |
+| Release proof, lock, environment audit and kernel replay (`v1 prove`) | Clean-staged builds of `Elements` and `Audit`, `Certificate/ReleaseI.lean` policies, `Certificate/axioms.lock` (including `[vocabulary]`), zero `sorryAx` and zero unlocked axioms across every non-toolchain module of the built environment, and `leanchecker --fresh Elements` kernel replay all pass. | Independence from a fault in Lean's kernel or logic (`leanchecker` runs Lean's kernel); runtime behaviour of arbitrary elaborators during build; mathematical meaning. |
+| No `sorryAx` in anything in the built environment | No admitted proof hole remains in any built project module, including unused declarations and instances. | Whether an assumption or a definition already contains the result (an overlap). |
+| Text, fidelity, name, link and unit agreement (`v1 agree`) | Always stages and rebuilds current sources, verifies Heath's enunciation and `--` proof lines against Lean-resolved `Elements.BookI.Prop<n>` declarations, resolves cited Lean names, checks links/anchors across all Markdown files in the cut outside `v1/`, and verifies recursive Book I unit ownership in `units/units.json`. | Whether the Lean beneath Heath's sentences carries their meaning; `[review]` stamp freshness (`v1 chain`, control E10). |
+| Overlap audit (`lake build Audit`) | Compiled audit lemmas (`Audit.I_4_steps`, `Audit.I_8_angle`, `Audit.superposition_of_I4_I8`, `Audit/Centre.lean`, near misses, retained derivations) compile with their Lean-reported axiom lists pinned. | That no other unexamined overlap exists ([the overlap catalogue](reports/overlaps.md)). |
+| Public cut and leak scan (`v1 cut`, `v1 scan`) | Copies `v1/book-I-include.txt` into a manifest-hashed cut (refusing `.py`/`.sh`, reserved `MANIFEST.tsv`, symlinks/non-regular entries) and scans for plain-text credentials, emails, home paths, private hosts, keyfiles and private names. | Obfuscated, split or encoded secrets, or semantic program behaviour. |
+| Unit reads, score and release gate (`v1 reads`, `v1 score`, `v1 tag`) | Verifies unit gate records and strict 3-way owner settlements against unit dependency read sets, enforces strict multi-family scoring (exact quarters, standing-item shared-gap exemption), and makes the release decision: `v1 tag` runs the release chain, then the release gate on the chain's report, with the owner's word bound to the tree it reads, and adds nothing of its own. | Human/reviewer judgment in unit reviews, whole-book readings, and owner settlements. |
+
+The private development repository (not shipped in this public cut) also holds `nanoda`
+kernel-export checks (`scripts/check_kernel.py`), Python fidelity/citation-sweep and negative
+tests, numerical and hyperbolic model checks (`tests/model/`), and the Mathlib-backed formal
+Euclidean model (`model/`). Its one CI workflow, `verify`, runs none of them: it reads Git
+objects alone and requires the recorded `v1` result of the content a pull request brings.
 
 The certificate describes proof-term dependencies, and nothing more. "This proof uses
 Postulate 5" is a fact about our proof. By itself it establishes neither the consistency of
@@ -935,19 +928,19 @@ rule when an `∃` then stands in positive position. `And` and `Or` keep a posit
 `Not` and the left of an implication reverse it; either side of an `Iff` counts at both.
 Only an `∃` written out, or one those definitions give, is counted: an existence stated
 another way, as `¬ ∀ x, ¬ P x` or by an axiom that is not a proposition, would not be, and
-no axiom in the lock states one so. Any other structure or inductive type is read as a word and never unfolded: what its
-fields or constructors say is not read. So Postulates 1, 2, 3 and 5, the rules that give a
-point (`exists_point` and its kin) and the rules that conclude that two circles, a straight
-line and a circle, or two straight lines meet are construction rules. A rule that concludes
-`Triangle`, which denies that three points lie on one straight line, is not; nor is one
-that assumes an existence only in a hypothesis. Nor is `Tacit.superposition`, and only
-because a structure is a word: it concludes the structure `Superposition.Rule`, whose one
-field assumes a triangle, and a triangle assumed, read through `Collinear`, would put an
-`∃` in positive position.
+no axiom in the lock states one so. Any other structure or inductive type is read as a
+word and never unfolded: what its fields or constructors say is not read. So Postulates 1,
+2, 3 and 5, the rules that give a point (`exists_point` and its kin) and the rules that
+conclude that two circles, a straight line and a circle, or two straight lines meet are
+construction rules. A rule that concludes `Triangle`, which denies that three points lie
+on one straight line, is not; nor is one that assumes an existence only in a hypothesis.
+`Tacit.superposition` is not one: it names the corner laid down only in a premise, and
+concludes an equality of two magnitudes. (On 14 November 2026, as one plain placement, it
+gave that corner and was one; before that it concluded the structure `Superposition.Rule`,
+a word, and was not.)
 
 The certificate computes the list from Lean's statements of the axioms
-(`construction_rules`), and, for each law that I.4's and I.8's derivations cite inside the
-placement, the construction rules beneath that law's proof (`cited_laws`;
-[FIELDS](../Certificate/FIELDS.md)). Like the rest of the certificate, these are facts
-about our proofs' dependencies. A law whose proof uses a construction rule still asserts
-no existence, and citing it draws nothing in the placement (brief 0009, question 4).
+(`construction_rules`; [FIELDS](../Certificate/FIELDS.md)). Like the rest of the
+certificate, it is a fact about our proofs' dependencies. Until 14 November 2026 it also
+gave, for each law that I.4's and I.8's derivations cited inside the placement, the
+construction rules beneath that law's proof (`cited_laws`; brief 0009, question 4).

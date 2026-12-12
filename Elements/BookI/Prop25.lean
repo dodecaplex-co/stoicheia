@@ -46,11 +46,11 @@ theorem Prop25 {A B C D E F : Point} (hABC : Triangle A B C) (hDEF : Triangle D 
     /- I.4 gives the bases equal, the triangles equal and the remaining angles
        equal; only the first is wanted here. -/
     have hBC_EF : ‖B C‖ = ‖E F‖ := (Prop4 hABC hDEF hAB hAC hA).1
-    -- but it is not;
+    -- but it is not; therefore the angle BAC is not equal to the angle EDF.
     /- It is greater, and a magnitude is not equal to one it is greater than
        (`Magnitude.ne_of_lt`). -/
     have hne : ‖B C‖ ≠ ‖E F‖ := fun heq => Magnitude.ne_of_lt h heq.symm
-    -- therefore the angle BAC is not equal to the angle EDF.
+
     exact hne hBC_EF
   -- Neither again is the angle BAC less than the angle EDF;
   have not_less : ¬ ∠ B A C < ∠ E D F := by

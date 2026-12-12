@@ -1,16 +1,29 @@
 # review/I/32.toml
 [statement]
 scope = "full"
-fingerprint = "sha256:32e62ca8384f52dd"
+note = "The sum takes ABC alone. Only the exterior clause takes D beyond C; `Prop32.produced` keeps the proof on that figure."
+fingerprint = "sha256:d36f6f3a42fa9cc0"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument, with one step that he writes with no reason but the figure, and the Lean proves another way: that BAC and ACE are \"the alternate angles\", under \"and AC has fallen upon them\". He reads from the figure that B and E lie on opposite sides of AC. The Lean proves it (`AreParallel.oppositeSidesOf`): E lies on A's side of BC (`Prop32.choose_end`), so were E also on B's side of AC it would lie within the angle BCA, and CE, drawn within that angle, would meet AB (`crossbar`), though the two are parallel. The rest is Euclid's."
+
+[[passage]]
+at = "Let ABC be a triangle, and let one side of it BC be produced to D"
+kind = "given"
+note = "In `Prop32.produced`, D is given with BC already produced beyond C to it (`Between B C D`); the helper names BC by Postulate 1 and puts D on it. The main exterior-angle clause accepts any such D, and the angle-sum clause first obtains one by Book Zero's `produce`."
+
+[[passage]]
+at = "For let CE be drawn through the point C parallel to the straight line AB"
+kind = "helper"
+helper = "Prop32.choose_end"
+note = "I.31 gives a point of the parallel on either side of C. Euclid's figure takes E on A's side of BC; `Prop32.choose_end` picks that one, and cites no proposition."
 
 [[passage]]
 at = "and AC has fallen upon them"
 kind = "helper"
 helper = "AreParallel.oppositeSidesOf"
-note = "Euclid treats BAC and ACE as alternate; `AreParallel.oppositeSidesOf` proves that B and E lie on opposite sides of AC, using the choice of E on A's side of BC by `Prop32.choose_end`."
+note = "Euclid treats BAC and ACE as alternate; `AreParallel.oppositeSidesOf` proves that B and E lie on opposite sides of AC, from the choice of E on A's side of BC that `Prop32.choose_end` made above."
 
 [[passage]]
 at = "therefore the whole angle ACD is equal to the two interior and opposite angles BAC, ABC"
@@ -20,11 +33,20 @@ note = "Euclid adds ACE and ECD to make ACD; `angle_add_of_within` justifies the
 
 [review]
 stage = "full"
-commit = "18e4e614"
-reviewer = "Claude Opus 5.5, independent reader"
-lean = "sha256:fd7240af23c4b9fc"
-run = "card 220, cross-family sign-off: proof by OpenAI Codex, with the Claude Lean bosun's Prop29.alternate and Prop29.exterior substitutions and accompanying rewrite at ab0c30c5, those substitutions read by GPT-6 Astra (Codex) at 570e6fa, final proof read by Claude Opus 5.5; ship XS, reader XS-r-I32-I35, independent re-read at 78fb461d; read-through 02 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), independent re-read at 18e4e614 (reader RT-c1)"
-text = "sha256:4903471436d272af"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:7780972c355ea75d"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:7780972c355ea75d"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+text = "sha256:002a26fac70a363f"
+page = "sha256:af41dcae166b238c"
+lemmas = "sha256:2aa5847575b6d64c"
+unread = []
+verdict = "sha256:8167922e1a5f472c"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

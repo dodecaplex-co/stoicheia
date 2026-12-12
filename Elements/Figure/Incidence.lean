@@ -61,8 +61,8 @@ theorem Tacit.len_lt_of_inside (hA : Centre A α) (hB : OnCircle B α) (h : Insi
   rw [Definition15 hA hP hB] at hlt
   exact hlt
 
-/-- The ends of a finite straight line differ. (Between 1) Coincident endpoints would make a sum
-containing a positive length equal to zero. -/
+/-- The ends of a finite straight line with a point between them differ. (Between 1)
+Coincident endpoints would make a sum containing a positive length equal to zero. -/
 theorem Tacit.ne_of_between_ends (h : Between A B C) : A ≠ C := by
   intro e
   subst C
@@ -84,32 +84,21 @@ theorem Tacit.on_line_of_between (h : Between A B C) (hA : OnLine A L) (hB : OnL
 
 namespace RuleProofs.Order
 
-/-- Distinct endpoints have positive length. -/
-theorem positive_length {A B : Point} (h : A ≠ B) : 0 < ‖A B‖ := by
-  rcases lt_trichotomy 0 ‖A B‖ with hp | hz | hn
-  · exact hp
-  · exact False.elim (h (eq_of_len_eq_zero hz.symm))
-  · exact False.elim (not_lt_zero _ hn)
-
-
 /-- The first part of a segment is less than the whole. -/
 theorem len_lt_left {A B C : Point} (h : Between A B C) : ‖A B‖ < ‖A C‖ := by
   rw [← len_add_of_between h]
-  exact CommonNotion5 (positive_length (ne_of_between (between_symm h)).symm)
-
+  exact CommonNotion5 (RuleProofs.Beyond.pos_of_ne (ne_of_between (between_symm h)).symm)
 
 /-- The last part of a segment is less than the whole. -/
 theorem len_lt_right {A B C : Point} (h : Between A B C) : ‖B C‖ < ‖A C‖ := by
   rw [← len_add_of_between h, add_comm]
-  exact CommonNotion5 (positive_length (ne_of_between h))
-
+  exact CommonNotion5 (RuleProofs.Beyond.pos_of_ne (ne_of_between h))
 
 /-- Reversing this order would give two contradictory strict length inequalities. -/
 theorem not_between_lengths {A B C : Point} (h : Between A B C) :
     ¬ Between B A C := by
   intro h'
   exact lt_irrefl _ (lt_trans (len_lt_right h) (len_lt_right h'))
-
 
 /-- The three collinear orders exclude a length greater than the sum of the other two. -/
 theorem collinear_triangle {A B C : Point} {L : Line}
@@ -122,9 +111,9 @@ theorem collinear_triangle {A B C : Point} {L : Line}
     exact lt_irrefl _ hlt
   · have hsum : ‖B C‖ < ‖A B‖ + ‖B C‖ := by
       rw [add_comm]
-      exact CommonNotion5 (positive_length hAB)
+      exact CommonNotion5 (RuleProofs.Beyond.pos_of_ne hAB)
     exact lt_irrefl _ (lt_trans hlt (lt_trans (len_lt_right h) hsum))
-  · have hsum : ‖A B‖ < ‖A B‖ + ‖B C‖ := CommonNotion5 (positive_length hBC)
+  · have hsum : ‖A B‖ < ‖A B‖ + ‖B C‖ := CommonNotion5 (RuleProofs.Beyond.pos_of_ne hBC)
     exact lt_irrefl _ (lt_trans hlt (lt_trans (len_lt_left h) hsum))
 
 end RuleProofs.Order
@@ -133,7 +122,8 @@ open RuleProofs.Order
 
 /-- If B is between A and C, and D is between A and B, then D is between A and C. (Between 4)
 Length addition and strict comparison exclude the other two orders of A, D and C. -/
-theorem Tacit.between_of_between_left (h₁ : Between A B C) (h₂ : Between A D B) : Between A D C := by
+theorem Tacit.between_of_between_left (h₁ : Between A B C)
+    (h₂ : Between A D B) : Between A D C := by
   obtain ⟨L, hAL, hCL⟩ := Postulate1 A C (ne_of_between_ends h₁)
   have hBL := on_line_of_between_ends h₁ hAL hCL
   have hDL := on_line_of_between_ends h₂ hAL hBL
@@ -147,7 +137,7 @@ theorem Tacit.between_of_between_left (h₁ : Between A B C) (h₂ : Between A D
   · have hsum : ‖D B‖ + ‖B C‖ < ‖A C‖ := by
       rw [← len_add_of_between h₁, ← len_add_of_between h₂, add_assoc,
         add_comm ‖A D‖]
-      exact CommonNotion5 (positive_length (ne_of_between h₂))
+      exact CommonNotion5 (RuleProofs.Beyond.pos_of_ne (ne_of_between h₂))
     exact False.elim (collinear_triangle hDL hBL hCL
       (ne_of_between (between_symm h₂)).symm
       (ne_of_between (between_symm h₁)).symm hDC
@@ -168,7 +158,6 @@ theorem spoke_order_impossible {A B C D : Point}
   rw [len_add_of_between hABD, len_add_of_between hACD] at h₃
   exact lt_irrefl _ h₃
 
-
 /-- The three collinear orders contradict three proposed crossings at one point. -/
 theorem not_between_three_lengths {A B C D : Point}
     (hABC : Between A B C) (hABD : Between A B D) : ¬ Between C B D := by
@@ -182,8 +171,7 @@ theorem not_between_three_lengths {A B C D : Point}
   · exact spoke_order_impossible (between_symm hABC) hCBD hABD hCAD
   · exact spoke_order_impossible hABD hABC (between_symm hCBD) hADC
 
-
-/-- Two nested segments place the shared endpoint between the inner and outer endpoints. -/
+/-- Two nested segments: if B is between A and C, and C is between A and D, then C is between B and D. -/
 theorem between_inner_lengths {A B C D : Point}
     (h₁ : Between A B C) (h₂ : Between A C D) : Between B C D := by
   obtain ⟨L, hA, hC⟩ := Postulate1 A C (ne_of_between_ends h₁)
@@ -205,7 +193,8 @@ end RuleProofs.Order
 
 /-- If B is between A and C, and C is between B and D, then B is between A and D. (Between 5)
 Collinear orders, length comparison and one extension exclude both contrary arrangements. -/
-theorem Tacit.between_of_between_right (h₁ : Between A B C) (h₂ : Between B C D) : Between A B D := by
+theorem Tacit.between_of_between_right (h₁ : Between A B C)
+    (h₂ : Between B C D) : Between A B D := by
   obtain ⟨L, hAL, hCL⟩ := Postulate1 A C (ne_of_between_ends h₁)
   have hBL := on_line_of_between_ends h₁ hAL hCL
   have hDL := on_line_of_between h₂ hBL hCL
@@ -297,8 +286,8 @@ theorem Tacit.exists_point_opposite_side {B : Point} {L : Line} (hB : ¬ OnLine 
   refine ⟨A, ⟨?_, hB, pasch3 (between_symm hBOA) hO⟩, hA⟩
   exact fun hAL => hB (on_line_of_between (between_symm hBOA) hAL hO)
 
-/-- The same, on the side away from B. (Intersections 9) Choose a point opposite B and take the
-common circle point on that point's side. -/
+/-- Two circles that cut, with their centres on L, meet on the side of L away from B. (Intersections
+9) Choose a point P opposite B and take the common circle point on P's side (Intersections 8). -/
 theorem Tacit.circles_meet_opposite_side {α β : Circle} {B C D : Point} {L : Line}
     (h : CirclesMeet α β) (hC : Centre C α) (hD : Centre D β) (hCL : OnLine C L)
     (hDL : OnLine D L) (hB : ¬ OnLine B L) :
@@ -369,8 +358,8 @@ theorem spoke_order_impossible {A B C D : Point}
 end RuleProofs.Separation
 
 /-- If B is between A and C, and also between A and D, then B is not between C and D: C and D
-lie on the same side of B. (Between 7) The three orders obtained from circle crossings each
-contradict length addition. -/
+lie on the same side of B. (Between 7) The three orders of A, C and D on the line
+(`between_cases`) each contradict length addition. -/
 theorem Tacit.not_between_of_between_between (h₁ : Between A B C) (h₂ : Between A B D) :
     ¬ Between C B D := by
   intro hCBD
@@ -398,18 +387,22 @@ end RuleProofs.Pasch
 
 namespace RuleProofs.Sides
 
+/-- Reversing the outer vertices preserves noncollinearity. -/
 theorem not_collinear_cba (h : ¬ Collinear A B C) : ¬ Collinear C B A := by
   rintro ⟨L, hC, hB, hA⟩
   exact h ⟨L, hA, hB, hC⟩
 
+/-- Cyclic permutation preserves noncollinearity. -/
 theorem not_collinear_cab (h : ¬ Collinear A B C) : ¬ Collinear C A B := by
   rintro ⟨L, hC, hA, hB⟩
   exact h ⟨L, hA, hB, hC⟩
 
+/-- Exchanging the last two vertices preserves noncollinearity. -/
 theorem not_collinear_acb (h : ¬ Collinear A B C) : ¬ Collinear A C B := by
   rintro ⟨L, hA, hC, hB⟩
   exact h ⟨L, hA, hB, hC⟩
 
+/-- Exchanging the first two vertices preserves noncollinearity. -/
 theorem not_collinear_bac (h : ¬ Collinear A B C) : ¬ Collinear B A C := by
   rintro ⟨L, hB, hA, hC⟩
   exact h ⟨L, hA, hB, hC⟩

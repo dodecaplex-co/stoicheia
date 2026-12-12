@@ -5,13 +5,24 @@ note = "\"In the same directions\" is stated as B and D lying on one side of AC 
 fingerprint = "sha256:baa852b497ce631e"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument, with one step that he writes with no reason but the figure, and the Lean proves another way: that ABC and BCD are \"the alternate angles\", under \"and BC has fallen upon them\", and so ACB and CBD where he cites I.27. He reads from the figure that A and D lie on opposite sides of BC. The Lean proves it once (`AreParallel.oppositeSidesOf_of_line`): B and D lie on one side of AC, as the statement's \"in the same directions\" says, so were D also on A's side of BC it would lie within the angle ACB, and CD, drawn within that angle, would meet AB (`crossbar`), though the two are parallel. The rest is Euclid's."
+
+[[passage]]
+at = "Let BC be joined"
+kind = "carried"
+note = "The Lean joins BC by Postulate 1, as Euclid does; the next passage, where BC falls on the parallels, says how the Lean uses it."
 
 [[passage]]
 at = "and BC has fallen upon them"
 kind = "helper"
-helper = "AreParallel.oppositeSidesOf"
-note = "Euclid treats ABC and BCD as alternate angles; `AreParallel.oppositeSidesOf` puts A and D on opposite sides of BC. It uses the given parallels and B and D lying on one side of AC, the statement's meaning of joining in the same directions."
+helper = "AreParallel.oppositeSidesOf_of_line"
+note = "Euclid treats ABC and BCD as alternate angles. The Lean uses the joined line BC to put A and D on opposite sides of it, by `AreParallel.oppositeSidesOf_of_line`. If they lay on one side, `crossbar`, with B and D on one side of AC, would make AB and CD meet, contrary to the given parallels."
+
+[[passage]]
+at = "therefore the base AC is equal to the base BD"
+kind = "carried"
+note = "I.4 gives AC equal to BD, equal triangles ABC and DCB, and the remaining angles; the equality of the triangles is not used again."
 
 [[passage]]
 at = "and the triangle ABC is equal to the triangle DCB"
@@ -25,17 +36,32 @@ kind = "grouped"
 note = "I.4, applied under \"therefore the base AC is equal to the base BD\", gives the remaining angles. One step carries both sentences: it takes the pair at C and B, read as ACB and CBD, the only pair Euclid goes on with."
 
 [[passage]]
+at = "AC is parallel to BD. [I. 27]"
+kind = "helper"
+helper = "Prop27.alternate"
+note = "Our I.27 asks for a point of each straight line on either side of BC, so `Prop27.alternate` produces AC beyond C and DB beyond B (Post. 2). `AreParallel.of_parallel` then names the parallels by A, C and B, D again: parallelism belongs to the whole straight lines."
+
+[[passage]]
 at = "And it was also proved equal to it"
 kind = "grouped"
 note = "Euclid recalls that AC equals BD, and concludes. One step carries both sentences: it gives the equality, as proved under \"therefore the base AC is equal to the base BD\", with the parallels that I.27 gives."
 
 [review]
 stage = "full"
-commit = "cfa06ffaf"
-reviewer = "Claude Opus 5.5, independent reader"
-lean = "sha256:b63dee237f87759e"
-run = "proof by OpenAI Codex; read-through 02 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), independent re-read at 969d8382 (reader RT-y10); issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r3; card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482b, at 071dc41c5; card #482, re-read by the other family: read in full by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), reader G2-r482cr, at cfa06ffaf"
-text = "sha256:3cba2fd0be428d94"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:e121cf0f11bdd4f4"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:e121cf0f11bdd4f4"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+text = "sha256:76fe538b1f387cde"
+page = "sha256:1c5bbd53671ffb1b"
+lemmas = "sha256:a8d7ee7a47d9c3eb"
+unread = []
+verdict = "sha256:e28baf103a46544d"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

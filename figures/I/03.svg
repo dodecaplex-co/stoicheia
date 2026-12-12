@@ -16,7 +16,7 @@
       <circle cx="90" cy="160" r="2.6"/><circle cx="350" cy="160" r="2.6"/><circle cx="180" cy="160" r="2.6"/>
       <circle cx="32.1" cy="91.1" r="2.6"/>
       <text x="80" y="182">A</text><text x="352" y="182">B</text><text x="184" y="182">E</text>
-      <text x="16" y="90">D</text><text x="54" y="262">F</text><text x="288" y="52">C</text>
+      <text x="16" y="90">D</text><text x="152" y="246">F</text><text x="288" y="52">C</text>
     </g>
   </g>
 </svg>

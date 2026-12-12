@@ -35,7 +35,7 @@ triangles' corners alone suffices, since two sides never cross (`no_cross`).
    triangle's inside is (`parity_at`); on an elementary line along two triangles, the depth is
    that of a nearby inner point.
 
-Natural numbers count corners, sides, triangles and crossings; they measure nothing.
+Natural numbers count corners, sides, triangles, contours and crossings; they measure nothing.
 -/
 
 namespace Elements.Figures
@@ -52,9 +52,11 @@ variable (R : Apart)
 triangle. -/
 def Bdry (P Q : Point) : Prop := Elem R P Q ∧ mult R (P, Q) = 1
 
+/-- Boundary edges are unchanged when their endpoints are reversed. -/
 theorem bdry_symm {P Q : Point} (h : Bdry R P Q) : Bdry R Q P :=
   ⟨elem_symm R h.1, (mult_of_same R (Or.inr rfl)).symm.trans h.2⟩
 
+/-- An edge with the same endpoints represents the same boundary edge. -/
 theorem bdry_of_same {e e' : Point × Point} (h : Same e e') (he : Bdry R e.1 e.2) :
     Bdry R e'.1 e'.2 :=
   ⟨elem_of_same R h he.1, (mult_of_same R h).symm.trans he.2⟩
@@ -64,7 +66,7 @@ theorem bdry_tri {P Q : Point} (h : Bdry R P Q) :
     ∃ t ∈ R.pieces, InSide (P, Q) t ∧ ∀ t' ∈ R.pieces, InSide (P, Q) t' → t' = t := by
   obtain ⟨-, -, -, ⟨t, ht, hin⟩, -⟩ := h.1
   refine ⟨t, ht, hin, fun t' ht' hin' => Classical.byContradiction fun hne => ?_⟩
-  have := two_le_countP (p := fun t => decide (InSide (P, Q) t)) ht ht' (Ne.symm hne)
+  have := two_le_count_p (p := fun t => decide (InSide (P, Q) t)) ht ht' (Ne.symm hne)
     (decide_eq_true hin) (decide_eq_true hin')
   have h2 := h.2
   unfold mult at h2
@@ -76,7 +78,7 @@ theorem inside_off_elem {t : Point × Point × Point} (ht : t ∈ R.pieces) {X :
     ¬ OnFiniteLine X P Q := by
   obtain ⟨-, -, -, ⟨t', ht', s, hs, hPs, hQs⟩, -⟩ := he
   intro hXPQ
-  exact int_not_on_side R ht ht' hX hs (onFinite_within hPs hQs hXPQ)
+  exact int_not_on_side R ht ht' hX hs (on_finite_within hPs hQs hXPQ)
 
 /-- No inner point of a triangle is on a loop of elementary lines. -/
 theorem inside_off_loop {B : List Point} (hBs : ∀ s ∈ sides B, Elem R s.1 s.2)
@@ -85,9 +87,9 @@ theorem inside_off_loop {B : List Point} (hBs : ∀ s ∈ sides B, Elem R s.1 s.
   rintro ⟨s, hs, hXs⟩
   exact inside_off_elem R ht hX (hBs s hs) hXs
 
-/-- **One status on a closed triangle.** Points within or on a triangle, off a loop of
-elementary lines, are inside it together: join each to an inner point of the triangle, by a
-finite straight line through no corner of the loop, which meets no elementary line. -/
+/-- **One status on a closed triangle.** Points within or on a triangle, off a loop of elementary
+lines, are inside it together: join each to an inner point of the triangle, by a finite straight
+line through no corner of the loop, which meets no elementary line between its ends. -/
 theorem triangle_status {B : List Point} (hB : SimpleLoop B) (hBs : ∀ s ∈ sides B, Elem R s.1 s.2)
     {t : Point × Point × Point} (ht : t ∈ R.pieces) {X X' : Point}
     (hX : OnOrInsideTriangle X t.1 t.2.1 t.2.2) (hX' : OnOrInsideTriangle X' t.1 t.2.1 t.2.2)
@@ -124,6 +126,7 @@ theorem triangle_status {B : List Point} (hB : SimpleLoop B) (hBs : ∀ s ∈ si
 def Adj (t u : Point × Point × Point) : Prop :=
   t ∈ R.pieces ∧ u ∈ R.pieces ∧ ∃ P Q, Elem R P Q ∧ InSide (P, Q) t ∧ InSide (P, Q) u
 
+/-- Adjacency of pieces is symmetric. -/
 theorem adj_symm {t u : Point × Point × Point} (h : Adj R t u) : Adj R u t := by
   obtain ⟨ht, hu, P, Q, he, h1, h2⟩ := h
   exact ⟨hu, ht, P, Q, he, h2, h1⟩
@@ -131,20 +134,25 @@ theorem adj_symm {t u : Point × Point × Point} (h : Adj R t u) : Adj R u t := 
 /-- **Linked triangles**: joined by a chain of triangles, each along one elementary line with
 the next. -/
 inductive Linked (R : Apart) : (Point × Point × Point) → (Point × Point × Point) → Prop
+  /-- A piece is linked to itself. -/
   | refl (t : Point × Point × Point) : Linked R t t
+  /-- Extend a chain of linked pieces by one adjacent piece. -/
   | step {t u v : Point × Point × Point} : Linked R t u → Adj R u v → Linked R t v
 
+/-- Prepend an adjacent piece to a chain of linked pieces. -/
 theorem Linked.head {t u v : Point × Point × Point} (ha : Adj R t u) (h : Linked R u v) :
     Linked R t v := by
   induction h with
   | refl => exact Linked.step (Linked.refl t) ha
   | step _ hb ih => exact Linked.step ih hb
 
+/-- Reverse a chain of linked pieces. -/
 theorem Linked.symm {t u : Point × Point × Point} (h : Linked R t u) : Linked R u t := by
   induction h with
   | refl => exact Linked.refl _
   | step _ ha ih => exact Linked.head R (adj_symm R ha) ih
 
+/-- Join two chains of linked pieces at their common piece. -/
 theorem Linked.trans {t u v : Point × Point × Point} (h₁ : Linked R t u) (h₂ : Linked R u v) :
     Linked R t v := by
   induction h₂ with
@@ -156,7 +164,7 @@ theorem not_same_bdry {P Q : Point} {t u : Point × Point × Point} (ht : t ∈ 
     (hu : u ∈ R.pieces) (hne : t ≠ u) (h1 : InSide (P, Q) t) (h2 : InSide (P, Q) u)
     {e : Point × Point} (he : Bdry R e.1 e.2) : ¬ Same e (P, Q) := by
   intro hs
-  have := two_le_countP (p := fun t => decide (InSide (P, Q) t)) ht hu hne
+  have := two_le_count_p (p := fun t => decide (InSide (P, Q) t)) ht hu hne
     (decide_eq_true h1) (decide_eq_true h2)
   have h := (mult_of_same R hs).symm.trans he.2
   unfold mult at h
@@ -182,7 +190,7 @@ theorem linked_status {B : List Point} (hB : SimpleLoop B) (hBs : ∀ s ∈ side
     obtain ⟨M, -, hM, -⟩ := exists_point_between hPℓ hQℓ he.1 []
     have hMcl : ∀ {w : Point × Point × Point}, InSide (P, Q) w →
         OnOrInsideTriangle M w.1 w.2.1 w.2.2 := fun ⟨s, hs, hPs, hQs⟩ =>
-      closed_of_onSeg hs (onFinite_within hPs hQs (Or.inr (Or.inr hM)))
+      closed_of_onSeg hs (on_finite_within hPs hQs (Or.inr (Or.inr hM)))
     have hMB : ¬ LoopBoundary B M := by
       rintro ⟨s, hs, hMs⟩
       have hmeet := elem_meet R (hBs s hs).1 he (not_same_bdry R hu hv huv h1 h2 (hBs s hs))
@@ -201,6 +209,7 @@ def TCls (t : Point × Point × Point) : (Point × Point × Point) → Prop := f
 def Cls (P Q : Point) : (Point × Point × Point) → Prop :=
   fun u => ∃ t ∈ R.pieces, InSide (P, Q) t ∧ Linked R t u
 
+/-- Reversing an edge leaves its class of incident pieces unchanged. -/
 theorem cls_symm (P Q : Point) : Cls R P Q = Cls R Q P := by
   funext u
   apply propext
@@ -224,12 +233,14 @@ theorem cls_bdry {P Q : Point} {t : Point × Point × Point} (ht : t ∈ R.piece
   · intro hl
     exact ⟨t, ht, hin, hl⟩
 
+/-- Pieces with equal linked classes are linked. -/
 theorem tcls_eq {t u : Point × Point × Point} (h : TCls R t = TCls R u) : Linked R t u := by
   have := congrFun h u
   unfold TCls at this
   rw [this]
   exact Linked.refl u
 
+/-- Linked pieces have equal linked classes. -/
 theorem tcls_of_linked {t u : Point × Point × Point} (h : Linked R t u) :
     TCls R t = TCls R u := by
   funext v
@@ -238,13 +249,13 @@ theorem tcls_of_linked {t u : Point × Point × Point} (h : Linked R t u) :
 
 /-! ## Even degree -/
 
-/-- At a corner, each triangle has two elementary lines along its sides, or none. -/
+/-- At any point, each triangle has an even number of elementary lines along its sides that end there. -/
 theorem tri_count_even (V : Point) {t : Point × Point × Point} (ht : t ∈ R.pieces) :
     ((nub (verts R)).countP fun W => decide (Elem R V W ∧ InSide (V, W) t)) % 2 = 0 := by
   by_cases hon : V ∈ verts R ∧ ∃ s ∈ triSides t, OnSeg V s
   · obtain ⟨hV, s, hs, hVs⟩ := hon
     obtain ⟨W₁, W₂, hne, hiff⟩ := two_at R hV ht hs hVs
-    rw [countP_two (nodup_nub _) hne]
+    rw [count_p_two (nodup_nub _) hne]
     intro z
     rw [decide_eq_true_eq, hiff z]
     constructor
@@ -282,7 +293,7 @@ theorem elem_tri_parity (V W : Point) (k : (Point × Point × Point) → Prop) :
     by_cases hk : TCls R t0 = k
     · have hcount : (R.pieces.countP fun t => decide (TCls R t = k ∧ Elem R V W ∧
           InSide (V, W) t)) = 1 := by
-        have hle1 := countP_le_one (x := t0) (pieces_nodup R)
+        have hle1 := count_p_le_one (x := t0) (pieces_nodup R)
           (p := fun t => decide (TCls R t = k ∧ Elem R V W ∧ InSide (V, W) t))
           (fun z hz hpz => huniq z hz (of_decide_eq_true hpz).2.2)
         have hpos1 : 0 < (R.pieces.countP fun t => decide (TCls R t = k ∧ Elem R V W ∧
@@ -318,7 +329,7 @@ theorem elem_tri_parity (V W : Point) (k : (Point × Point × Point) → Prop) :
       have hl : TCls R t₁ = TCls R t₂ :=
         tcls_of_linked R (Linked.step (Linked.refl t₁) ⟨ht₁, ht₂, V, W, he, hi₁, hi₂⟩)
       by_cases hk : TCls R t₁ = k
-      · rw [countP_two (pieces_nodup R) hne]
+      · rw [count_p_two (pieces_nodup R) hne]
         intro z
         rw [decide_eq_true_eq]
         constructor
@@ -346,15 +357,15 @@ theorem even_degree (V : Point) (k : (Point × Point × Point) → Prop) :
   have h1 : ((nub (verts R)).countP fun W => decide (Bdry R V W ∧ Cls R V W = k)) % 2 =
       ((nub (verts R)).map fun W => (R.pieces.map fun t =>
         if TCls R t = k ∧ Elem R V W ∧ InSide (V, W) t then 1 else 0).sum).sum % 2 := by
-    rw [countP_eq_sum]
+    rw [count_p_eq_sum]
     refine sum_mod_two _ _ _ fun W _ => ?_
-    rw [← countP_eq_sum R.pieces (fun t => TCls R t = k ∧ Elem R V W ∧ InSide (V, W) t)]
+    rw [← count_p_eq_sum R.pieces (fun t => TCls R t = k ∧ Elem R V W ∧ InSide (V, W) t)]
     exact (elem_tri_parity R V W k).symm
   rw [h1, sum_exchange_nat]
   have h3 := sum_mod_two R.pieces (fun t => ((nub (verts R)).map fun W =>
       if TCls R t = k ∧ Elem R V W ∧ InSide (V, W) t then 1 else 0).sum) (fun _ => 0)
     (fun t ht => by
-      rw [← countP_eq_sum (nub (verts R)) (fun W => TCls R t = k ∧ Elem R V W ∧
+      rw [← count_p_eq_sum (nub (verts R)) (fun W => TCls R t = k ∧ Elem R V W ∧
         InSide (V, W) t)]
       by_cases hk : TCls R t = k
       · have := tri_count_even R V ht
@@ -377,17 +388,21 @@ theorem even_degree (V : Point) (k : (Point × Point × Point) → Prop) :
 noncomputable def elems : List (Point × Point) :=
   oneWay ((allPairs (nub (verts R))).filter fun e => decide (Elem R e.1 e.2))
 
+/-- Every enumerated edge satisfies the elementary edge predicate. -/
 theorem elems_elem {e : Point × Point} (he : e ∈ elems R) : Elem R e.1 e.2 := by
-  have := oneWay_sub he
+  have := one_way_sub he
   rw [List.mem_filter, decide_eq_true_eq] at this
   exact this.2
 
+/-- The enumeration contains a representative of every elementary edge. -/
 theorem elems_cover {P Q : Point} (h : Elem R P Q) : ∃ d ∈ elems R, Same (P, Q) d :=
-  oneWay_cover (List.mem_filter.mpr ⟨mem_allPairs.mpr ⟨mem_nub.mpr h.2.1, mem_nub.mpr h.2.2.1⟩,
+  one_way_cover (List.mem_filter.mpr ⟨mem_all_pairs.mpr ⟨mem_nub.mpr h.2.1, mem_nub.mpr h.2.2.1⟩,
     decide_eq_true h⟩)
 
-theorem elems_pairwise : (elems R).Pairwise fun d e => ¬ Same d e := oneWay_pairwise _
+/-- Distinct enumerated edges have different unordered endpoints. -/
+theorem elems_pairwise : (elems R).Pairwise fun d e => ¬ Same d e := one_way_pairwise _
 
+/-- A list with no repeated unordered edge has no repeated edge. -/
 theorem nodup_of_same {l : List (Point × Point)} (h : l.Pairwise fun d e => ¬ Same d e) :
     l.Nodup := by
   refine List.Pairwise.imp ?_ h
@@ -405,6 +420,7 @@ theorem eq_of_same {l : List (Point × Point)} (h : l.Pairwise fun d e => ¬ Sam
   · exact absurd (same_trans hac (same_symm hbc)) h'
   · exact absurd (same_trans hbc (same_symm hac)) h'
 
+/-- Ray crossing depends only on the unordered endpoints of an edge. -/
 theorem crosses_of_same {X Q : Point} {e e' : Point × Point} (h : Same e e') :
     RayCrosses X Q e ↔ RayCrosses X Q e' := by
   rcases h with rfl | rfl
@@ -419,19 +435,19 @@ theorem crosses_of_same {X Q : Point} {e e' : Point × Point} (h : Same e e') :
 through no corner, a side is crossed exactly when one of the elementary lines along it is, and
 then only one. -/
 theorem side_count {t : Point × Point × Point} (ht : t ∈ R.pieces) {s : Point × Point}
-    (hs : s ∈ triSides t) {X Q : Point} {ℓ : Line} (hXℓ : OnLine X ℓ) (hQℓ : OnLine Q ℓ)
-    (hoff : ∀ V ∈ verts R, ¬ OnLine V ℓ) :
+    (hs : s ∈ triSides t) {X Q : Point} {L' : Line} (hXℓ : OnLine X L') (hQℓ : OnLine Q L')
+    (hoff : ∀ V ∈ verts R, ¬ OnLine V L') :
     (if RayCrosses X Q s then 1 else 0) =
       (elems R).countP fun e => decide (Within e s ∧ RayCrosses X Q e) := by
   by_cases hc : RayCrosses X Q s
   · obtain ⟨Y, hYr, hYb⟩ := hc
-    have hYℓ : OnLine Y ℓ := hYr.onLine hXℓ hQℓ
+    have hYℓ : OnLine Y L' := hYr.onLine hXℓ hQℓ
     have hYv : Y ∉ verts R := fun h => hoff Y h hYℓ
-    have hs1 : ¬ OnLine s.1 ℓ := hoff _ (side_ends_mem R ht hs).1
+    have hs1 : ¬ OnLine s.1 L' := hoff _ (side_ends_mem R ht hs).1
     obtain ⟨P, P', he, hw, hPY⟩ := side_elem R ht hs hYb hYv
     obtain ⟨e0, he0, hs0⟩ := elems_cover R he
     rw [ite_eq_left (c := RayCrosses X Q s) ⟨Y, hYr, hYb⟩]
-    have hle := countP_le_one (x := e0) (nodup_of_same (elems_pairwise R))
+    have hle := count_p_le_one (x := e0) (nodup_of_same (elems_pairwise R))
       (p := fun e => decide (Within e s ∧ RayCrosses X Q e)) (by
         intro z hz hpz
         rw [decide_eq_true_eq] at hpz
@@ -473,6 +489,7 @@ theorem within_two_sides {t : Point × Point × Point} (h : Triangle t.1 t.2.1 t
       (LoopFacts.onFiniteLine_onLine hw₂.2 hwL huL)
     exact absurd ⟨N, huN, hvN, hNL ▸ hwL⟩ htri
 
+/-- A nondegenerate edge belongs to at most one side of a triangle. -/
 theorem side_count_one {t : Point × Point × Point} (ht : t ∈ R.pieces) {e : Point × Point}
     (he : e.1 ≠ e.2) :
     (triSides t).countP (fun s => decide (Within e s)) = if InSide e t then 1 else 0 := by
@@ -483,7 +500,7 @@ theorem side_count_one {t : Point × Point × Point} (ht : t ∈ R.pieces) {e : 
     have hnd : (triSides t).Nodup := LoopFacts.sides_nodup (by
       simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or]
       exact ⟨⟨htri.ne₁₂, htri.ne₁₃⟩, htri.ne₂₃, fun h => h, List.nodup_nil⟩)
-    have hle := countP_le_one (x := s0) hnd (p := fun s => decide (Within e s))
+    have hle := count_p_le_one (x := s0) hnd (p := fun s => decide (Within e s))
       (fun z hz hpz => within_two_sides htri he hz hs0 (of_decide_eq_true hpz) hw0)
     have hpos : 0 < (triSides t).countP (fun s => decide (Within e s)) :=
       List.countP_pos_iff.mpr ⟨s0, hs0, decide_eq_true hw0⟩
@@ -492,33 +509,35 @@ theorem side_count_one {t : Point × Point × Point} (ht : t ∈ R.pieces) {e : 
     intro s hs hw
     exact hin ⟨s, hs, of_decide_eq_true hw⟩
 
-theorem crossingCount_tri (t : Point × Point × Point) (X Q : Point) :
+/-- The crossing count of a triangle is the count over its three sides. -/
+theorem crossing_count_tri (t : Point × Point × Point) (X Q : Point) :
     crossingCount [t.1, t.2.1, t.2.2] X Q =
       (triSides t).countP fun s => decide (RayCrosses X Q s) := by
   unfold crossingCount
   rw [List.countP_eq_length_filter]
   rfl
 
-theorem crossingCount_eq (L : List Point) (X Q : Point) :
+/-- The crossing count of a loop is the count over its sides. -/
+theorem crossing_count_eq (L : List Point) (X Q : Point) :
     crossingCount L X Q = (sides L).countP fun s => decide (RayCrosses X Q s) := by
   unfold crossingCount
   rw [List.countP_eq_length_filter]
 
 /-- **The triangles' crossings**: every elementary line counted once for each triangle along
 it. -/
-theorem tri_crossings {X Q : Point} {ℓ : Line} (hXℓ : OnLine X ℓ) (hQℓ : OnLine Q ℓ)
-    (hoff : ∀ V ∈ verts R, ¬ OnLine V ℓ) :
+theorem tri_crossings {X Q : Point} {L' : Line} (hXℓ : OnLine X L') (hQℓ : OnLine Q L')
+    (hoff : ∀ V ∈ verts R, ¬ OnLine V L') :
     (R.pieces.map fun t => crossingCount [t.1, t.2.1, t.2.2] X Q).sum =
       ((elems R).map fun e => mult R e * (if RayCrosses X Q e then 1 else 0)).sum := by
   have h1 : ∀ t ∈ R.pieces, crossingCount [t.1, t.2.1, t.2.2] X Q =
       ((elems R).map fun e => ((triSides t).map fun s =>
         if Within e s ∧ RayCrosses X Q e then 1 else 0).sum).sum := by
     intro t ht
-    rw [crossingCount_tri, countP_eq_sum]
+    rw [crossing_count_tri, count_p_eq_sum]
     rw [List.map_congr_left (fun s hs => side_count R ht hs hXℓ hQℓ hoff)]
     have := sum_exchange_nat (triSides t) (elems R)
       (fun s e => if Within e s ∧ RayCrosses X Q e then 1 else 0)
-    simp only [countP_eq_sum] at this ⊢
+    simp only [count_p_eq_sum] at this ⊢
     exact this
   rw [List.map_congr_left h1, sum_exchange_nat]
   refine congrArg List.sum (List.map_congr_left fun e he => ?_)
@@ -526,15 +545,15 @@ theorem tri_crossings {X Q : Point} {ℓ : Line} (hXℓ : OnLine X ℓ) (hQℓ :
   by_cases hc : RayCrosses X Q e
   · simp only [hc, and_true, ite_true, Nat.mul_one]
     unfold mult
-    rw [countP_eq_sum]
+    rw [count_p_eq_sum]
     refine congrArg List.sum (List.map_congr_left fun t ht => ?_)
-    rw [← countP_eq_sum, side_count_one R ht hne]
+    rw [← count_p_eq_sum, side_count_one R ht hne]
   · simp only [hc, and_false, ite_false, Nat.mul_zero]
     exact sum_eq_zero_of _ _ fun t _ => sum_eq_zero_of _ _ fun s _ => rfl
 
 /-- **The triangles' crossings, modulo two, are the boundary lines'.** -/
-theorem tri_parity {X Q : Point} {ℓ : Line} (hXℓ : OnLine X ℓ) (hQℓ : OnLine Q ℓ)
-    (hoff : ∀ V ∈ verts R, ¬ OnLine V ℓ) :
+theorem tri_parity {X Q : Point} {L' : Line} (hXℓ : OnLine X L') (hQℓ : OnLine Q L')
+    (hoff : ∀ V ∈ verts R, ¬ OnLine V L') :
     (R.pieces.map fun t => crossingCount [t.1, t.2.1, t.2.2] X Q).sum % 2 =
       ((elems R).map fun e => (if Bdry R e.1 e.2 then 1 else 0) *
         (if RayCrosses X Q e then 1 else 0)).sum % 2 := by
@@ -566,8 +585,8 @@ theorem loop_crossings {loops : List (List Point)}
     exact hside L hL s hs
   have h1 : (loops.map fun L => crossingCount L X Q).sum =
       ((loops.flatMap sides).map fun s => if RayCrosses X Q s then 1 else 0).sum := by
-    rw [← countP_eq_sum, List.countP_flatMap]
-    exact congrArg List.sum (List.map_congr_left fun L _ => crossingCount_eq L X Q)
+    rw [← count_p_eq_sum, List.countP_flatMap]
+    exact congrArg List.sum (List.map_congr_left fun L _ => crossing_count_eq L X Q)
   rw [h1, sum_regroup Same (fun s => if RayCrosses X Q s then 1 else 0) (elems R)
     (pairwise_same (elems_pairwise R)) (loops.flatMap sides)
     (fun s hs => elems_cover R (hflat s hs).1)
@@ -578,7 +597,7 @@ theorem loop_crossings {loops : List (List Point)}
   · rw [ite_eq_left hb]
     obtain ⟨L, hL, s, hs, hse⟩ := hcov e.1 e.2 hb
     have hsf : s ∈ loops.flatMap sides := List.mem_flatMap.mpr ⟨L, hL, hs⟩
-    have hle := countP_le_one (x := s) (nodup_of_same hpw)
+    have hle := count_p_le_one (x := s) (nodup_of_same hpw)
       (p := fun x => decide (Same x e)) (fun z hz hpz =>
         eq_of_same hpw hz hsf (of_decide_eq_true hpz) hse)
     have hpos : 0 < (loops.flatMap sides).countP (fun x => decide (Same x e)) :=
@@ -598,17 +617,17 @@ theorem off_sides_not_vert {X : Point} (hX : ∀ t ∈ R.pieces, ∀ s ∈ triSi
   obtain ⟨t, ht, hXt⟩ := List.mem_flatMap.mp hv
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hXt
   rcases hXt with rfl | rfl | rfl
-  · exact hX t ht _ (mem_triSides.mpr (Or.inl rfl)) (Or.inl rfl)
-  · exact hX t ht _ (mem_triSides.mpr (Or.inl rfl)) (Or.inr (Or.inl rfl))
-  · exact hX t ht _ (mem_triSides.mpr (Or.inr (Or.inl rfl))) (Or.inr (Or.inl rfl))
+  · exact hX t ht _ (mem_tri_sides.mpr (Or.inl rfl)) (Or.inl rfl)
+  · exact hX t ht _ (mem_tri_sides.mpr (Or.inl rfl)) (Or.inr (Or.inl rfl))
+  · exact hX t ht _ (mem_tri_sides.mpr (Or.inr (Or.inl rfl))) (Or.inr (Or.inl rfl))
 
 /-- A point within or on a triangle, off its sides, is inside it. -/
 theorem inside_of_closed {t : Point × Point × Point} {X : Point}
     (hXt : OnOrInsideTriangle X t.1 t.2.1 t.2.2) (hX : ∀ s ∈ triSides t, ¬ OnSeg X s) :
     InsideTriangle X t.1 t.2.1 t.2.2 := by
-  have h1 := hX _ (mem_triSides.mpr (Or.inl rfl))
-  have h2 := hX _ (mem_triSides.mpr (Or.inr (Or.inl rfl)))
-  have h3 := hX _ (mem_triSides.mpr (Or.inr (Or.inr rfl)))
+  have h1 := hX _ (mem_tri_sides.mpr (Or.inl rfl))
+  have h2 := hX _ (mem_tri_sides.mpr (Or.inr (Or.inl rfl)))
+  have h3 := hX _ (mem_tri_sides.mpr (Or.inr (Or.inr rfl)))
   rcases hXt with h | h | h | h | h | h | h
   · exact h
   · exact absurd (Or.inr (Or.inr h)) h1
@@ -630,8 +649,8 @@ theorem covers_iff_inside {X : Point} (hX : ∀ t ∈ R.pieces, ∀ s ∈ triSid
 /-- Off every side, along a ray through no corner, a triangle's inside is decided by the
 parity of its crossings. -/
 theorem inside_iff_count {t : Point × Point × Point} (ht : t ∈ R.pieces) {X Q : Point}
-    {ℓ : Line} (hX : ∀ t ∈ R.pieces, ∀ s ∈ triSides t, ¬ OnSeg X s) (hXQ : X ≠ Q)
-    (hXℓ : OnLine X ℓ) (hQℓ : OnLine Q ℓ) (hoff : ∀ V ∈ verts R, ¬ OnLine V ℓ) :
+    {L' : Line} (hX : ∀ t ∈ R.pieces, ∀ s ∈ triSides t, ¬ OnSeg X s) (hXQ : X ≠ Q)
+    (hXℓ : OnLine X L') (hQℓ : OnLine Q L') (hoff : ∀ V ∈ verts R, ¬ OnLine V L') :
     InsideTriangle X t.1 t.2.1 t.2.2 ↔ crossingCount [t.1, t.2.1, t.2.2] X Q % 2 = 1 := by
   obtain ⟨hsimple, hreg⟩ := triangle_region (R.triangle t ht)
   have hXb : ¬ LoopBoundary [t.1, t.2.1, t.2.2] X := fun ⟨s, hs, hXs⟩ => hX t ht s hs hXs
@@ -639,7 +658,7 @@ theorem inside_iff_count {t : Point × Point × Point} (ht : t ∈ R.pieces) {X 
     OutlineFacts.good_of_line hXQ hXℓ hQℓ fun V hV => hoff V (corner_mem R ht (by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hV
       exact hV))
-  rw [← loop_inside_iff hsimple hXb hg]
+  rw [← OutlineFacts.inside_iff hsimple hXb hg]
   constructor
   · intro h
     rcases (hreg X).mpr (Or.inl h) with hb | hi
@@ -665,22 +684,22 @@ theorem parity_at {loops : List (List Point)} (hsimple : ∀ L ∈ loops, Simple
     have hXL : ¬ LoopBoundary L X := by
       rintro ⟨s, hs, hXs⟩
       obtain ⟨-, -, -, ⟨t, ht, s', hs', h1, h2⟩, -⟩ := (hside L hLm s hs).1
-      exact hX t ht s' hs' (onFinite_within h1 h2 hXs)
+      exact hX t ht s' hs' (on_finite_within h1 h2 hXs)
     have hg : GoodRay L X Q := OutlineFacts.good_of_line hXQ hXℓ hQℓ fun V hV => by
       obtain ⟨E, hE⟩ := outgoing_side hV
       exact hoff V (hside L hLm _ hE).1.2.1
-    exact loop_inside_iff (hsimple L hLm) hXL hg
-  have e1 := countP_odd_sum loops (fun L => LoopInside L X) (fun L => crossingCount L X Q) hL
+    exact OutlineFacts.inside_iff (hsimple L hLm) hXL hg
+  have e1 := count_p_odd_sum loops (fun L => LoopInside L X) (fun L => crossingCount L X Q) hL
   rw [loop_crossings R hside hpw hcov X Q] at e1
   rw [← tri_parity R hXℓ hQℓ hoff] at e1
-  have e2 := countP_odd_sum R.pieces (fun t => InsideTriangle X t.1 t.2.1 t.2.2)
+  have e2 := count_p_odd_sum R.pieces (fun t => InsideTriangle X t.1 t.2.1 t.2.2)
     (fun t => crossingCount [t.1, t.2.1, t.2.2] X Q)
     (fun t ht => inside_iff_count R ht hX hXQ hXℓ hQℓ hoff)
   rw [e1, ← e2, covers_iff_inside R hX]
   /- At most one triangle has X inside. -/
   by_cases hex : ∃ t ∈ R.pieces, InsideTriangle X t.1 t.2.1 t.2.2
   · obtain ⟨t, ht, hXt⟩ := hex
-    have hle := countP_le_one (x := t) (pieces_nodup R)
+    have hle := count_p_le_one (x := t) (pieces_nodup R)
       (p := fun u => decide (InsideTriangle X u.1 u.2.1 u.2.2)) (fun u hu hpu =>
         Classical.byContradiction fun hne =>
           apart_ne R ht hu (Ne.symm hne) hXt (of_decide_eq_true hpu))
@@ -701,7 +720,7 @@ theorem covers_of_loop {L : List Point} (hside : ∀ s ∈ sides L, Bdry R s.1 s
     (hX : LoopBoundary L X) : Covers R.pieces X := by
   obtain ⟨s, hs, hXs⟩ := hX
   obtain ⟨-, -, -, ⟨t, ht, s', hs', h1, h2⟩, -⟩ := (hside s hs).1
-  exact ⟨t, ht, closed_of_onSeg hs' (onFinite_within h1 h2 hXs)⟩
+  exact ⟨t, ht, closed_of_onSeg hs' (on_finite_within h1 h2 hXs)⟩
 
 /-- **A contour lies wholly inside or wholly outside another, off it**: all of a contour's sides
 are of one class, and the other contour has one status on the closed triangles of a class. -/
@@ -722,7 +741,7 @@ theorem loop_status {A B : List Point} (hA3 : 3 ≤ A.length)
   have hl : Linked R ta t0 := tcls_eq R (hca.symm.trans ((hk a ha).2.trans
     ((hk _ hE).2.symm.trans hc0)))
   obtain ⟨s', hs', h1, h2⟩ := hina
-  exact linked_status R hB hBs hl hta (closed_of_onSeg hs' (onFinite_within h1 h2 hPa)) hPB
+  exact linked_status R hB hBs hl hta (closed_of_onSeg hs' (on_finite_within h1 h2 hPa)) hPB
     W0 (Or.inl hW0) hW0B
 
 /-- **Every figure given as triangles that lie apart has an outline with exactly its closed

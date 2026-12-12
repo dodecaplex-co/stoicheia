@@ -49,8 +49,6 @@ theorem Prop32 {B D E F : Point} {ABCD : Circle} (hB : OnCircle B ABCD)
   have hEF' : E ≠ F := ne_of_between_ends hEBF
   obtain ⟨L, hE_L, hF_L⟩ := Postulate1 E F hEF'
   have hB_L : OnLine B L := on_line_of_between_ends hEBF hE_L hF_L
-  have onL : ∀ {P : Point}, Collinear E F P → OnLine P L := fun ⟨M, h1, h2, h3⟩ =>
-    (line_unique hEF' h1 h2 hE_L hF_L) ▸ h3
   have off : ∀ {R : Point}, OnCircle R ABCD → R ≠ B → ¬ OnLine R L := fun hR hRB h =>
     (hEF.2 L hE_L hF_L).2 ⟨B, _, hRB.symm, hB_L, hB, h, hR⟩
   have hD_L : ¬ OnLine D L := off hD hBD.symm
@@ -59,7 +57,8 @@ theorem Prop32 {B D E F : Point} {ABCD : Circle} (hB : OnCircle B ABCD)
   -- constructed in the segment BAD, and the angle EBD is equal to the angle constructed in the
   -- segment DCB.
   -- For let BA be drawn from B at right angles to EF,
-  obtain ⟨X, hXD, hX⟩ := BookI.Prop11 hEF' ⟨L, hE_L, hF_L, hB_L⟩ (fun h => hD_L (onL h))
+  obtain ⟨X, hXD, hX⟩ := BookI.Prop11.construction hEF' ⟨L, hE_L, hF_L, hB_L⟩
+    (Triangle.of_line hE_L hF_L hEF' hD_L)
   have hX_L : ¬ OnLine X L := not_on_line_of_same_side (hXD.sameSide hE_L hF_L)
   have hXB : X ≠ B := fun e => hX_L (e ▸ hB_L)
   -- let a point C be taken at random on the circumference BD,
@@ -70,7 +69,7 @@ theorem Prop32 {B D E F : Point} {ABCD : Circle} (hB : OnCircle B ABCD)
   -- the centre of the circle ABCD is on BA. [III. 19]
   obtain ⟨O, hO⟩ := exists_centre ABCD
   have hXBO : Collinear X B O :=
-    Prop19 hB hEF ⟨L, hE_L, hF_L, hB_L⟩ (fun h => hX_L (onL h))
+    Prop19 hB hEF ⟨L, hE_L, hF_L, hB_L⟩ hXD.triangle
       (fun P hP hPB => (angle_symm hXB hPB).trans (hX P hP hPB)) O hO
   -- Therefore BA is a diameter of the circle ABCD;
   obtain ⟨M, hX_M, hB_M, hO_M⟩ := hXBO
@@ -99,8 +98,7 @@ theorem Prop32 {B D E F : Point} {ABCD : Circle} (hB : OnCircle B ABCD)
     -- therefore the angle ADB, being an angle in a semicircle, is right. [III. 31]
     have hADB : ∠ A D B = ∟ := (Prop31 hO hD hA hB hAOB hBAD.ne₂₃.symm hBD.symm).1
     -- Therefore the remaining angles BAD, ABD are equal to one right angle. [I. 32]
-    obtain ⟨P, hADP⟩ := produce hBAD.ne₂₃
-    have h32 := (BookI.Prop32 hBAD hADP).2
+    have h32 := (BookI.Prop32 hBAD).2
     rw [hADB, add_comm (∠ B A D) ∟, add_assoc, add_comm ∟,
       angle_symm hBD.symm hAB] at h32
     have hrem : ∠ B A D + ∠ A B D = ∟ := CommonNotion3 h32 rfl
@@ -115,18 +113,10 @@ theorem Prop32 {B D E F : Point} {ABCD : Circle} (hB : OnCircle B ABCD)
     -- therefore the angle DBF which remains is equal to the angle BAD in the alternate segment
     -- of the circle.
     have hDBF : ∠ D B F = ∠ B A D := CommonNotion3 (by rw [add_comm, ← hsplit, h1]) rfl
-    /- A is on the other side of BD from F, for the straight line BD, within the angle
-       ABF, crosses AF. -/
-    obtain ⟨N, hB_N, hD_N⟩ := Postulate1 B D hBD
-    obtain ⟨Y, hAYF, hY⟩ := crossbar hDF hDA_F
-    obtain ⟨-, -, ⟨N', hB_N', hD_N', hY_N'⟩, -⟩ := hY
-    have hY_N : OnLine Y N := (line_unique hBD hB_N' hD_N' hB_N hD_N) ▸ hY_N'
-    have hF_N : ¬ OnLine F N := fun h =>
-      hD_L ((line_unique hFB.symm hB_N h hB_L hF_L) ▸ hD_N)
+    /- BD lies within the angle ABF, so it separates A from F. -/
     have hAF : OppositeSidesOf A F B D :=
-      OppositeSidesOf.of_line hBD hB_N hD_N
-        ⟨(Prop2.triangle hB hD hA hBD hBAD.ne₂₃.symm hAB.symm).off_line hB_N hD_N,
-          hF_N, pasch3 hAYF hY_N⟩
+      oppositeSidesOf_of_not_sameSideOf hBAD.acb (sameSideOf_self hDA_F.triangle.acb)
+        (WithinAngle.not_sameSideOf ⟨hDF, hDA_F⟩)
     refine ⟨fun A' hA' hA'F => ?_, fun C hC hCF => ?_⟩
     · /- Any angle in that segment is the angle BAD [III. 21]. -/
       rw [angle_symm hFB hBD.symm, hDBF,
@@ -136,8 +126,8 @@ theorem Prop32 {B D E F : Point} {ABCD : Circle} (hB : OnCircle B ABCD)
     have h22 := (Prop22 hA hB hC hD (hCF.trans_opposite hAF.symm).symm).2
     -- But the angles DBF, DBE are also equal to two right angles;
     have h13 : ∠ F B D + ∠ D B E = ∟ + ∟ :=
-      BookI.Prop13 (between_symm hEBF) (fun ⟨K, hF_K, hE_K, hD_K⟩ =>
-        hD_L ((line_unique (ne_of_between_ends hEBF).symm hF_K hE_K hF_L hE_L) ▸ hD_K))
+      BookI.Prop13 (between_symm hEBF)
+        (Triangle.of_line hF_L hE_L (ne_of_between_ends hEBF).symm hD_L)
     -- therefore the angles DBF, DBE are equal to the angles BAD, BCD,
     rw [angle_symm hFB hBD.symm, ← h22] at h13
     -- of which the angle BAD was proved equal to the angle DBF;
@@ -149,9 +139,6 @@ theorem Prop32 {B D E F : Point} {ABCD : Circle} (hB : OnCircle B ABCD)
     rw [angle_symm hEB hBD.symm]
     exact CommonNotion3 h13 rfl
   -- Therefore etc.
-  have hEF_BD : OppositeSidesOf E F B D :=
-    (OppositeSidesOf.of_between (Triangle.of_line hB_L hE_L (ne_of_between hEBF).symm hD_L).cab
-      hEBF).swap
   by_cases hDA : D = A
   · /- When D is A, BD is the diameter: both segments are semicircles, and every angle
        in them is right by III.31, as are the angles FBD, EBD. -/
@@ -165,26 +152,22 @@ theorem Prop32 {B D E F : Point} {ABCD : Circle} (hB : OnCircle B ABCD)
     · have hT := hCF.triangle
       rw [angle_symm (ne_of_between hEBF) hBD.symm, hright hE_L (ne_of_between hEBF)]
       exact ((Prop31 hO hC hD hB hAOB hT.ne₂₃.symm hT.ne₁₃.symm).1).symm
-  · have hDBA : ¬ OnLine D M := fun h =>
-      (Prop2.triangle hD hB hA hBD.symm hAB.symm hDA) ⟨M, h, hB_M, hA_M⟩
-    have hA_L : ¬ OnLine A L := off hA hAB
-    have hEF_BA : OppositeSidesOf E F B A :=
-      (OppositeSidesOf.of_between (Triangle.of_line hB_L hE_L (ne_of_between hEBF).symm hA_L).cab
-        hEBF).swap
+  · /- Away from A, D lies on one side of BA. On E's side, exchange E and F. -/
+    have hBAD : Triangle B A D := Prop2.triangle hB hA hD hAB.symm (Ne.symm hDA) hBD
+    have hBAF : Triangle B A F :=
+      (Triangle.of_line hB_L hF_L (ne_of_between (between_symm hEBF)).symm (off hA hAB)).acb
     by_cases hs : SameSideOf D F B A
     · exact key hEBF hE_L hF_L hs
     · have hDF : OppositeSidesOf D F B A :=
-        OppositeSidesOf.of_line hAB.symm hB_M hA_M
-          ⟨hDBA, fun h => hEF_BA.2 M hB_M hA_M |>.2.1 h,
-            fun h => hs (SameSideOf.of_line hAB.symm hB_M hA_M h)⟩
+        oppositeSidesOf_of_not_sameSideOf hBAD (sameSideOf_self hBAF) hs
       obtain ⟨k₁, k₂⟩ := key (between_symm hEBF) hF_L hE_L
-        (OppositeSidesOf.sameSideOf hDF.symm hEF_BA.symm)
+        (hDF.symm.sameSideOf_of_between (between_symm hEBF)).symm
       refine ⟨fun A' hA' hA'F => ?_, fun C hC hCF => ?_⟩
       · have hT := hA'F.triangle
-        rw [k₂ A' hA' (OppositeSidesOf.sameSideOf hA'F.symm hEF_BD.symm)]
+        rw [k₂ A' hA' (hA'F.symm.sameSideOf_of_between (between_symm hEBF)).symm]
         exact angle_symm hT.ne₂₃ hT.ne₁₃
       · have hT := hCF.triangle
-        rw [k₁ C hC (hCF.trans_opposite hEF_BD.symm)]
+        rw [k₁ C hC (hCF.symm.oppositeSidesOf_of_between hEBF).symm]
         exact angle_symm hT.ne₁₃ hT.ne₂₃
   -- Q. E. D.
 

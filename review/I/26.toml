@@ -1,8 +1,9 @@
 # review/I/26.toml
 # Euclid's second case, a side subtending one of the equal angles, is stated as AB
-# to DE; AC to DF is the same theorem with B and C exchanged.
+# to DE; AC to DF is the same theorem with B and C, and E and F, exchanged.
 [statement]
 scope = "full"
+note = "The subtending side is stated as Euclid takes it, AB to DE; AC to DF is the same theorem with B and C, and E and F, exchanged."
 fingerprint = "sha256:1cb4527204d38cee"
 
 [route]
@@ -12,7 +13,7 @@ kind = "euclid"
 at = "Let AB be greater, and let BG be made equal to DE"
 kind = "helper"
 helper = "Prop3"
-note = "Euclid cuts BG equal to DE; Heath gives no reference for the cut. The Lean uses I.3, which also puts G between B and A. The formal proof does not need Euclid's join of GC: GC is named by its ends, as a side of the triangle GBC, so nothing is drawn for it and Postulate 1 is not called."
+note = "Euclid cuts BG equal to DE; Heath gives no reference for the cut, and at the same words in I.11, I.16 and I.18 he gives I.3 (vol. 1, pp. 269, 279, 283): it is Euclid's means. The Lean uses I.3, which also puts G between B and A. The Lean names AB to place G on it and C off it, then joins GC by Postulate 1, as Euclid does; its incidences put B off GC and give GBC for I.4."
 
 [[passage]]
 at = "therefore the base GC is equal to the base DF"
@@ -34,19 +35,19 @@ note = "I.4, applied under \"therefore the base GC is equal to the base DF\", gi
 [[passage]]
 at = "the less to the greater"
 kind = "helper"
-helper = "angle_lt_of_between"
-note = "Euclid reads BCG as a part of BCA. Since G lies between B and A, `angle_lt_of_between` proves that BCG is less than BCA by adding the two parts and applying Common Notion 5."
+helper = "angle_lt_of_between_left"
+note = "Euclid reads BCG as a part of BCA. Since G lies between B and A, `angle_lt_of_between_left` proves that BCG is less than BCA by adding the two parts and applying Common Notion 5."
 
 [[passage]]
 at = "Therefore AB is not unequal to DE"
 kind = "case"
-note = "Euclid supposes AB greater than DE; the Lean proves his argument once over any letters and applies it again with the triangles exchanged to rule out DE greater than AB. The Lean concludes that AB equals DE by `Tacit.lt_trichotomy`, a tacit rule of magnitude, which we assume (System E §3.5): of two unequal lengths, one is greater."
+note = "Euclid supposes AB greater than DE; the Lean proves his argument once over any letters and applies it again with the triangles exchanged to rule out DE greater than AB. The Lean divides the cases where Euclid does, at \"one of them is greater\", by `Tacit.lt_trichotomy`, a tacit rule of magnitude, which we assume (System E §3.5): of two unequal lengths, one is greater; here only equality is left, and AB equals DE."
 
 [[passage]]
 at = "Let BC be greater, if possible, and let BH be made equal to EF"
 kind = "helper"
 helper = "Prop3"
-note = "Euclid cuts BH equal to EF, as he cut BG, and the Lean again uses I.3, which also puts H between B and C. Like GC above, AH is named by its ends, as a side of the triangle ABH, and Euclid's join of AH is not needed by the formal proof."
+note = "Euclid cuts BH equal to EF, as he cut BG, and the Lean again uses I.3, which also puts H between B and C. Like GC above, AH is joined by Postulate 1, as Euclid joins it; its incidences put B and C off AH, giving ABH for I.4 and AHC for I.16."
 
 [[passage]]
 at = "therefore the base AH is equal to the base DF"
@@ -68,7 +69,12 @@ note = "I.4, applied under \"therefore the base AH is equal to the base DF\", gi
 [[passage]]
 at = "Therefore BC is not unequal to EF"
 kind = "case"
-note = "Euclid supposes BC greater than EF; the Lean proves his argument once over any letters and applies it again with the triangles exchanged to rule out EF greater than BC. The Lean concludes that BC equals EF by the same rule, `Tacit.lt_trichotomy`."
+note = "Euclid supposes BC greater than EF; the Lean proves his argument once over any letters and applies it again with the triangles exchanged to rule out EF greater than BC. The Lean divides the cases where Euclid does, by the same rule, `Tacit.lt_trichotomy`; here only equality is left, and BC equals EF."
+
+[[passage]]
+at = "therefore the base AC is equal to the base DF, the triangle ABC equal to the triangle DEF"
+kind = "carried"
+note = "I.4 gives AC equal to DF, equal triangles ABC and DEF, and the remaining angles; the equality of the triangles is not used again."
 
 [[passage]]
 at = "the triangle ABC equal to the triangle DEF"
@@ -79,15 +85,24 @@ unused = ["this"]
 [figure]
 some_cases = true
 case = "AB supposed greater than DE, with G between B and A, and separately BC supposed greater than EF, with H between B and C; both suppositions appear on one triangle, as in Heath's figure"
-note = "Like Heath's, this figure draws Euclid's impossible suppositions. BG is drawn shorter than DE and BH shorter than EF, although Euclid cuts off BG equal to DE and BH equal to EF. It does not draw DE greater than AB or EF greater than BC, which the Lean rules out by exchanging the triangles."
+note = "Like Heath's, this figure draws Euclid's impossible suppositions. BG is drawn shorter than DE and BH shorter than EF, although Euclid cuts off BG equal to DE and BH equal to EF. It does not draw DE greater than AB or EF greater than BC, which the Lean rules out by exchanging the triangles. The two triangles are drawn equal. The heavier strokes mark only the first case's remaining sides (AB, AC and DE, DF), when the given equal sides BC and EF adjoin the equal angles, not the second case's remaining sides (BC, EF and AC, DF)."
 
 [review]
 stage = "full"
-commit = "71bbe678a"
-reviewer = "Claude Opus 5.5, independent reader"
-lean = "sha256:1eb8be02f0e30805"
-run = "card 220, cross-family sign-off: proof by OpenAI Codex, read by Claude Opus 5.5; ship XS, reader XS-r-I26-I30, independent re-read at 6e0cdd27; read-through 02 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), independent re-read at 18e4e614 (reader RT-c1); issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r3; card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482b, at 071dc41c5; card #482, the coordinator's ruling on joins (28 October 2026): read in full by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), reader G2-r482k, at a6253fb01; card #34, ship AC: the figure drawn for some of its cases (read-through 02, M6), written by Claude, read in full by GPT-6 Astra (Codex), reader AC-b3text-r1, at 88b85c36c; card #220's rule kept, ship AC: read in full by Claude Opus 5.5, reader AC-b3text-r2, of the family that did not write the proof, at ce832300d; cards #763 to #769, ship AC: read-through 02's items mended, written by Claude, read in full by Claude Opus 5.5, an independent reader who wrote none of it, reader AC-rdI-r1, at 6552a1440; fix round 1, ship AC: read by Claude Opus 5.5, an independent reader who wrote none of it, reader AC-rdI-r2, at 71bbe678a."
-text = "sha256:22480bf587fbf3ef"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:3413517feb689644"
+gate = "claude 100 CLEAR (cut at 6b955ead); astra 100 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:3413517feb689644"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 100 CLEAR; astra 100 CLEAR."
+text = "sha256:b4b5f06b1d4630fa"
+page = "sha256:3dad2c2ec7570c34"
+lemmas = "sha256:a2ffec3d5bc1f945"
+unread = []
+verdict = "sha256:5c5bdf5871010828"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

@@ -1,48 +1,71 @@
 # review/I/30.toml
-# `hC : ¬ Collinear A B C` says only that AB and CD are two straight lines, which
-# Euclid's words presuppose.
+# `hC : ¬ Collinear A B C` says that C is off AB. Euclid's words presuppose two
+# straight lines, and of two straight lines a point of one is off the other.
 [statement]
 scope = "full"
-fingerprint = "sha256:ac0ec095401a8c5e"
-note = "The theorem also covers the added cases where EF lies outside AB and CD."
+fingerprint = "sha256:6dcd61e128459702"
+note = "C is off AB, as two different straight lines allow (`Prop30.parallel`); EF may lie outside. `Prop30.unique` proves Playfair's axiom, I.30's logical equivalent."
+companions = ["I.30 unique"]
 
 [route]
 kind = "modified"
-note = "Euclid's angle chase, with a parallel-uniqueness argument for the added cases."
+note = "Euclid's argument, with two changes: the Lean runs it inside the supposition that AB and CD meet, and it proves by Pasch 3 that the angles AGK, GKD are alternate, where Euclid reads it from his figure. Euclid takes a straight line GK falling on all three and shows AB parallel to CD directly. The statement gives no such straight line, and EF may lie outside. So the Lean supposes AB and CD to meet at a point P, takes the straight line that then falls on all three, with CD in the middle where Euclid's figure has EF, and runs Euclid's chase on it once, by I.29, Common Notion 1 and I.27; the parallelism it yields contradicts the meeting. Where Euclid writes that the angles AGK, GKD are alternate (\"and they are alternate\"), reading it from his figure, the Lean proves it by Pasch 3 (`Tacit.pasch3`): A, beyond G from B, is on the other side of GK from B, and so from D, on B's side (`SameSideOf.oppositeSidesOf_of_between`). Pasch 3 is proved by a construction Euclid does not make: it takes another point of GK, joins it to A and to B, and shows that were A and B on one side, each of two angles there would be greater than the other (`Tacit.triple_incidence1`)."
 
 [[passage]]
 at = "I say that AB is also parallel to CD"
-kind = "case"
-note = "Euclid's GK crosses EF, as in his figure. When EF lies outside AB and CD, a straight line GH from AB to EF meets CD at K, by `Prop30.unique` (from I.29), and the Lean runs Euclid's chase on it, by I.29, Common Notion 1 and I.27, with CD or AB in the middle."
+kind = "different"
+note = "<a id='unique'></a>Euclid proves it directly. The Lean reads Definition I.23, parallels are straight lines that do not meet, and supposes AB and CD to meet at a point P; Euclid's sentences then stand inside that supposition, and their conclusion contradicts it. The companion `Prop30.unique`, which this proof does not use, proves its logical equivalent from I.29 and Common Notion 3: two straight lines through one point, each parallel to a third, are one straight line. Each makes, with a straight line drawn from the point to the third, interior angles on one side equal to two right angles (I.29); Common Notion 3 takes away the angle at the third straight line, which both share, and leaves their angles at the point equal, so the two lie along one ray from the point (`onRay_of_angle_eq`) and are one straight line."
 
 [[passage]]
 at = "For let the straight line GK fall upon them"
 kind = "helper"
-helper = "OppositeSides.exists_between"
-note = "Euclid reads from his figure that GK meets EF at H, between G and K; `OppositeSides.exists_between` supplies this point when EF separates G and K. The Lean chooses A, B, C, D, E and F afresh on the given straight lines, since the conclusion concerns whole lines: it takes F on EF off GK and produces FH to E, putting E and F on opposite sides of GK, uses `Prop30.point_on_side` to put A on AB on E's side and D on CD on F's side of GK, then produces AG to B and DK to C."
+helper = "Prop30.transversal_of_meet"
+note = "Euclid's figure has a straight line falling on all three. `Prop30.transversal_of_meet`, which cites no proposition, finds one from the supposed meeting: H on EF, G on AB across CD from H, and K on CD between G and H. So CD is in the middle, where Euclid's figure has EF, and `collinear_of_between` names the straight line GK through G, K and H. The Lean then chooses A, B, C, D and F afresh on the given straight lines, since the conclusion concerns whole lines: F on EF off GK, B and D on F's side of GK by `exists_point_on_line_same_side`, and A and C beyond G and K."
+
+[[passage]]
+at = "the angle AGK is equal to the angle GHF"
+kind = "helper"
+helper = "Prop29.alternate"
+note = "With K between G and H, the angle AGK is the angle AGH (`angle_onRay_right`), and I.29 makes it equal to its alternate angle GHF (`Prop29.alternate`): B is on F's side of GK and A beyond G from B, so A and F are on opposite sides."
+
+[[passage]]
+at = "the angle GHF is equal to the angle GKD"
+kind = "helper"
+helper = "Prop29.exterior"
+note = "In Euclid's figure GHF is the exterior angle and GKD the interior and opposite one. With CD in the middle the names change places: GKD is exterior and GHF, which is KHF, interior and opposite. It is the same clause of I.29 (`Prop29.exterior`)."
 
 [[passage]]
 at = "and they are alternate"
 kind = "helper"
-helper = "SameSideOf.trans_opposite"
-note = "Euclid reads the angles AGK and GKD as alternate. `SameSideOf.trans_opposite` puts A and D on opposite sides of GK from the constructed facts that A and F lie on opposite sides of GK and D is on F's side of GK."
+helper = "SameSideOf.oppositeSidesOf_of_between"
+note = "Euclid writes that the angles AGK and GKD are alternate, reading it from his figure. B and D, each on F's side of GK, are on one side of it (`same_side_trans`, with `same_side_symm`, which Book Zero proves by describing two circles), and A is beyond G from B, so `SameSideOf.oppositeSidesOf_of_between` puts A and D on opposite sides of GK, by Pasch 3, as the route note says."
 
 [[passage]]
 at = "Therefore AB is parallel to CD"
 kind = "helper"
 helper = "Prop27"
-note = "Euclid concludes parallelism from the equal alternate angles; the Lean applies I.27 (`Prop27`), for which Heath gives no reference here."
+note = "Euclid concludes parallelism from the equal alternate angles; the Lean applies I.27 (`Prop27`), for which Heath gives no reference here. Parallels do not meet, though P is on both: that ends the supposition."
 
 [figure]
 case = "EF between AB and CD, so that GK crosses it, as in Heath's figure"
+note = "This is Euclid's figure. The Lean takes the lines in another order, CD in the middle, on the figure of a supposed meeting of AB and CD, which cannot be drawn with the three straight lines parallel; the commentary tells why."
 
 [review]
 stage = "full"
-reviewer = "Claude Opus 5.5, independent reader"
-lean = "sha256:6ec4de86c8dc33b2"
-run = "card 220, cross-family sign-off: proof by OpenAI Codex, read by Claude Opus 5.5; ship XS, reader XS-r-I26-I30, independent re-read at 6e0cdd27; read-through 02 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y4); card #302, ship BI: the extra cases by Euclid's own argument, read in full by Claude Opus 5.5, reader BI-r302, at 63d29c561; I.30's route summary names the added cases: read by GPT-6 Astra (Codex), source reader, and by GPT-6 Astra (Codex), cold mathematical gate, independent readers, on 11 November 2026, at a commit whose files were byte-identical to main's b34df2274feb in every file it was given, except this change's own"
-text = "sha256:fb2410e47d3ead3b"
-commit = "15f4906b58f7b1178bc642975fcd6d0f676f0425"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:9f8ec105d8c79fed"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 98 CLEAR; astra 98 CLEAR."
+text = "sha256:32efa227c02ded7c"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:9f8ec105d8c79fed"
+gate = "claude 98 CLEAR (cut at 6b955ead); astra 98 CLEAR (cut at 6b955ead)"
+page = "sha256:492525fe79482ea0"
+lemmas = "sha256:7a6c767f8f8ff088"
+unread = []
+verdict = "sha256:ed960eded0751f88"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

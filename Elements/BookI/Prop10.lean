@@ -10,8 +10,9 @@ Euclid's text, in Heath's translation: [`heath/I/10.md`](../../heath/I/10.md).
 Below, each of Euclid's sentences is a `--` comment, followed by the Lean that
 carries it out.
 
-Euclid never says why the bisector CD meets AB between A and B. I.9 says
-that it falls within the angle ACB, and `crossbar` (Book Zero) does the rest.
+Euclid never says why the bisector CD meets AB between A and B. Our statement of
+I.9 (`Prop9`) says that the bisector falls within the angle ACB, which Euclid's I.9
+leaves to the figure, and `crossbar` (Book Zero) does the rest.
 -/
 
 namespace Elements.BookI
@@ -27,9 +28,9 @@ theorem Prop10 {A B : Point} (hAB : A ≠ B) :
   obtain ⟨L, hA_L, hB_L⟩ := Postulate1 A B hAB
   -- Thus it is required to bisect the finite straight line AB.
   -- Let the equilateral triangle ABC be constructed on it, [I. 1]
-  /- No side of AB matters here, so I.1 is given a point of AB itself, A,
-     as the point whose side the triangle is to be on. -/
-  obtain ⟨C, ⟨hABC, -, hBC_CA⟩, -⟩ := Prop1 A B hAB A
+  /- No side of AB matters here, so no side is named: I.1 gives the
+     triangle on AB alone. -/
+  obtain ⟨C, ⟨hABC, -, hBC_CA⟩⟩ := Prop1 A B hAB
   have hC_L : ¬ OnLine C L := hABC.off_line hA_L hB_L
   -- and let the angle ACB be bisected by the straight line CD; [I. 9]
   /- I.9 bisects the angle ACB by a straight line CF, with F within the

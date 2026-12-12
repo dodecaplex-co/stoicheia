@@ -34,9 +34,7 @@ theorem Prop6 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C B
   -- I say that the rectangle contained by AD, DB together with the square on CB is equal to
   -- the square on CD.
   -- For let the square CEFD be described on CD, [I. 46]
-  obtain ⟨X, hX, -⟩ := exists_off_line hCD []
-  obtain ⟨E, F, hsq, hE, hF⟩ := BookI.Prop46 hCD hX
-  obtain ⟨hp, hCEFD⟩ := Square.described hsq hE hF
+  obtain ⟨E, F, hsq, hp, hCEFD⟩ := Square.on hCD
   -- and let DE be joined;
   -- through the point B let BG be drawn parallel to either EC or DF,
   -- through the point H let KM be drawn parallel to either AB or EF,
@@ -60,7 +58,7 @@ theorem Prop6 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C B
       ⟨KM, hK_KM, hL_KM, hL_KM, hH_KM⟩ ⟨AB, hA_AB, hC_AB, hC_AB, hB_AB⟩
   -- But CH is equal to HF. [I. 43]
   have h43 : quadArea B C L H = quadArea M H G F :=
-    BookI.Prop43 hDCEF hDHE hDBC hCLE hEGF hFMD hDBHM hHLEG
+    BookI.Prop43.special hDCEF hDHE hDBC hCLE hEGF hFMD hDBHM hHLEG
   -- Therefore AL is also equal to HF.
   have hAL_HF : quadArea K A C L = quadArea M H G F := by
     rw [h36, quadArea_reverse L H B C, hBCLH.rotate.quadArea_rotate, hBCLH.quadArea_rotate]

@@ -3,11 +3,12 @@ import Elements.Foundations.Tacit.Transfer
 /-!
 # Book Zero: elementary incidence and separation
 
-These rules keep their original names and statements from System E. Their proofs use
-point construction, Pasch 2, angle addition and circle crossings. Lengths then build on
-the proved separation of distinct endpoints, without assuming it: a circle drawn about
-one end through the other has a radius, and a radius is not nothing, by a rule of our
-own (`Tacit.radius_ne_zero`).
+These rules were once assumptions. Each but `Tacit.radius_ne_zero` states the System E rule named beside it,
+or a part or a weaker form of it. Their proofs use Postulates 1, 2 and 3, Definition 15, point construction,
+Pasch 2, angle addition and circle crossings. Lengths build on Metric 1 (`Tacit.len_eq_zero_iff`): a length
+is nothing exactly when its two ends are one point. From it follows `Tacit.radius_ne_zero`, once a rule of
+our own. Metric 6, that a triangle with a repeated corner has no area, is taken into the one rule for three
+points on a straight line (`Tacit.area_eq_zero_of_collinear`), from which `Tacit.area_degenerate` is proved.
 -/
 
 namespace Elements
@@ -28,15 +29,28 @@ theorem right_eq_zero_of_add_eq_zero {k : Kind} {a b : Magnitude k}
     rw [h] at ha
     exact False.elim (not_lt_zero a ha)
 
-/-- The first and middle points of an order differ: were they one point, Between 1 would
-deny the order itself. -/
-theorem ne_first (h : Between A B C) : A ≠ B := by
-  intro e
-  subst B
-  exact not_between_of_between h h
+/-- A circle's radius is not nothing, from Metric 1. Were the centre on its own circle, the
+circle would be that one point: a point within it (Points 8), joined to the centre and
+produced (Intersections 5), would meet the circle there, and so lie between the centre and
+itself, and the two lengths would be nothing. -/
+theorem _root_.Elements.Tacit.radius_ne_zero (hA : Centre A α) (hB : OnCircle B α) :
+    ‖A B‖ ≠ 0 := by
+  intro h0
+  have hAB : A = B := (len_eq_zero_iff A B).1 h0
+  subst hAB
+  obtain ⟨O, hO, havoid⟩ := exists_point_inside_circle α [A]
+  have hOA : O ≠ A := fun e => havoid (e ▸ List.mem_singleton_self A)
+  obtain ⟨L, hOL, hAL⟩ := Postulate1 O A hOA
+  obtain ⟨P, hP, _, hPOA⟩ := line_circle_beyond hO hOL hAL hOA.symm
+  have hAP : ‖A P‖ = 0 := (Definition15 hA hP hB).trans h0
+  have hPA : P = A := ((len_eq_zero_iff A P).1 hAP).symm
+  subst hPA
+  have hsum := len_add_of_between hPOA
+  rw [len_self] at hsum
+  exact hOA ((len_eq_zero_iff O P).1 (right_eq_zero_of_add_eq_zero hsum))
 
-/-- A circle's radius is not nothing: the radius rule (`Tacit.radius_ne_zero`), a rule of our
-own. Every positive length in Book Zero comes through this lemma. -/
+/-- A circle's radius is not nothing (`Tacit.radius_ne_zero`, above). `length_pos`, below, comes
+through it; `len_pos` reads a positive length off Metric 1 directly. -/
 theorem radius_ne_zero (hA : Centre A α) (hB : OnCircle B α) : ‖A B‖ ≠ 0 :=
   Tacit.radius_ne_zero hA hB
 
@@ -67,10 +81,10 @@ theorem Tacit.centre_inside (hA : Centre A α) : InsideCircle A α := by
     RuleProofs.Circle.radius_ne_zero hA hon (len_self A)
   obtain ⟨Q, hQ, _, hOQA⟩ := line_circle_between hO hOL ⟨hnot, hnoton⟩ hAL
   have h₁ := CommonNotion5 (a := ‖O A‖)
-    (RuleProofs.Circle.length_pos (RuleProofs.Circle.ne_first hPOA))
+    (RuleProofs.Circle.length_pos (RuleProofs.Beyond.first_ne hPOA))
   rw [add_comm ‖O A‖ ‖P O‖, len_add_of_between hPOA] at h₁
   have h₂ := CommonNotion5 (a := ‖Q A‖)
-    (RuleProofs.Circle.length_pos (RuleProofs.Circle.ne_first hOQA))
+    (RuleProofs.Circle.length_pos (RuleProofs.Beyond.first_ne hOQA))
   rw [add_comm ‖Q A‖ ‖O Q‖, len_add_of_between hOQA] at h₂
   have heq : ‖Q A‖ = ‖P A‖ :=
     (len_symm Q A).trans ((Definition15 hA hQ hP).trans (len_symm A P))
@@ -94,19 +108,20 @@ theorem Tacit.on_circle_of_len_eq (hA : Centre A α) (hB : OnCircle B α) (h : �
   by_cases hin : InsideCircle C α
   · obtain ⟨P, hP, _, hPCA⟩ := line_circle_beyond hin hCL hAL hAC
     have hlt := CommonNotion5 (a := ‖C A‖)
-      (RuleProofs.Circle.length_pos (RuleProofs.Circle.ne_first hPCA))
+      (RuleProofs.Circle.length_pos (RuleProofs.Beyond.first_ne hPCA))
     rw [add_comm ‖C A‖ ‖P C‖, len_add_of_between hPCA, len_symm C A, h, len_symm P A,
       Definition15 hA hP hB] at hlt
     exact lt_irrefl _ hlt
   · obtain ⟨P, hP, _, hAPC⟩ := line_circle_between (centre_inside hA) hAL ⟨hin, hon⟩ hCL
     have hlt := CommonNotion5 (a := ‖A P‖)
-      (RuleProofs.Circle.length_pos (RuleProofs.Circle.ne_first (between_symm hAPC)).symm)
+      (RuleProofs.Circle.length_pos (RuleProofs.Beyond.first_ne (between_symm hAPC)).symm)
     rw [len_add_of_between hAPC, h, Definition15 hA hP hB] at hlt
     exact lt_irrefl _ hlt
 
 /-- If A is on the same side of a straight line as B, then B is on the same side as A.
 (Same side 2) Two circles about points of the line cut on A's side, by Intersection 5,
-Generalities 3 and Intersections 8; Same side 4 then makes B's relation to A follow from A's to B. -/
+Generalities 3 and Intersections 8; Same side 4 then makes B's relation to A follow from A's to B.
+-/
 theorem Tacit.same_side_symm (h : SameSide A B L) : SameSide B A L := by
   have hA := not_on_line_of_same_side h
   have hAA : SameSide A A L := by
@@ -122,7 +137,8 @@ theorem Tacit.same_side_symm (h : SameSide A B L) : SameSide B A L := by
 
 /-- Let a point be taken on the same side of L as B. (Points 5) Postulate 2 extends a line from
 a point of L beyond B; Pasch 2 puts its endpoint on B's side. -/
-theorem Tacit.exists_point_same_side {B : Point} {L : Line} (hB : ¬ OnLine B L) (avoid : List Point) :
+theorem Tacit.exists_point_same_side {B : Point} {L : Line} (hB : ¬ OnLine B L)
+    (avoid : List Point) :
     ∃ A : Point, SameSide A B L ∧ A ∉ avoid := by
   obtain ⟨O, hO, _⟩ := exists_point_on_line L []
   have hOB : O ≠ B := fun e => hB (e ▸ hO)
@@ -245,16 +261,24 @@ theorem Tacit.inside_not_on (hA : InsideCircle A α) : ¬ OnCircle A α := by
   obtain ⟨L, hAL, hOL⟩ := Postulate1 A O hAO
   obtain ⟨P, hP, _, hPAO⟩ := line_circle_beyond hA hAL hOL hAO.symm
   have hlt := CommonNotion5 (a := ‖O A‖)
-    (RuleProofs.Circle.length_pos (RuleProofs.Circle.ne_first hPAO).symm)
+    (RuleProofs.Circle.length_pos (RuleProofs.Beyond.first_ne hPAO).symm)
   rw [len_add_of_between (between_symm hPAO), Definition15 hO hon hP] at hlt
   exact lt_irrefl _ hlt
 
-/-- A finite straight line with distinct ends has length. (Metric 1) A circle drawn about one
-end through the other (Postulate 3) has the line for a radius, and a radius is not nothing. -/
-theorem Tacit.eq_of_len_eq_zero (h : ‖A B‖ = 0) : A = B := by
-  apply Classical.byContradiction
-  intro hAB
-  obtain ⟨α, hA, hB⟩ := Postulate3 A B hAB
-  exact RuleProofs.Circle.radius_ne_zero hA hB h
+/-- A finite straight line with distinct ends has length. (Metric 1, its second half) -/
+theorem Tacit.eq_of_len_eq_zero (h : ‖A B‖ = 0) : A = B := (len_eq_zero_iff A B).1 h
+
+/-- A "triangle" with a repeated corner has no area. (Metric 6) Its corners lie on one
+straight line (`area_eq_zero_of_collinear`): the line through A and B (Postulate 1), or, when
+B is A, the line through A and some other point. -/
+theorem Tacit.area_degenerate (A B : Point) : △ A A B = 0 := by
+  by_cases hAB : A = B
+  · subst B
+    obtain ⟨P, hP⟩ := exists_point [A]
+    have hAP : A ≠ P := fun e => hP (e ▸ List.mem_singleton_self A)
+    obtain ⟨L, hA, -⟩ := Postulate1 A P hAP
+    exact area_eq_zero_of_collinear ⟨L, hA, hA, hA⟩
+  · obtain ⟨L, hA, hB⟩ := Postulate1 A B hAB
+    exact area_eq_zero_of_collinear ⟨L, hA, hA, hB⟩
 
 end Elements

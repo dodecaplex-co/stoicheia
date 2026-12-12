@@ -31,8 +31,8 @@ namespace Elements.Figures
 open Tacit
 
 /-- Joining two chains at a common corner joins their lists of segments. -/
-theorem segments_join (as bs : List Point) (b : Point) :
-    segments (as ++ b :: bs) = segments (as ++ [b]) ++ segments (b :: bs) := by
+theorem segments_join (as bs : List Point) (B' : Point) :
+    segments (as ++ B' :: bs) = segments (as ++ [B']) ++ segments (B' :: bs) := by
   induction as with
   | nil => simp [segments]
   | cons a as ih =>
@@ -57,14 +57,14 @@ theorem segments_reverse (cs : List Point) :
       simpa [segments] using congrArg (fun ss => ss ++ [(d, c)]) ih
 
 /-- Reading a closed outline from its next corner preserves its sides. -/
-theorem mem_sides_rotate (c : Point) (cs : List Point) (s : Point × Point) :
-    s ∈ sides (cs ++ [c]) ↔ s ∈ sides (c :: cs) := by
+theorem mem_sides_rotate (C' : Point) (cs : List Point) (s : Point × Point) :
+    s ∈ sides (cs ++ [C']) ↔ s ∈ sides (C' :: cs) := by
   cases cs with
   | nil => rfl
   | cons d ds =>
     simp only [sides, List.cons_append, List.append_assoc, List.nil_append]
-    change s ∈ segments ((d :: ds) ++ c :: [d]) ↔
-      s ∈ (c, d) :: segments ((d :: ds) ++ [c])
+    change s ∈ segments ((d :: ds) ++ C' :: [d]) ↔
+      s ∈ (C', d) :: segments ((d :: ds) ++ [C'])
     rw [segments_join]
     simp only [segments, List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
     exact or_comm
@@ -128,11 +128,11 @@ theorem segment_mem_append {cs : List Point} {s : Point × Point}
       · exact List.mem_cons_of_mem _ (ih hs)
 
 /-- A segment of the corners following the first is a side of the outline. -/
-theorem fan_base_side {c : Point} {cs : List Point} {s : Point × Point}
-    (hs : s ∈ segments cs) : s ∈ sides (c :: cs) := by
+theorem fan_base_side {C' : Point} {cs : List Point} {s : Point × Point}
+    (hs : s ∈ segments cs) : s ∈ sides (C' :: cs) := by
   cases cs with
   | nil => simp [segments] at hs
-  | cons d ds => exact List.mem_cons_of_mem _ (segment_mem_append hs [c])
+  | cons d ds => exact List.mem_cons_of_mem _ (segment_mem_append hs [C'])
 
 /-- A finite straight line between points of a closed half-plane stays in it. -/
 theorem half_between {X Y Z R : Point} {L : Line}
@@ -298,14 +298,14 @@ theorem closed_support_corner {X A B C R : Point} {L : Line}
   · exact Or.inr (Or.inr h)
 
 /-- A chain continued to a final corner has an outgoing segment at every earlier corner. -/
-theorem outgoing_segment {cs : List Point} {D : Point} (hD : D ∈ cs) (a : Point) :
-    ∃ E : Point, (D, E) ∈ segments (cs ++ [a]) := by
+theorem outgoing_segment {cs : List Point} {D : Point} (hD : D ∈ cs) (A' : Point) :
+    ∃ E : Point, (D, E) ∈ segments (cs ++ [A']) := by
   induction cs with
   | nil => simp at hD
   | cons c cs ih =>
     rcases List.mem_cons.mp hD with rfl | hD
     · cases cs with
-      | nil => exact ⟨a, by simp [segments]⟩
+      | nil => exact ⟨A', by simp [segments]⟩
       | cons b bs => exact ⟨b, by simp [segments]⟩
     · obtain ⟨E, hE⟩ := ih hD
       cases cs with

@@ -18,10 +18,12 @@ variable {A B C D E F : Point} {L M N : Line} {α β : Circle}
 
 namespace RuleProofs.Area
 
+/-- Magnitude addition is associative in this proof namespace. -/
 local instance {k : Kind} : Std.Associative (α := Magnitude k) (· + ·) := ⟨add_assoc⟩
+/-- Magnitude addition is commutative in this proof namespace. -/
 local instance {k : Kind} : Std.Commutative (α := Magnitude k) (· + ·) := ⟨add_comm⟩
 
-/-- Adding two strict inequalities preserves strictness. -/
+/-- Adding a strict inequality to itself preserves strictness: if `a < b`, then `a + a < b + b`. -/
 theorem add_self_lt_add_self {a b : Magnitude k} (h : a < b) : a + a < b + b :=
   lt_trans (add_lt_add_right a h) (by
     rw [add_comm b a, add_comm b b]
@@ -72,7 +74,7 @@ theorem eq_of_triples_eq {a b : Area} (h : a + a + a = b + b + b) : a = b := by
   · exact hab
   · exact False.elim (Magnitude.ne_of_lt (strict hab) h.symm)
 
-/-- The three cut identities force equality of the two orientations. -/
+/-- The three cross identities and the two cut identities force equality of the two orientations. -/
 theorem reversal_algebra {a b c d e f u v : Area}
     (h₁ : a + v = b + u) (h₂ : e + v = f + u) (h₃ : c + v = d + u)
     (h₄ : b + d = e) (h₅ : a + c = f) : a = b := by
@@ -124,14 +126,9 @@ theorem Tacit.area_swap (A B C : Point) : △ A B C = △ A C B := by
   by_cases h : Triangle A B C
   · exact RuleProofs.Area.area_swap_triangle h
   · have hcol : Collinear A B C := Classical.not_not.mp h
-    have zero {P Q R : Point} (hc : Collinear P Q R) : △ P Q R = 0 := by
-      by_cases hPQ : P = Q
-      · subst Q
-        exact area_degenerate P R
-      · obtain ⟨L, hP, hQ, hR⟩ := hc
-        exact area_eq_zero_of_on_line hP hQ hPQ hR
     obtain ⟨L, hA, hB, hC⟩ := hcol
-    exact (zero ⟨L, hA, hB, hC⟩).trans (zero ⟨L, hA, hC, hB⟩).symm
+    exact (area_eq_zero_of_collinear ⟨L, hA, hB, hC⟩).trans
+      (area_eq_zero_of_collinear ⟨L, hA, hC, hB⟩).symm
 
 namespace RuleProofs.Area
 

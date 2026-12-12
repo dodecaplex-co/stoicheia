@@ -8,11 +8,13 @@
   </g>
   <!-- EF falls on AB and CD at G and H, in that order -->
   <line x1="135" y1="40" x2="292.5" y2="250" stroke="#3b2f2f" stroke-width="1.6"/>
-  <!-- The exterior angle EGB and the interior angle GHD -->
+  <!-- The exterior angle EGB and the interior and opposite angle GHD, equal in the first case -->
   <g fill="none" stroke="#a0522d" stroke-width="2.4">
     <path d="M 166.8 82.4 A 22 22 0 0 1 202 100"/>
     <path d="M 241.8 182.4 A 22 22 0 0 1 277 200"/>
   </g>
+  <!-- The interior angle BGH, which with GHD makes two right angles in the second case -->
+  <path d="M 196 100 A 16 16 0 0 1 189.6 112.8" fill="none" stroke="#8c7b62" stroke-width="1.6"/>
   <g fill="#3b2f2f">
     <circle cx="45" cy="100" r="2.6"/><circle cx="355" cy="100" r="2.6"/>
     <circle cx="45" cy="200" r="2.6"/><circle cx="355" cy="200" r="2.6"/>

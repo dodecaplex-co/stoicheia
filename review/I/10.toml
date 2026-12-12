@@ -10,15 +10,30 @@ kind = "euclid"
 at = "and let the angle ACB be bisected by the straight line CD"
 kind = "helper"
 helper = "crossbar"
-note = "Euclid takes D to lie on AB between A and B. After I.9 gives a bisector within the angle ACB, `crossbar` finds its meeting D with AB on the ray from C through I.9's point F; the Lean then uses `angle_onRay_right` and `angle_onRay_left`, with angle symmetry, to identify ACD and BCD with the angles ACF and FCB that I.9 made equal."
+note = "Euclid takes D to lie on AB between A and B. After I.9 gives a bisector within the angle ACB, `crossbar` finds its meeting D with AB on the ray from C through I.9's point F."
+
+[[passage]]
+at = "and the angle ACD is equal to the angle BCD"
+kind = "helper"
+helper = "angle_onRay_right"
+note = "Euclid reads the halves that I.9 made equal as the angles ACD and BCD. The Lean says so: D is on the ray from C through I.9's point F, so `angle_onRay_right` and `angle_onRay_left` (System E, Diagram-angle 4), with angle symmetry, identify ACD and BCD with ACF and FCB."
 
 [review]
 stage = "full"
-commit = "86e935fe"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:b1372763d1df1a85"
-run = "card 220, cross-family sign-off: proof by Claude, read by GPT-6 Astra (Codex); ship XS, reader XS-r-I01-I10b, independent re-read at 6e0cdd27; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at 01e0fe54 (reader RT-x1); issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r4"
-text = "sha256:307f572e9ce244e2"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:cf772dacb0dba1bc"
+gate = "claude 100 CLEAR (cut at 6b955ead); astra 100 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:cf772dacb0dba1bc"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 100 CLEAR; astra 100 CLEAR."
+text = "sha256:dc3b7eab8fb57448"
+page = "sha256:680704e092a29dc6"
+lemmas = "sha256:72a971afd3cc35e4"
+unread = []
+verdict = "sha256:2a13d0d72d8e5aed"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

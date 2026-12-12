@@ -11,7 +11,7 @@ of System E, §3.4 (Avigad, Dean and Mumma, 2009). Each retained assumption is a
 axiom: most rules say one thing. Between 1 says four, and was four axioms; two of
 them, `between_symm` and `not_between_of_between`, remain, and the other two are proved.
 Generalities 2 and Triple incidence 3 are proved in `Elements.Figure.Circles`; Circle 4 is
-proved after I.7 in `Elements.BookI.Prop07`; and Circle 1, Circle 2, Circle 3, Points 9 and
+proved after I.7, in `Elements.BookI.HelpersRules`; and Circle 1, Circle 2, Circle 3, Points 9 and
 Intersection 2 are proved after III.2 in `Elements.BookIII.Prop02`.
 
 In one place we follow LeanEuclid's correction of the published rules:

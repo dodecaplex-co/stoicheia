@@ -3,12 +3,12 @@ import Elements.Figure.Arrangements.CoverFacts
 /-!
 # Book Zero: the outline of the checked fan of I.45
 
-Helper lemmas, in the namespace `FanBoundary`, for `Prop45.fan_boundary`, at the end of
-`BookI/Prop45.lean` (brief 0013, section 8, the "E2 bridge" of the lemma ledger): the figure
-that a checked fan's triangles make is the one bounded by the closed line through its
-corners in order. `Fitted.fan`, which cites I.13, is applied only beside I.45, and these
-lemmas take what it proves as a hypothesis, so they can stand in Book Zero, which cites no
-proposition of the *Elements*.
+Lemmas, in the namespace `FanBoundary`, for the "E2 bridge" of the lemma ledger (brief 0013, section
+8): the figure that a checked fan's triangles make is the one bounded by the closed line through its
+corners in order. `Prop45.fan_boundary`, near the end of `BookI/HelpersFan.lean`, proves that bridge
+on its own and does not use them. `Fitted.fan`, which cites I.13, is applied beside I.45 and in
+II.14's companion `Prop14.fan`, never in Book Zero; these lemmas take what it proves as a
+hypothesis, so they can stand in Book Zero, which cites no proposition of the *Elements*.
 
 The fan's triangles O A₁ A₂, O A₂ A₃, …, O Aₙ₋₁ Aₙ are laid round O one at a time.
 
@@ -273,7 +273,7 @@ theorem glue {O Z W : Point} {ws : List Point} (h : SimpleLoop (O :: (ws ++ [Z])
     have hQo : GoodRay (O :: (ws ++ [Z])) X Q := ⟨hQ.1, fun V hV => hQ.2 V (hsub V hV)⟩
     have hQt : GoodRay [O, Z, W] X Q := ⟨hQ.1, fun V hV => hQ.2 V (htsub V hV)⟩
     have ht : OnOrInsideTriangle X O Z W ↔ crossingCount [O, Z, W] X Q % 2 = 1 := by
-      rw [← hTr X, ← loop_inside_iff hTs hXt hQt]
+      rw [← hTr X, ← OutlineFacts.inside_iff hTs hXt hQt]
       exact ⟨fun hr => hr.resolve_left hXt, Or.inr⟩
     have hnot : ¬ (crossingCount (O :: (ws ++ [Z])) X Q % 2 = 1 ∧
         crossingCount [O, Z, W] X Q % 2 = 1) := by
@@ -281,7 +281,7 @@ theorem glue {O Z W : Point} {ws : List Point} (h : SimpleLoop (O :: (ws ++ [Z])
       exact hXo ((hbo X).mpr (Or.inr (LoopFacts.onFiniteLine_comm.mp
         (hmeet X (Or.inr ⟨hXo, Q, hQo, h₁⟩) (ht.mpr h₂)))))
     have hc := count_glue O Z W ws X Q
-    rw [loop_inside_iff hnew hXn hQ, loop_inside_iff hold hXo hQo, ht]
+    rw [OutlineFacts.inside_iff hnew hXn hQ, OutlineFacts.inside_iff hold hXo hQo, ht]
     constructor
     · intro h'
       omega

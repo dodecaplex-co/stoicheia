@@ -16,9 +16,10 @@ carries it out.
 
 After the proof, III.16's angle of contact, with its comparisons, is carried to every
 straight line touching a circle: by III.18 such a straight line is at right angles to the
-diameter through the point of contact, and so it is III.16's. Three steps lead to the
-companions `Prop18.contact_locallyEqual`, `Prop18.contact_lt`, `Prop18.semicircle_gt` and
-`Prop18.acute`.
+diameter through the point of contact, and so it is III.16's. Three helpers
+(`Prop18.diameter`, `Prop18.parts`, `Prop18.branch`) lead to the companions
+`Prop18.contact_locallyEqual`, `Prop18.contact_lt`, `Prop18.semicircle_gt` and
+`Prop18.acute`. The companions are ours, not Euclid's: his III.18 ends at Q. E. D.
 -/
 
 namespace Elements.BookIII
@@ -86,13 +87,14 @@ diameter AB from its extremity A, "the angle of the semicircle is greater, and t
 angle less, than any acute rectilineal angle". III.18 says that a straight line touching a
 circle is perpendicular to the straight line joined from the centre to the point of contact.
 So, after III.18, every touching straight line is III.16's, and III.16's angle of contact,
-with its comparisons, belongs to every one of them. The declarations below state that:
+with its comparisons, belongs to every one of them. The declarations below state that, three
+helpers and then the four companions:
 
 * `Prop18.diameter` and `Prop18.parts`: let AE touch the circle about D at A, and let AD be
   produced beyond the centre to B, so that AB lies along the diameter through the point of
   contact. By III.18, AE is at right angles to AB, which is III.16's figure, and III.16's two
   parts hold for AE.
-* `Prop18.branch`, the section's one helper: let AE touch the circle about D at A; a point B′
+* `Prop18.branch`: let AE touch the circle about D at A; a point B′
   that names a branch of the angle of contact along AE is on the diameter's side of AE, and
   near A the angle of contact it names is the diameter's.
 * `Prop18.contact_locallyEqual`: the angle of contact, read near A, does not depend on the
@@ -108,23 +110,24 @@ with its comparisons, belongs to every one of them. The declarations below state
 III.16's companions (`Prop16.semicircle`, `Prop16.remaining` and `Prop16.acute`) prove its
 comparisons in III.16's figure, where AE is drawn at right angles to the diameter; the
 declarations below, which use the words and facts of the mixed angles, prove the angle of
-contact's comparisons for a touching straight line in general. The route is Euclid's order:
-III.18 makes the touching straight line III.16's, and III.16's comparisons do the rest.
-Nothing later is cited. Those comparisons follow Euclid's reductio, in III.16's steps
+contact's comparisons for a touching straight line in general. The route keeps to what
+stands before it: III.18 makes the touching straight line III.16's, and III.16's comparisons
+do the rest; nothing after III.18 is cited. Those comparisons follow Euclid's reductio, in III.16's
+steps
 (`Prop16.semicircle_gt`, `Prop16.horn_lt`): an acute angle that failed the comparison would
 leave its straight line with no point within the circle, interposed between the touching
 straight line and the circumference, which III.16's second part forbids; and a straight line
 with a point within the circle puts, near A, the acute angle within the angle of the
 semicircle, with room to spare, and the angle of contact within the acute angle.
 
-Nothing here rests on Circle 2 or Circle 3. All but `Prop18.diameter` and `Prop18.parts` rest
-on the rule that every circle has a centre (`Tacit.exists_centre`), through III.2 and the
-steps they cite, and `Prop18.contact_locallyEqual` and `Prop18.contact_lt` take their centre
-from it. The steps of III.16's comparisons that these statements need are cited from
+All but `Prop18.diameter` and `Prop18.parts` rest on the rule that every circle has a centre
+(`Tacit.exists_centre`), through III.2 and the steps they cite, and
+`Prop18.contact_locallyEqual` and `Prop18.contact_lt` take their centre from it. The steps of
+III.16's comparisons that these statements need are cited from
 `Elements/Figure/Regions.lean`, `Elements/BookIII/MixedAngles.lean` and
-`Elements/BookIII/Prop16.lean`. In place of Circle 2 and Circle 3, they argue by III.2
-(`InsideCircle.of_between`), and `exists_onRay_inside` by comparing radii
-(`inside_of_len_lt`).
+`Elements/BookIII/Prop16.lean`; where they need a point between two points of a circle to be
+within it, they argue by III.2 (`InsideCircle.of_between`), and `exists_onRay_inside` by
+comparing radii (`inside_of_len_lt`).
 -/
 
 /-! ### After III.18: every touching straight line is III.16's

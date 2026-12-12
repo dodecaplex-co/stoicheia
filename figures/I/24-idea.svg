@@ -2,16 +2,16 @@
   <title>I.24 at a glance</title>
   <desc>Two triangles with the same two sides (blue and red): open the angle between them (yellow) wider, and the base (black) is greater.</desc>
   <rect x="0" y="0" width="400" height="300" rx="10" fill="#fbf7ee"/>
-  <path d="M148.6,128.4 L171.3,150.9 A32,32 0 0,1 122.5,146.9 Z" fill="#f2b705"/>
+  <path d="M158.7,99.5 L168.1,130.0 A32,32 0 0,1 138.8,124.6 Z" fill="#f2b705"/>
   <path d="M355.8,94.7 L358.5,126.6 A32,32 0 0,1 337.4,120.9 Z" fill="#f2b705"/>
-  <line x1="34.3" y1="209.3" x2="230.3" y2="209.3" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
-  <line x1="148.6" y1="128.4" x2="34.3" y2="209.3" stroke="#1f5aa6" stroke-width="7" stroke-linecap="round"/>
-  <line x1="148.6" y1="128.4" x2="230.3" y2="209.3" stroke="#d0312d" stroke-width="7" stroke-linecap="round"/>
+  <line x1="71.8" y1="209.3" x2="192.8" y2="209.3" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
+  <line x1="158.7" y1="99.5" x2="71.8" y2="209.3" stroke="#1f5aa6" stroke-width="7" stroke-linecap="round"/>
+  <line x1="158.7" y1="99.5" x2="192.8" y2="209.3" stroke="#d0312d" stroke-width="7" stroke-linecap="round"/>
   <line x1="275.3" y1="209.3" x2="365.7" y2="209.3" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
   <line x1="355.8" y1="94.7" x2="275.3" y2="209.3" stroke="#1f5aa6" stroke-width="7" stroke-linecap="round"/>
   <line x1="355.8" y1="94.7" x2="365.7" y2="209.3" stroke="#d0312d" stroke-width="7" stroke-linecap="round"/>
   <!-- Heath's letters -->
   <g font-size="14" fill="#222222" text-anchor="middle">
-    <text x="148.6" y="117.6">A</text><text x="24" y="230.6">B</text><text x="233" y="231.6">C</text><text x="355.8" y="83.6">D</text><text x="272" y="231.6">E</text><text x="376" y="230.6">F</text>
+    <text x="158.7" y="88.7">A</text><text x="62" y="230.6">B</text><text x="195" y="231.6">C</text><text x="355.8" y="83.6">D</text><text x="272" y="231.6">E</text><text x="376" y="230.6">F</text>
   </g>
 </svg>

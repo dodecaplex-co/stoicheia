@@ -15,15 +15,15 @@ Book Zero cites a proposition of the *Elements*.
   each naming one of a list of distinct finite straight lines, is a sum over those lines, each
   counted as often as it is named.
 * **Simple closed walks** (`cycles`). Take finitely many points and a symmetric joining
-  relation, each join carrying a class, such that at every point the joins of each class are
-  even in number. Then the joins are the sides of finitely many closed walks, each through
-  distinct points, at least three, all of its sides of one class, every join a side of
-  exactly one walk, read once. Grow a chain of distinct points by joins of one class at its
-  first point: the first point has a second join of the class, which leads either to a new
-  point or back into the chain, closing a walk. Remove the walk's joins: every count drops
-  by none or two, and the rest follows by induction on the number of joins.
+  relation, no point joined to itself, each join carrying a class, such that at every point
+  the joins of each class are even in number. Then the joins are the sides of finitely many
+  closed walks, each through distinct points, at least three, all of its sides of one class,
+  every join a side of exactly one walk, read once. Grow a chain of distinct points by joins
+  of one class at its first point: the first point has a second join of the class, which leads
+  either to a new point or back into the chain, closing a walk. Remove the walk's joins: every
+  count drops by none or two, and the rest follows by induction on the number of joins.
 
-Natural numbers count points, joins and crossings; they measure nothing.
+Natural numbers count points and joins; they measure nothing.
 -/
 
 namespace Elements.Figures
@@ -37,13 +37,16 @@ open Classical
 /-- Two pairs of points name the same finite straight line: the same ends, in either order. -/
 def Same (s t : Point × Point) : Prop := s = t ∨ s = t.swap
 
+/-- Every edge has the same unordered endpoints as itself. -/
 theorem same_refl (s : Point × Point) : Same s s := Or.inl rfl
 
+/-- Having the same unordered endpoints is symmetric. -/
 theorem same_symm {s t : Point × Point} (h : Same s t) : Same t s := by
   rcases h with rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr (Prod.swap_swap t).symm
 
+/-- Having the same unordered endpoints is transitive. -/
 theorem same_trans {s t u : Point × Point} (h₁ : Same s t) (h₂ : Same t u) : Same s u := by
   rcases h₁ with rfl | rfl <;> rcases h₂ with rfl | rfl
   · exact Or.inl rfl
@@ -58,7 +61,8 @@ noncomputable def nub : List Point → List Point
   | [] => []
   | x :: l => if x ∈ l then nub l else x :: nub l
 
-theorem mem_nub {x : Point} : ∀ {l : List Point}, x ∈ nub l ↔ x ∈ l
+/-- Removing repeated vertices preserves membership. -/
+theorem mem_nub {X : Point} : ∀ {l : List Point}, X ∈ nub l ↔ X ∈ l
   | [] => Iff.rfl
   | a :: l => by
     unfold nub
@@ -71,6 +75,7 @@ theorem mem_nub {x : Point} : ∀ {l : List Point}, x ∈ nub l ↔ x ∈ l
         · exact h
     · rw [ite_eq_right ha, List.mem_cons, List.mem_cons, mem_nub]
 
+/-- The vertex list obtained by removing repetitions has no duplicates. -/
 theorem nodup_nub : ∀ (l : List Point), (nub l).Nodup
   | [] => List.nodup_nil
   | a :: l => by
@@ -85,7 +90,8 @@ theorem nodup_nub : ∀ (l : List Point), (nub l).Nodup
 def allPairs (vs : List Point) : List (Point × Point) :=
   vs.flatMap fun P => vs.map fun Q => (P, Q)
 
-theorem mem_allPairs {vs : List Point} {e : Point × Point} :
+/-- An enumerated pair has both endpoints in the given vertex list. -/
+theorem mem_all_pairs {vs : List Point} {e : Point × Point} :
     e ∈ allPairs vs ↔ e.1 ∈ vs ∧ e.2 ∈ vs := by
   unfold allPairs
   simp only [List.mem_flatMap, List.mem_map]
@@ -101,19 +107,21 @@ noncomputable def oneWay : List (Point × Point) → List (Point × Point)
   | [] => []
   | e :: l => if ∃ d ∈ l, Same e d then oneWay l else e :: oneWay l
 
-theorem oneWay_sub : ∀ {l : List (Point × Point)} {e : Point × Point}, e ∈ oneWay l → e ∈ l
+/-- Every chosen edge representative belongs to the original list. -/
+theorem one_way_sub : ∀ {l : List (Point × Point)} {e : Point × Point}, e ∈ oneWay l → e ∈ l
   | [], _, h => h
   | a :: l, e, h => by
     unfold oneWay at h
     by_cases ha : ∃ d ∈ l, Same a d
     · rw [ite_eq_left ha] at h
-      exact List.mem_cons_of_mem _ (oneWay_sub h)
+      exact List.mem_cons_of_mem _ (one_way_sub h)
     · rw [ite_eq_right ha] at h
       rcases List.mem_cons.mp h with rfl | h
       · exact List.mem_cons_self
-      · exact List.mem_cons_of_mem _ (oneWay_sub h)
+      · exact List.mem_cons_of_mem _ (one_way_sub h)
 
-theorem oneWay_cover : ∀ {l : List (Point × Point)} {e : Point × Point}, e ∈ l →
+/-- Every edge has a chosen representative with the same unordered endpoints. -/
+theorem one_way_cover : ∀ {l : List (Point × Point)} {e : Point × Point}, e ∈ l →
     ∃ d ∈ oneWay l, Same e d
   | [], _, h => absurd h List.not_mem_nil
   | a :: l, e, h => by
@@ -122,25 +130,26 @@ theorem oneWay_cover : ∀ {l : List (Point × Point)} {e : Point × Point}, e �
     · rw [ite_eq_left ha]
       rcases List.mem_cons.mp h with rfl | h
       · obtain ⟨d, hd, hed⟩ := ha
-        obtain ⟨d', hd', hdd'⟩ := oneWay_cover hd
+        obtain ⟨d', hd', hdd'⟩ := one_way_cover hd
         exact ⟨d', hd', same_trans hed hdd'⟩
-      · exact oneWay_cover h
+      · exact one_way_cover h
     · rw [ite_eq_right ha]
       rcases List.mem_cons.mp h with rfl | h
       · exact ⟨e, List.mem_cons_self, same_refl e⟩
-      · obtain ⟨d, hd, hed⟩ := oneWay_cover h
+      · obtain ⟨d, hd, hed⟩ := one_way_cover h
         exact ⟨d, List.mem_cons_of_mem _ hd, hed⟩
 
-theorem oneWay_pairwise : ∀ (l : List (Point × Point)),
+/-- Chosen representatives have pairwise different unordered endpoints. -/
+theorem one_way_pairwise : ∀ (l : List (Point × Point)),
     (oneWay l).Pairwise fun d e => ¬ Same d e
   | [] => List.Pairwise.nil
   | a :: l => by
     unfold oneWay
     by_cases ha : ∃ d ∈ l, Same a d
     · rw [ite_eq_left ha]
-      exact oneWay_pairwise l
+      exact one_way_pairwise l
     · rw [ite_eq_right ha, List.pairwise_cons]
-      exact ⟨fun d hd had => ha ⟨d, oneWay_sub hd, had⟩, oneWay_pairwise l⟩
+      exact ⟨fun d hd had => ha ⟨d, one_way_sub hd, had⟩, one_way_pairwise l⟩
 
 /-- Pairwise unrelated in the sense of `sum_regroup`. -/
 theorem pairwise_same {D : List (Point × Point)} (h : D.Pairwise fun d e => ¬ Same d e) :
@@ -168,7 +177,7 @@ theorem sides_pairwise_same {L : List Point} (hlen : 3 ≤ L.length) (hnd : L.No
 sides, which lead to two different corners. -/
 theorem loop_nbrs {L : List Point} (hlen : 3 ≤ L.length) (hnd : L.Nodup) {V : Point}
     (hV : V ∈ L) :
-    ∃ x y : Point, x ≠ y ∧ ∀ W : Point, (∃ s ∈ sides L, Same s (V, W)) ↔ (W = x ∨ W = y) := by
+    ∃ X Y : Point, X ≠ Y ∧ ∀ W : Point, (∃ s ∈ sides L, Same s (V, W)) ↔ (W = X ∨ W = Y) := by
   obtain ⟨E, hE⟩ := outgoing_side hV
   obtain ⟨Z, hZ⟩ := LoopFacts.incoming_side hV
   refine ⟨E, Z, fun hEZ => ?_, fun W => ⟨?_, ?_⟩⟩
@@ -203,102 +212,102 @@ section Walks
 
 variable {κ : Type} (vs : List Point) (adj : Point → Point → Prop) (c : Point → Point → κ)
 
-/-- One step of `find_cycle`: the first point has a second join of class k; if it leads to a
-new point the chain grows, and the hypothesis on a longer chain gives a walk; otherwise it
-closes a walk. -/
+/-- One step of `find_cycle`. For a symmetric joining relation, no point joined to itself:
+the first point has a second join of class k; if it leads to a new point the chain grows,
+and the hypothesis on a longer chain gives a walk; otherwise it closes a walk. -/
 theorem find_cycle_step (k : κ) (hvs : vs.Nodup) (hsymm : ∀ P Q, adj P Q → adj Q P)
     (hc : ∀ P Q, c P Q = c Q P) (hirr : ∀ P, ¬ adj P P) (hmem : ∀ P Q, adj P Q → Q ∈ vs)
     (heven : ∀ V, (vs.countP fun W => decide (adj V W ∧ c V W = k)) % 2 = 0)
-    (v0 v1 : Point) (rest : List Point) (hnd : (v0 :: v1 :: rest).Nodup)
-    (hseg : ∀ s ∈ segments (v0 :: v1 :: rest), adj s.1 s.2 ∧ c s.1 s.2 = k)
-    (hgrow : ∀ w, w ∈ vs → w ∉ v0 :: v1 :: rest → adj v0 w → c v0 w = k →
+    (V0 V1 : Point) (rest : List Point) (hnd : (V0 :: V1 :: rest).Nodup)
+    (hseg : ∀ s ∈ segments (V0 :: V1 :: rest), adj s.1 s.2 ∧ c s.1 s.2 = k)
+    (hgrow : ∀ W', W' ∈ vs → W' ∉ V0 :: V1 :: rest → adj V0 W' → c V0 W' = k →
       ∃ L : List Point, 3 ≤ L.length ∧ L.Nodup ∧ ∀ s ∈ sides L, adj s.1 s.2 ∧ c s.1 s.2 = k) :
     ∃ L : List Point, 3 ≤ L.length ∧ L.Nodup ∧ ∀ s ∈ sides L, adj s.1 s.2 ∧ c s.1 s.2 = k := by
-  have h01 := hseg (v0, v1) List.mem_cons_self
-  /- A second join of class k at v0. -/
-  obtain ⟨w, ⟨hw, hwc⟩, hwv1⟩ : ∃ w, (adj v0 w ∧ c v0 w = k) ∧ w ≠ v1 := by
+  have h01 := hseg (V0, V1) List.mem_cons_self
+  /- A second join of class k at V0. -/
+  obtain ⟨W', ⟨hw, hwc⟩, hwv1⟩ : ∃ W', (adj V0 W' ∧ c V0 W' = k) ∧ W' ≠ V1 := by
     refine Classical.byContradiction fun hno => ?_
-    have hall : ∀ z ∈ vs, decide (adj v0 z ∧ c v0 z = k) = true → z = v1 := by
+    have hall : ∀ z ∈ vs, decide (adj V0 z ∧ c V0 z = k) = true → z = V1 := by
       intro z _ hz
       refine Classical.byContradiction fun hzv => hno ⟨z, of_decide_eq_true hz, hzv⟩
-    have hle := countP_le_one hvs hall
-    have hpos : 0 < vs.countP fun W => decide (adj v0 W ∧ c v0 W = k) :=
-      List.countP_pos_iff.mpr ⟨v1, hmem v0 v1 h01.1, by simpa using h01⟩
-    have := heven v0
+    have hle := count_p_le_one hvs hall
+    have hpos : 0 < vs.countP fun W => decide (adj V0 W ∧ c V0 W = k) :=
+      List.countP_pos_iff.mpr ⟨V1, hmem V0 V1 h01.1, by simpa using h01⟩
+    have := heven V0
     omega
-  have hwvs := hmem v0 w hw
-  by_cases hwp : w ∈ v0 :: v1 :: rest
-  · /- The join leads back into the chain, past v1: close the walk there. -/
-    have hwv0 : w ≠ v0 := fun e => hirr v0 (e ▸ hw)
-    have hwr : w ∈ rest := by
+  have hwvs := hmem V0 W' hw
+  by_cases hwp : W' ∈ V0 :: V1 :: rest
+  · /- The join leads back into the chain, past V1: close the walk there. -/
+    have hwv0 : W' ≠ V0 := fun e => hirr V0 (e ▸ hw)
+    have hwr : W' ∈ rest := by
       rcases List.mem_cons.mp hwp with e | hwp
       · exact absurd e hwv0
       rcases List.mem_cons.mp hwp with e | hwp
       · exact absurd e hwv1
       exact hwp
     obtain ⟨r1, r2, rfl⟩ := List.append_of_mem hwr
-    refine ⟨v0 :: v1 :: (r1 ++ [w]), by simp, ?_, ?_⟩
-    · have hsub : (v0 :: v1 :: (r1 ++ [w])).Sublist (v0 :: v1 :: (r1 ++ w :: r2)) := by
-        have : r1 ++ w :: r2 = (r1 ++ [w]) ++ r2 := by simp
+    refine ⟨V0 :: V1 :: (r1 ++ [W']), by simp, ?_, ?_⟩
+    · have hsub : (V0 :: V1 :: (r1 ++ [W'])).Sublist (V0 :: V1 :: (r1 ++ W' :: r2)) := by
+        have : r1 ++ W' :: r2 = (r1 ++ [W']) ++ r2 := by simp
         rw [this]
-        exact ((List.sublist_append_left _ _).cons_cons v1).cons_cons v0
+        exact ((List.sublist_append_left _ _).cons_cons V1).cons_cons V0
       exact hnd.sublist hsub
     · intro s hs
-      have hsides : sides (v0 :: v1 :: (r1 ++ [w])) =
-          segments (v0 :: v1 :: r1 ++ [w]) ++ [(w, v0)] := by
-        have := segments_join (v0 :: v1 :: r1) [v0] w
-        show segments (v0 :: v1 :: (r1 ++ [w]) ++ [v0]) = _
-        have e : v0 :: v1 :: (r1 ++ [w]) ++ [v0] = v0 :: v1 :: r1 ++ w :: [v0] := by simp
+      have hsides : sides (V0 :: V1 :: (r1 ++ [W'])) =
+          segments (V0 :: V1 :: r1 ++ [W']) ++ [(W', V0)] := by
+        have := segments_join (V0 :: V1 :: r1) [V0] W'
+        show segments (V0 :: V1 :: (r1 ++ [W']) ++ [V0]) = _
+        have e : V0 :: V1 :: (r1 ++ [W']) ++ [V0] = V0 :: V1 :: r1 ++ W' :: [V0] := by simp
         rw [e, this]
         rfl
       rw [hsides, List.mem_append] at hs
       rcases hs with hs | hs
-      · have hs' : s ∈ segments ((v0 :: v1 :: r1 ++ [w]) ++ r2) := segment_mem_append hs r2
+      · have hs' : s ∈ segments ((V0 :: V1 :: r1 ++ [W']) ++ r2) := segment_mem_append hs r2
         apply hseg
         simpa using hs'
       · rw [List.mem_singleton] at hs
         rw [hs]
-        exact ⟨hsymm v0 w hw, (hc w v0).trans hwc⟩
-  · exact hgrow w hwvs hwp hw hwc
+        exact ⟨hsymm V0 W' hw, (hc W' V0).trans hwc⟩
+  · exact hgrow W' hwvs hwp hw hwc
 
-/-- **Closing a walk.** A chain of distinct points joined by joins of class k, with an even
-number of joins of class k at every point, grows at its first point until a join of class k
-leads back into it, closing a walk of at least three distinct points. -/
+/-- **Closing a walk.** For a symmetric joining relation, no point joined to itself: a chain of distinct
+points joined by joins of class k, with an even number of joins of class k at every point, grows at its
+first point until a join of class k leads back into it, closing a walk of at least three distinct points. -/
 theorem find_cycle (k : κ) (hvs : vs.Nodup) (hsymm : ∀ P Q, adj P Q → adj Q P)
     (hc : ∀ P Q, c P Q = c Q P) (hirr : ∀ P, ¬ adj P P) (hmem : ∀ P Q, adj P Q → Q ∈ vs)
     (heven : ∀ V, (vs.countP fun W => decide (adj V W ∧ c V W = k)) % 2 = 0) :
-    ∀ (m : Nat) (v0 v1 : Point) (rest : List Point),
-      vs.length ≤ (v0 :: v1 :: rest).length + m → (v0 :: v1 :: rest).Nodup →
-      (∀ x ∈ v0 :: v1 :: rest, x ∈ vs) →
-      (∀ s ∈ segments (v0 :: v1 :: rest), adj s.1 s.2 ∧ c s.1 s.2 = k) →
+    ∀ (m : Nat) (V0 V1 : Point) (rest : List Point),
+      vs.length ≤ (V0 :: V1 :: rest).length + m → (V0 :: V1 :: rest).Nodup →
+      (∀ X ∈ V0 :: V1 :: rest, X ∈ vs) →
+      (∀ s ∈ segments (V0 :: V1 :: rest), adj s.1 s.2 ∧ c s.1 s.2 = k) →
       ∃ L : List Point, 3 ≤ L.length ∧ L.Nodup ∧ ∀ s ∈ sides L, adj s.1 s.2 ∧ c s.1 s.2 = k := by
   intro m
   induction m with
   | zero =>
-    intro v0 v1 rest hlen hnd hin hseg
-    refine find_cycle_step vs adj c k hvs hsymm hc hirr hmem heven v0 v1 rest hnd hseg ?_
+    intro V0 V1 rest hlen hnd hin hseg
+    refine find_cycle_step vs adj c k hvs hsymm hc hirr hmem heven V0 V1 rest hnd hseg ?_
     intro w hw hwp _ _
-    have hsub : (w :: v0 :: v1 :: rest) ⊆ vs := by
-      intro x hx
+    have hsub : (w :: V0 :: V1 :: rest) ⊆ vs := by
+      intro X hx
       rcases List.mem_cons.mp hx with rfl | hx
       · exact hw
-      · exact hin x hx
+      · exact hin X hx
     have := List.Nodup.length_le_of_subset (List.nodup_cons.mpr ⟨hwp, hnd⟩) hsub
     simp only [List.length_cons] at this hlen
     omega
   | succ m ih =>
-    intro v0 v1 rest hlen hnd hin hseg
-    refine find_cycle_step vs adj c k hvs hsymm hc hirr hmem heven v0 v1 rest hnd hseg ?_
+    intro V0 V1 rest hlen hnd hin hseg
+    refine find_cycle_step vs adj c k hvs hsymm hc hirr hmem heven V0 V1 rest hnd hseg ?_
     intro w hw hwp hadj hcl
-    refine ih w v0 (v1 :: rest) (by simp only [List.length_cons] at hlen ⊢; omega)
+    refine ih w V0 (V1 :: rest) (by simp only [List.length_cons] at hlen ⊢; omega)
       (List.nodup_cons.mpr ⟨hwp, hnd⟩) ?_ ?_
-    · intro x hx
+    · intro X hx
       rcases List.mem_cons.mp hx with rfl | hx
       · exact hw
-      · exact hin x hx
+      · exact hin X hx
     · intro s hs
       rcases List.mem_cons.mp hs with rfl | hs
-      · exact ⟨hsymm v0 w hadj, (hc w v0).trans hcl⟩
+      · exact ⟨hsymm V0 w hadj, (hc w V0).trans hcl⟩
       · exact hseg s hs
 
 end Walks
@@ -323,7 +332,7 @@ theorem even_remove {κ : Type} (vs : List Point) (hvs : vs.Nodup) (adj : Point 
       exact ⟨⟨h1, h3⟩, h2⟩
     · rintro ⟨⟨h1, h3⟩, h2⟩
       exact ⟨⟨h1, h2⟩, h3⟩
-  have hsplit := countP_and_add vs (fun W => adj V W ∧ c V W = k')
+  have hsplit := count_p_and_add vs (fun W => adj V W ∧ c V W = k')
     (fun W => ∃ s ∈ sides L, Same s (V, W))
   have hboth : (vs.countP fun W => decide ((adj V W ∧ c V W = k') ∧
       ∃ s ∈ sides L, Same s (V, W))) % 2 = 0 := by
@@ -340,7 +349,7 @@ theorem even_remove {κ : Type} (vs : List Point) (hvs : vs.Nodup) (adj : Point 
     · obtain ⟨x, y, hxy, hnbr⟩ := loop_nbrs hL3 hLnd hV
       by_cases hk : k' = k
       · subst hk
-        rw [countP_two hvs hxy]
+        rw [count_p_two hvs hxy]
         intro z
         simp only [decide_eq_true_eq]
         constructor
@@ -367,10 +376,10 @@ theorem even_remove {κ : Type} (vs : List Point) (hvs : vs.Nodup) (adj : Point 
   rw [hcongr]
   omega
 
-/-- **Simple closed walks.** Finitely many distinct points, a symmetric joining relation among
-them, each join with a class, and at every point the joins of each class even in number: the
-joins are the sides of finitely many closed walks, each of three or more distinct points with
-all its sides of one class, every join a side of exactly one walk, read once. -/
+/-- **Simple closed walks.** Finitely many distinct points, a symmetric joining relation among them,
+no point joined to itself, each join with a class, and at every point the joins of each class even
+in number: the joins are the sides of finitely many closed walks, each of three or more distinct
+points with all its sides of one class, every join a side of exactly one walk, read once. -/
 theorem cycles {κ : Type} (vs : List Point) (hvs : vs.Nodup) (c : Point → Point → κ)
     (hc : ∀ P Q, c P Q = c Q P) :
     ∀ (n : Nat) (adj : Point → Point → Prop),
@@ -389,7 +398,7 @@ theorem cycles {κ : Type} (vs : List Point) (hvs : vs.Nodup) (c : Point → Poi
     have hno : ∀ P Q, ¬ adj P Q := by
       intro P Q h
       have hpos : 0 < (allPairs vs).countP (fun e => decide (adj e.1 e.2)) :=
-        List.countP_pos_iff.mpr ⟨(P, Q), mem_allPairs.mpr (hmem P Q h), by simpa using h⟩
+        List.countP_pos_iff.mpr ⟨(P, Q), mem_all_pairs.mpr (hmem P Q h), by simpa using h⟩
       omega
     exact ⟨[], by simp, List.Pairwise.nil, fun P Q h => absurd h (hno P Q)⟩
   | succ n ih =>
@@ -428,7 +437,7 @@ theorem cycles {κ : Type} (vs : List Point) (hvs : vs.Nodup) (c : Point → Poi
         (allPairs vs).countP (fun e => decide (adj e.1 e.2)) := by
       obtain ⟨E, hE⟩ := outgoing_side (List.head_mem (List.ne_nil_of_length_pos (by omega)) :
         L.head (List.ne_nil_of_length_pos (by omega)) ∈ L)
-      refine countP_lt (fun e _ he => ?_) ⟨_, mem_allPairs.mpr (hmem _ _ (hLs _ hE).1), ?_⟩
+      refine count_p_lt (fun e _ he => ?_) ⟨_, mem_all_pairs.mpr (hmem _ _ (hLs _ hE).1), ?_⟩
       · simp only [decide_eq_true_eq] at he ⊢
         exact ((hadj' _ _).mp he).1
       · simp only [decide_eq_true_eq, decide_eq_false_iff_not]

@@ -5,7 +5,7 @@
     <polygon points="60,45 30,215 180,215"/>
     <polygon points="250,45 220,215 370,215"/>
   </g>
-  <!-- The remaining sides, proved equal. -->
+  <!-- The remaining sides of the first case (BC, EF given equal), proved equal. -->
   <g fill="none" stroke="#a0522d" stroke-width="2.6" stroke-linejoin="round">
     <path d="M 30 215 L 60 45 L 180 215"/>
     <path d="M 220 215 L 250 45 L 370 215"/>

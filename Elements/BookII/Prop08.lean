@@ -27,17 +27,17 @@ open Tacit
 
 /-- The four corners where two pairs of parallels meet form a parallelogram.
 Euclid reads each cell of the figure drawn double in this way. -/
-theorem Prop8.cell {X Y Z W : Point} {h h' v v' : Line}
-    (hh : Parallel h h') (hv : Parallel v v')
-    (hX : OnLine X h) (hY : OnLine Y h) (hZ : OnLine Z h') (hW : OnLine W h')
-    (vX : OnLine X v) (vW : OnLine W v) (vY : OnLine Y v') (vZ : OnLine Z v') :
+theorem Prop8.cell {X Y Z W : Point} {H' H'' V V' : Line}
+    (hh : Parallel H' H'') (hv : Parallel V V')
+    (hX : OnLine X H') (hY : OnLine Y H') (hZ : OnLine Z H'') (hW : OnLine W H'')
+    (hVX : OnLine X V) (hVW : OnLine W V) (hVY : OnLine Y V') (hVZ : OnLine Z V') :
     Parallelogram X Y Z W := by
-  have hXY : X ≠ Y := fun e => hv.not_onLine vX (e ▸ vY)
-  have hZW : Z ≠ W := fun e => hv.not_onLine vW (e ▸ vZ)
+  have hXY : X ≠ Y := fun e => hv.not_onLine hVX (e ▸ hVY)
+  have hZW : Z ≠ W := fun e => hv.not_onLine hVW (e ▸ hVZ)
   have hYZ : Y ≠ Z := fun e => hh.not_onLine hY (e ▸ hZ)
   have hWX : W ≠ X := fun e => hh.not_onLine hX (e ▸ hW)
   exact ⟨AreParallel.of_parallel hXY hZW hX hY hZ hW hh,
-    AreParallel.of_parallel hYZ hWX vY vZ vW vX hv.symm⟩
+    AreParallel.of_parallel hYZ hWX hVY hVZ hVW hVX hv.symm⟩
 
 /-- If a straight line be cut at random, four times the rectangle contained by the whole and one of
 the segments together with the square on the remaining segment is equal to the square described
@@ -61,9 +61,7 @@ theorem Prop8 {A B C : Point} (hACB : Between A C B) :
      parallel to AE, cutting DE at K, and MN through K parallel to AD; through C, CH,
      cutting DE at Q, and OP through Q. Each figure's complements are parallelograms
      (`Parallelogram.complements`). -/
-  obtain ⟨X, hX, -⟩ := exists_off_line hAD []
-  obtain ⟨E, F, hsq, hE, hF⟩ := BookI.Prop46 hAD hX
-  obtain ⟨hp, hAEFD⟩ := Square.described hsq hE hF
+  obtain ⟨E, F, hsq, hp, hAEFD⟩ := Square.on hAD
   obtain ⟨L, K, M, N, hDKE, hELF, hAME, hFND, hBKL, hMKN, hDBKN, hKMEL⟩ :=
     hp.figure hABD
   obtain ⟨H, Q, O, P, hDQE, hEHF, hAOE, hFPD, hCQH, hOQP, hDCQP, hQOEH⟩ :=
@@ -193,7 +191,7 @@ theorem Prop8 {A B C : Point} (hACB : Between A C B) :
       quadArea_rotate₂ N P R K, quadArea_reverse N K R P] at h
     exact h
   -- But CK is equal to RN, for they are complements of the parallelogram CP; [I. 43]
-  have hCK_RN : CK = RN := BookI.Prop43 hDCQP hDKQ (between_symm hCBD)
+  have hCK_RN : CK = RN := BookI.Prop43.special hDCQP hDKQ (between_symm hCBD)
     hCGQ hQRP (between_symm hDNP) hDBKN hKGQR
   -- therefore KD is also equal to GR;
   have hKD_GR : KD = GR := hCK_KD.symm.trans (hCK_RN.trans hGR_RN.symm)
@@ -239,7 +237,7 @@ theorem Prop8 {A B C : Point} (hACB : Between A C B) :
       quadArea_rotate₂ P F L R, quadArea_reverse P R L F] at h
     exact h
   -- But MQ is equal to QL, for they are complements of the parallelogram ML; [I. 43]
-  have hMQ_QL : MQ = QL := BookI.Prop43 hKMEL hKQE (between_symm hMGK)
+  have hMQ_QL : MQ = QL := BookI.Prop43.special hKMEL hKQE (between_symm hMGK)
     hMOE hEHL (between_symm hKRL) hKGQR hQOEH
   -- therefore AG is also equal to RF;
   have hAG_RF : AG = RF := hAG_MQ.trans (hMQ_QL.trans hQL_RF)

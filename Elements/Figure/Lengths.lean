@@ -5,10 +5,10 @@ import Elements.Foundations.Phrases
 /-!
 # Book Zero: lengths
 
-Euclid compares lengths on every page and never stops to say the obvious: that a
-finite straight line with two different ends has some length, that something
-added makes a thing greater, that the part is less than the whole. These are
-those facts, proved once from the laws of magnitudes
+Euclid compares lengths on every page. That the whole is greater than the part he
+lays down once, as Common Notion 5; that a finite straight line with two different
+ends has some length he never stops to say. These are the facts of that kind that
+the proofs need, proved once from the laws of magnitudes
 (`Foundations/Tacit/Magnitudes.lean`), the Common Notions, and System E's rules
 for segments.
 
@@ -62,6 +62,25 @@ theorem Magnitude.lt_of_add_lt_add_left {k : Kind} {a b c : Magnitude k} (h : a 
     b < c := by
   rw [add_comm a b, add_comm a c] at h
   exact Magnitude.lt_of_add_lt_add_right h
+
+/-- If a magnitude appears on the right of both triangle-like inequalities (`c < a + b` and
+`b < a + c`), then it is not nothing: were `a = 0`, `c < b` and `b < c` would hold together. -/
+theorem Magnitude.ne_zero_of_triangle_lt {k : Kind} {a b c : Magnitude k}
+    (h₁ : c < a + b) (h₂ : b < a + c) : a ≠ 0 := by
+  intro ha
+  subst ha
+  rw [add_comm 0 b, add_zero] at h₁
+  rw [add_comm 0 c, add_zero] at h₂
+  exact lt_irrefl _ (lt_trans h₁ h₂)
+
+/-- Of two unequal magnitudes, one is the greater: either `a < b` or `b < a`.
+(System E §3.5, `lt_trichotomy`) -/
+theorem Magnitude.lt_or_gt_of_ne {k : Kind} {a b : Magnitude k} (h : a ≠ b) :
+    a < b ∨ b < a := by
+  rcases lt_trichotomy a b with hlt | heq | hgt
+  · exact Or.inl hlt
+  · exact absurd heq h
+  · exact Or.inr hgt
 
 /-! ## Lengths -/
 

@@ -4,6 +4,7 @@ import Elements.BookIII.Circumferences
 import Elements.BookI.Prop23
 import Elements.BookIII.Prop02
 import Elements.BookIII.Prop20
+import Elements.BookIII.CentreAngles
 import Elements.BookIII.Prop24
 import Elements.BookIII.Prop26
 
@@ -14,18 +15,25 @@ Euclid's text, in Heath's translation: [`heath/III/27.md`](../../heath/III/27.md
 Below, each of Euclid's sentences is a `--` comment, followed by the Lean that
 carries it out.
 
-The proof is Euclid's: his reductio makes the angles at the centres equal, and his halving,
-"the angle at A is half of the angle BGC" [III. 20], makes those at the circumferences equal.
+The proof follows Euclid's reductio: I.23 constructs BGK equal to EHF, III.26 makes BK
+equal to EF and hence BC, but BK is a proper part of BC, so is less [C.N. 5]. To formalize
+that part comparison in our measure, the proof locates K on BC, adds BK and the positive
+remainder KC (`Circumference.add`, from I.32, III.2, III.21, III.22), and measures KC at B
+(`Circumference.eq`, III.21). These references are ours; Heath gives none at the closing
+contradiction. Neither BK nor BC is measured at the centre there. Euclid's halving,
+"the angle at A is half of the angle BGC" [III. 20], then makes the angles at the
+circumferences equal.
 The reductio is written once, for any circumferences beyond which the centres lie, where the
 angles at the centres are the angles BGC, EHF. The halving takes three cases, for equal
 circumferences put the centres alike (`Prop27.sides`). Where the angles at A and D are
 acute, as in his figure, the centres lie on the sides of A and D, and III.20 halves the
-angles BGC, EHF (`Prop20.special`). Elsewhere "the angle BGC" is the angle at the centre
+angles BGC, EHF (`Prop20`). Elsewhere "the angle BGC" is the angle at the centre
 standing on the circumference BC (`angleAtCentre`), which may be two right angles or more,
-a reading made after Heath's notes on III.20 and III.21, and III.20 halves it as it stands
-(`Prop20`). Where the angles at A and D are right, the centres lie on BC and EF, and the
-angles at the centres are each two right angles (`angleAtCentre.semicircle`), and so equal
-with no reductio. Where they are obtuse, the centres lie beyond BC and EF, and the angles at
+a reading made after Heath's notes on III.20 and III.21, and III.20's companion for such
+angles halves it as it stands (`Prop20.general`). Where the angles at A and D are right,
+the centres lie on BC and EF, and the angles at the centres are each two right angles
+(`angleAtCentre.semicircle`), and so equal with no reductio. Where they are obtuse, the centres lie
+beyond BC and EF, and the angles at
 the centres are greater than two right angles: I.23 constructs no such angle, and III.26's
 statement speaks of none, so the reductio is taken on the angles BGC, EHF, which stand on
 the circumferences that remain, and the angles at the centres are what remains when those
@@ -54,7 +62,8 @@ circles. Named by points Q, R beyond BC and EF from A and D, the circumferences 
 than semicircles when the centres lie on the sides of A and D, semicircles when the centres
 are on BC and EF, and greater when the centres lie beyond BC and EF from A and D
 (`Circumference.lt_semicircle`, `Circumference.semicircle`, `Circumference.gt_semicircle`);
-so centres placed differently would make the equal circumferences unequal. The cases are sorted by `Prop24.angle_type`.
+so centres placed differently would make the equal circumferences unequal. The cases are sorted by
+`Prop24.angle_type`.
 [I. 5, I. 32, III. 2, III. 20, III. 21, III. 22] -/
 theorem Prop27.sides {A B C D E F G H : Point} {ABC DEF : Circle} (hG : Centre G ABC)
     (hH : Centre H DEF) (hA : OnCircle A ABC) (hB : OnCircle B ABC) (hC : OnCircle C ABC)
@@ -155,14 +164,41 @@ theorem Prop27 {A B C D E F G H Q R : Point} {ABC DEF : Circle}
     -- But EF is equal to BC;
     have hEF_BC := hBC.symm
     -- therefore BK is also equal to BC, the less to the greater: which is impossible.
-    /- Euclid takes BK to be less than BC as a part of it. We measure BK and BC by their
-       angles at G (`Circumference.centre`): BK is the less because the angle BGK, equal
-       to EHF, is less than BGC. -/
-    have h := hBK.trans hEF_BC
-    rw [Circumference.centre hG hB hK hPG.symm, Circumference.centre hG hB hC hGQ,
-      hBGK] at h
-    rw [h] at hlt
-    exact lt_irrefl _ hlt
+    /- The less angle BGK lies within BGC. Its ray meets BC at T [crossbar]; T is
+       inside the circle [III. 2], so K lies beyond T. Thus K is on the circumference BC,
+       and C is on G's side of BK. This supplies the part of Euclid's figure read tacitly. -/
+    have hKC : SameSideOf K C G B := SameSideOf.of_onRay hK_ray hK'C
+    have hKB : SameSideOf K B G C := sameSideOf_of_angle_lt hKC (by rw [hBGK]; exact hlt)
+    obtain ⟨T, hBTC, hT⟩ := crossbar hKC hKB
+    have hTin : InsideCircle T ABC := Prop2 hB hC T hBTC
+    have hGTK : Between G T K := hT.between_of_len_lt
+      (OnRay.self hKC.triangle.ne₁₃) (len_lt_of_inside hG hK hTin)
+    obtain ⟨BC, hB_BC, hC_BC⟩ := Postulate1 B C hGQ.1
+    have hT_BC := on_line_of_between_ends hBTC hB_BC hC_BC
+    have hG_BC := hGQ.triangle.off_line hB_BC hC_BC
+    have hK_BC : ¬ OnLine K BC := fun h =>
+      hG_BC (on_line_of_between (between_symm hGTK) h hT_BC)
+    have hGK : OppositeSidesOf G K B C :=
+      OppositeSidesOf.of_line hGQ.1 hB_BC hC_BC ⟨hG_BC, hK_BC, pasch3 hGTK hT_BC⟩
+    have hKQ : SameSideOf K Q B C := OppositeSidesOf.sameSideOf hGK hGQ
+    obtain ⟨BK, hB_BK, hK_BK⟩ := Postulate1 B K hPG.1
+    have hG_BK := hPG.symm.triangle.off_line hB_BK hK_BK
+    have hT_BK : ¬ OnLine T BK := fun h =>
+      hG_BK (on_line_of_between (between_symm hGTK) hK_BK h)
+    have hCG : SameSideOf C G B K := SameSideOf.of_line hPG.1 hB_BK hK_BK
+      (same_side_trans (pasch2 hBTC hB_BK hT_BK) (pasch2 (between_symm hGTK) hK_BK hT_BK))
+    have hCP : OppositeSidesOf C P B K := hCG.trans_opposite hPG.symm
+    /- BC is BK together with KC (`Circumference.add`, from I.32, III.2, III.21, III.22).
+       Measured at B, KC is positive (`Circumference.eq`, III.21); hence BK is less than
+       BC [C.N. 5], contradicting their equality, without measuring either at the centre. -/
+    obtain ⟨S, hSB, -⟩ := exists_oppositeSidesOf hCP.triangle.bca []
+    have hadd := Circumference.add hB hK hC hKQ hCP.symm hSB
+    have hpos : 0 < circumference ABC K S C := by
+      rw [Circumference.eq hB hK hC hSB.symm]
+      exact lt_trans hCP.triangle.bac.angle_pos (CommonNotion5 hCP.triangle.bac.angle_pos)
+    have hless := CommonNotion5 (a := circumference ABC B P K) hpos
+    rw [hadd, ← hBK.trans hEF_BC] at hless
+    exact lt_irrefl _ hless
   -- Therefore the angle BGC is not unequal to the angle EHF;
   -- therefore it is equal to it.
   /- The reductio holds for any circumferences beyond which the centres lie, named by points
@@ -187,18 +223,19 @@ theorem Prop27 {A B C D E F G H Q R : Point} {ABC DEF : Circle}
       ⟨hGA, hHD⟩ | hother
     · /- The angles at A and D are acute, as in Euclid's figure. The centres lie on the
          sides of A and D, the angles BGC, EHF at the centres are equal by the reductio, and
-         III.20 halves them (`Prop20.special`). -/
+         III.20 halves them (`Prop20`). -/
       have hGH : ∠ B G C = ∠ E H F :=
         centres (hGA.trans_opposite hAQ) (hHD.trans_opposite hDR) hBC
-      have h20A := Prop20.special hG hA hB hC hGA
-      have h20D := Prop20.special hH hD hE hF hHD
+      have h20A := Prop20 hG hA hB hC hGA
+      have h20D := Prop20 hH hD hE hF hHD
       exact Magnitude.eq_of_add_self_eq (h20A.symm.trans (hGH.trans h20D))
     /- Elsewhere the angle at the centre standing on the circumference BC, on which the
        angle at A stands, is two right angles or more: in the right case B, G and C lie on
        one straight line, and in the obtuse case the angle at the centre is greater than the
        ordinary angle BGC. "The angle BGC" of Euclid's halving is then that
        angle at the centre (`angleAtCentre`), and "the angle EHF" the one standing on EF.
-       They are equal, case by case, and III.20 halves them. -/
+       They are equal, case by case, and III.20's companion for an angle at the centre of
+       any size halves them (`Prop20.general`). -/
     have hGH : angleAtCentre ABC B Q C = angleAtCentre DEF E R F := by
       rcases hother with ⟨hBGC, hEHF⟩ | ⟨hGA, hHD⟩
       · /- The angles at A and D are right, a case Euclid's figure leaves aside. The centres
@@ -228,8 +265,8 @@ theorem Prop27 {A B C D E F G H Q R : Point} {ABC DEF : Circle}
           (by rw [angleAtCentre.reflex hG hB hC (OppositeSidesOf.sameSideOf hGA.symm hAQ),
             angleAtCentre.reflex hH hE hF (OppositeSidesOf.sameSideOf hHD.symm hDR)])
           hBGC
-    have h20A := Prop20 hA hB hC hAQ
-    have h20D := Prop20 hD hE hF hDR
+    have h20A := Prop20.general hA hB hC hAQ
+    have h20D := Prop20.general hD hE hF hDR
     exact Magnitude.eq_of_add_self_eq (h20A.symm.trans (hGH.trans h20D))
   -- Therefore etc.
   exact ⟨hAD, fun hGA hHD =>
@@ -293,14 +330,43 @@ theorem Prop27.of_measure {A B C D E F G H : Point} {ABC DEF : Circle}
     have hBK : circumference ABC B P K = circumference DEF E R F :=
       ((Prop26 hcircles hG hH hX hB hK hY hE hF (hXG.trans_opposite hPG.symm)
         (hYH.trans_opposite hHR)).1 hPG.symm hHR hBGK).1
-    /- EF is equal to BC, so BK would be equal to BC. Measured by their angles at G
-       (`Circumference.centre`), the less angle BGK would be equal to the greater, BGC. -/
+    /- EF is equal to BC, so BK would be equal to BC. -/
     have hEF_BC := hBC.symm
-    have h := hBK.trans hEF_BC
-    rw [Circumference.centre hG hB hK hPG.symm, Circumference.centre hG hB hC hGQ,
-      hBGK] at h
-    rw [h] at hlt
-    exact lt_irrefl _ hlt
+    /- The less angle BGK lies within BGC. Its ray meets BC at T [crossbar]; T is
+       inside the circle [III. 2], so K lies beyond T. Thus K is on the circumference BC,
+       and C is on G's side of BK. This supplies the part of Euclid's figure read tacitly. -/
+    have hKC : SameSideOf K C G B := SameSideOf.of_onRay hK_ray hK'C
+    have hKB : SameSideOf K B G C := sameSideOf_of_angle_lt hKC (by rw [hBGK]; exact hlt)
+    obtain ⟨T, hBTC, hT⟩ := crossbar hKC hKB
+    have hTin : InsideCircle T ABC := Prop2 hB hC T hBTC
+    have hGTK : Between G T K := hT.between_of_len_lt
+      (OnRay.self hKC.triangle.ne₁₃) (len_lt_of_inside hG hK hTin)
+    obtain ⟨BC, hB_BC, hC_BC⟩ := Postulate1 B C hGQ.1
+    have hT_BC := on_line_of_between_ends hBTC hB_BC hC_BC
+    have hG_BC := hGQ.triangle.off_line hB_BC hC_BC
+    have hK_BC : ¬ OnLine K BC := fun h =>
+      hG_BC (on_line_of_between (between_symm hGTK) h hT_BC)
+    have hGK : OppositeSidesOf G K B C :=
+      OppositeSidesOf.of_line hGQ.1 hB_BC hC_BC ⟨hG_BC, hK_BC, pasch3 hGTK hT_BC⟩
+    have hKQ : SameSideOf K Q B C := OppositeSidesOf.sameSideOf hGK hGQ
+    obtain ⟨BK, hB_BK, hK_BK⟩ := Postulate1 B K hPG.1
+    have hG_BK := hPG.symm.triangle.off_line hB_BK hK_BK
+    have hT_BK : ¬ OnLine T BK := fun h =>
+      hG_BK (on_line_of_between (between_symm hGTK) hK_BK h)
+    have hCG : SameSideOf C G B K := SameSideOf.of_line hPG.1 hB_BK hK_BK
+      (same_side_trans (pasch2 hBTC hB_BK hT_BK) (pasch2 (between_symm hGTK) hK_BK hT_BK))
+    have hCP : OppositeSidesOf C P B K := hCG.trans_opposite hPG.symm
+    /- BC is BK together with KC (`Circumference.add`, from I.32, III.2, III.21, III.22).
+       Measured at B, KC is positive (`Circumference.eq`, III.21); hence BK is less than
+       BC [C.N. 5], contradicting their equality, without measuring either at the centre. -/
+    obtain ⟨S, hSB, -⟩ := exists_oppositeSidesOf hCP.triangle.bca []
+    have hadd := Circumference.add hB hK hC hKQ hCP.symm hSB
+    have hpos : 0 < circumference ABC K S C := by
+      rw [Circumference.eq hB hK hC hSB.symm]
+      exact lt_trans hCP.triangle.bac.angle_pos (CommonNotion5 hCP.triangle.bac.angle_pos)
+    have hless := CommonNotion5 (a := circumference ABC B P K) hpos
+    rw [hadd, ← hBK.trans hEF_BC] at hless
+    exact lt_irrefl _ hless
   /- So the angles at the centres are equal, for any circumferences beyond which the centres
      lie, named by points across BC and EF from the centres. -/
   have centres : ∀ {Q R : Point}, OppositeSidesOf G Q B C → OppositeSidesOf H R E F →
@@ -316,14 +382,14 @@ theorem Prop27.of_measure {A B C D E F G H : Point} {ABC DEF : Circle}
     rcases Prop27.sides hG hH hA hB hC hD hE hF hBAC.acb hEDF.acb heq with
       ⟨hGA, hHD⟩ | hother
     · /- The angles at A and D are acute: III.20 halves the angles BGC, EHF, equal by the
-         reductio (`Prop20.special`). -/
+         reductio (`Prop20`). -/
       have hGH : ∠ B G C = ∠ E H F :=
         centres (hGA.trans_opposite hQA.symm) (hHD.trans_opposite hRD.symm) hBC
-      have h20A := Prop20.special hG hA hB hC hGA
-      have h20D := Prop20.special hH hD hE hF hHD
+      have h20A := Prop20 hG hA hB hC hGA
+      have h20D := Prop20 hH hD hE hF hHD
       exact Magnitude.eq_of_add_self_eq (h20A.symm.trans (hGH.trans h20D))
-    /- Elsewhere III.20 halves the angles at the centres standing on BC and EF
-       (`angleAtCentre`), equal case by case. -/
+    /- Elsewhere III.20's companion `Prop20.general` halves the angles at the centres
+       standing on BC and EF (`angleAtCentre`), equal case by case. -/
     have hGH : angleAtCentre ABC B Q C = angleAtCentre DEF E R F := by
       rcases hother with ⟨hBGC, hEHF⟩ | ⟨hGA, hHD⟩
       · /- The angles at A and D are right: each angle at the centre is two right angles
@@ -345,8 +411,8 @@ theorem Prop27.of_measure {A B C D E F G H : Point} {ABC DEF : Circle}
           (by rw [angleAtCentre.reflex hG hB hC (OppositeSidesOf.sameSideOf hGA.symm hQA.symm),
             angleAtCentre.reflex hH hE hF (OppositeSidesOf.sameSideOf hHD.symm hRD.symm)])
           hBGC
-    have h20A := Prop20 hA hB hC hQA.symm
-    have h20D := Prop20 hD hE hF hRD.symm
+    have h20A := Prop20.general hA hB hC hQA.symm
+    have h20D := Prop20.general hD hE hF hRD.symm
     exact Magnitude.eq_of_add_self_eq (h20A.symm.trans (hGH.trans h20D))
   exact ⟨hAD, fun hGA hHD =>
     centres (hGA.trans_opposite hQA.symm) (hHD.trans_opposite hRD.symm) hBC⟩

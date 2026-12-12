@@ -47,7 +47,7 @@ theorem Prop29.size {X Y Z M : Point} {α : Circle} (hM : Centre M α) (hX : OnC
     exact Or.inl ⟨h, Circumference.lt_semicircle hM hX hY h⟩
 
 /-- Equal circumference measures put the two centres alike with respect to BC and EF. -/
-theorem Prop29.matchSizes {B C E F G H K L : Point} {ABC DEF : Circle}
+theorem Prop29.match_sizes {B C E F G H K L : Point} {ABC DEF : Circle}
     (hK : Centre K ABC) (hL : Centre L DEF)
     (hB : OnCircle B ABC) (hC : OnCircle C ABC)
     (hE : OnCircle E DEF) (hF : OnCircle F DEF)
@@ -104,7 +104,7 @@ theorem Prop29 {B C E F G H : Point} {ABC DEF : Circle}
   have heq : circumference ABC B G C = circumference DEF E H F :=
     Prop24.equalMeasure (a := ⟨ABC, B, C, G⟩) (b := ⟨DEF, E, F, H⟩)
       ⟨hB, hC, hG⟩ ⟨hE, hF, hH⟩ hcong
-  rcases Prop29.matchSizes hK hL hB hC hE hF hG hH heq with
+  rcases Prop29.match_sizes hK hL hB hC hE hF hG hH heq with
     ⟨hKG, hLH⟩ | ⟨hBKC, hELF⟩ | ⟨hKG, hLH⟩
   · have hBKC : ∠ B K C = ∠ E L F := hangles.2
       (OppositeSidesOf.sameSideOf hKG.symm hAG.symm)
@@ -141,7 +141,7 @@ after III.29, cites this form.
 
 Proved with III.27's measure form: first express the given measures as those on which
 the angles at A and D stand (`standing_eq_circumference`). Equal measures put the centres
-alike (`Prop29.matchSizes`). In the lesser case III.27 gives the angles for I.4; in the
+alike (`Prop29.match_sizes`). In the lesser case III.27 gives the angles for I.4; in the
 greater case subtract from the whole circle's measure, then apply III.27 and I.4 to the
 lesser remainders. For semicircles the diameters are sums of equal radii. Equal circles
 are needed here: equal measures in unequal circles need not give equal straight lines. -/
@@ -167,7 +167,7 @@ theorem Prop29.of_measure {B C E F G H : Point} {ABC DEF : Circle}
   have hrC : ‖K C‖ = ‖L F‖ := hcircles.radii hK hL hC hF
   /- Match the circumference sizes, then use I.4 directly or on the lesser remainders;
      diameters are sums of equal radii. -/
-  rcases Prop29.matchSizes hK hL hB hC hE hF hG hH heq with
+  rcases Prop29.match_sizes hK hL hB hC hE hF hG hH heq with
     ⟨hKG, hLH⟩ | ⟨hBKC, hELF⟩ | ⟨hKG, hLH⟩
   · have hBKC : ∠ B K C = ∠ E L F := hangles.2
       (OppositeSidesOf.sameSideOf hKG.symm hAG.symm)

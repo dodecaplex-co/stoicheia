@@ -12,42 +12,14 @@ carries it out.
 "Within the triangle" is `InsideTriangle D A B C`: D is on A's side of BC, on
 B's side of CA, and on C's side of AB. Euclid's one construction, "let BD be
 drawn through to E", needs the crossbar of Book Zero to make BD reach AC at all,
-and a word more to make D lie between B and E (`Prop21.through`). After that
-the proof is two applications of I.20 and two of I.16, each with a little adding.
+and the order step below to make D lie between B and E. After that
+the proof is two applications of I.20, each with a little adding, and two of
+I.16, with the angles read along their rays.
 -/
 
 namespace Elements.BookI
 
 open Tacit
-
-/-! ## What Euclid reads off the figure -/
-
-/-- "Let BD be drawn through to E." In Euclid's figure BD, produced beyond D,
-meets the side AC at a point E between A and C.
-
-It meets it because D lies within the angle ABC (on C's side of BA and on
-A's side of BC), so the ray from B through D crosses AC (`crossbar`). And
-D falls short of E, rather than beyond it: E is on AC, while B and D are
-on one side of AC, so E cannot lie between them (System E, Pasch 3); and B is
-not between D and E, since E is on the ray from B through D. Of three points
-on a straight line one is between the other two (Between 6), so it is D. -/
-theorem Prop21.through {A B C D : Point} (hD : InsideTriangle D A B C) :
-    ∃ E : Point, Between B D E ∧ Between A E C := by
-  obtain ⟨hDA, hDB, hDC⟩ := hD
-  /- D lies within the angle ABC: the ray from B through D crosses AC. -/
-  obtain ⟨E, hAEC, hE_ray⟩ := crossbar hDC.swap hDA
-  obtain ⟨hBD, hEB, ⟨L, hB_L, hD_L, hE_L⟩, hEBD⟩ := hE_ray
-  obtain ⟨AC, hA_AC, hC_AC⟩ := Postulate1 A C (ne_of_between_ends hAEC)
-  have hE_AC : OnLine E AC := on_line_of_between_ends hAEC hA_AC hC_AC
-  have hDB_AC : SameSide D B AC := hDB.sameSide hC_AC hA_AC
-  have hDE : D ≠ E := fun e => not_on_line_of_same_side hDB_AC (e ▸ hE_AC)
-  refine ⟨E, ?_, hAEC⟩
-  rcases between_cases hBD hDE hEB.symm hB_L hD_L hE_L with h | h | h
-  · exact h
-  · /- B is not between D and E, for E is on the ray from B through D. -/
-    exact absurd (between_symm h) hEBD
-  · /- Nor is E between B and D, for AC does not separate B from D. -/
-    exact absurd (same_side_symm hDB_AC) (pasch3 h hE_AC)
 
 /-- If on one of the sides of a triangle, from its extremities, there be constructed two straight
 lines meeting within the triangle, the straight lines so constructed will be less than the
@@ -60,26 +32,33 @@ theorem Prop21 {A B C D : Point} (hABC : Triangle A B C) (hD : InsideTriangle D 
   -- I say that BD, DC are less than the remaining two sides of the triangle BA, AC, but
   -- contain an angle BDC greater than the angle BAC.
   -- For let BD be drawn through to E.
-  /- BD produced crosses AC at E, beyond D: see `Prop21.through`. -/
-  obtain ⟨E, hBDE, hAEC⟩ := Prop21.through hD
-  /- B is off AC, since ABC is a triangle. And C is off BE: else BE would be BC,
-     and D, which is on A's side of BC, would lie on it. -/
-  obtain ⟨AC, hA_AC, hC_AC⟩ := Postulate1 A C hABC.ne₁₃
-  have hE_AC : OnLine E AC := on_line_of_between_ends hAEC hA_AC hC_AC
-  have hB_AC : ¬ OnLine B AC := hABC.acb.off_line hA_AC hC_AC
+  /- To draw BD through is to produce it (Heath, vol. 1, p. 280, on the same word in
+     I.16). D, within the triangle, is off BC, so it is not B: BD is drawn by
+     Postulate 1 and produced beyond D by Postulate 2, as Euclid draws it through.
+     The crossbar makes BD produced cross AC at E; the order step below puts D
+     between B and E. ABE and EDC are then sub-triangles (`Triangle.of_between_*`). -/
+  have hB_D : B ≠ D := hD.1.triangle.ne₁₃
+  obtain ⟨BD, hB_BD, hD_BD⟩ := Postulate1 B D hB_D
+  obtain ⟨X, hX_BD, hBDX, -⟩ := Postulate2 hB_BD hD_BD hB_D []
+  have hXray : OnRay X B D := OnRay.of_beyond hBDX
+  obtain ⟨E, hAEC, hEray⟩ :=
+    crossbar (SameSideOf.of_onRay hXray hD.2.2.swap) (SameSideOf.of_onRay hXray hD.1)
+  have hE_BD : OnLine E BD := hEray.onLine hB_BD hX_BD
+  have hBDE : Between B D E := by
+    obtain ⟨L, hA_L, hC_L⟩ := collinear_of_two A C
+    have hE_L : OnLine E L := on_line_of_between_ends hAEC hA_L hC_L
+    have hBD_L : SameSide D B L := hD.2.1.swap.sameSide hA_L hC_L
+    have hDE : D ≠ E := fun e => not_on_line_of_same_side hBD_L (e ▸ hE_L)
+    rcases between_cases hB_D hDE hEray.2.1.symm hB_BD hD_BD hE_BD with h | h | h
+    · exact h
+    · exact False.elim (hXray.symm.not_between hEray h)
+    · exact False.elim (pasch3 h hE_L (same_side_symm hBD_L))
   have hA_E : A ≠ E := ne_of_between hAEC
   have hB_E : B ≠ E := ne_of_between_ends hBDE
   have hD_E : D ≠ E := (ne_of_between (between_symm hBDE)).symm
-  obtain ⟨BE, hB_BE, hE_BE⟩ := Postulate1 B E hB_E
-  have hD_BE : OnLine D BE := on_line_of_between_ends hBDE hB_BE hE_BE
-  have hC_BE : ¬ OnLine C BE := by
-    intro hC
-    obtain ⟨BC, hB_BC, hC_BC⟩ := Postulate1 B C hABC.ne₂₃
-    have hD_BC : ¬ OnLine D BC := not_on_line_of_same_side (hD.1.sameSide hB_BC hC_BC)
-    exact hD_BC (line_unique hABC.ne₂₃ hB_BE hC hB_BC hC_BC ▸ hD_BE)
-  /- So ABE and CED are triangles. -/
-  have hAEB : Triangle A E B := Triangle.of_line hA_AC hE_AC hA_E hB_AC
-  have hEDC : Triangle E D C := Triangle.of_line hE_BE hD_BE hD_E.symm hC_BE
+  have hAEB : Triangle A E B := hABC.acb.of_between_left hAEC
+  have hEDC : Triangle E D C :=
+    (hABC.cab.of_between_left (between_symm hAEC)).bac.acb.of_between_left (between_symm hBDE)
   -- Then, since in any triangle two sides are greater than the remaining one, [I. 20]
   -- therefore, in the triangle ABE, the two sides AB, AE are greater than BE.
   have hBE_lt : ‖B E‖ < ‖B A‖ + ‖A E‖ := (Prop20 hAEB.acb).1
@@ -114,14 +93,13 @@ theorem Prop21 {A B C D : Point} (hABC : Triangle A B C) (hD : InsideTriangle D 
   -- Again, since in any triangle the exterior angle is greater than the interior and opposite
   -- angle, [I. 16]
   -- therefore, in the triangle CDE,
-  /- In the triangle CDE the side ED is produced to B. -/
-  have hEDB : Between E D B := between_symm hBDE
   -- the exterior angle BDC is greater than the angle CED.
-  /- I.16 reads both angles the other way round, as DEC and CDB. -/
+  /- In the triangle CDE the side ED is produced to B.
+     I.16 reads both angles the other way round, as DEC and CDB. -/
   have hCED_BDC : ∠ C E D < ∠ B D C := by
     rw [angle_symm (ne_of_between (between_symm hAEC)) hD_E,
       angle_symm (ne_of_between hBDE) hEDC.ne₂₃.symm]
-    exact (Prop16 hCED hEDB).1
+    exact (Prop16 hCED (between_symm hBDE)).1
   -- For the same reason, moreover, in the triangle ABE also,
   /- In the triangle ABE the side AE is produced to C. -/
   have hBAE : Triangle B A E := hAEB.cab
@@ -138,7 +116,7 @@ theorem Prop21 {A B C D : Point} (hABC : Triangle A B C) (hD : InsideTriangle D 
   /- The angle CED is the angle CEB, since D lies on the ray from E through
      B. -/
   have hCEB_BDC : ∠ C E B < ∠ B D C := by
-    rw [← angle_onRay_right (OnRay.of_between hEDB) (ne_of_between (between_symm hAEC))]
+    rw [← angle_onRay_right (OnRay.of_between (between_symm hBDE)) (ne_of_between (between_symm hAEC))]
     exact hCED_BDC
   -- therefore the angle BDC is much greater than the angle BAC.
   have hangle : ∠ B A C < ∠ B D C := lt_trans hBAC_CEB hCEB_BDC

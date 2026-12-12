@@ -1,0 +1,329 @@
+# Frozen Book I statement binder signatures from approved book heads.
+# Versioned approval data owned by v1; compared in `v1 prove` and `v1 chain` E02 (prove_release_i, L7).
+schema = "stoicheia.release-i-binders/1"
+provenance = "Certificate/ReleaseI.lean with the approved restatements and companion retirements (65 frozen Book I entries)"
+
+[[entry]]
+ref = "I.1"
+name = "Elements.BookI.Prop1"
+binders = "∀[():A]()(∀[():B]()(∀[():hAB]()(λ[():C]()())))"
+
+[[entry]]
+ref = "I.2"
+name = "Elements.BookI.Prop2"
+binders = "∀[():A]()(∀[():B]()(∀[():C]()(∀[():hBC]()(λ[():L]()()))))"
+
+[[entry]]
+ref = "I.3"
+name = "Elements.BookI.Prop3"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C₁]()(∀[{}:C₂]()(∀[():hC]()(∀[():h]()(λ[():E]()()))))))"
+
+[[entry]]
+ref = "I.4"
+name = "Elements.BookI.Prop4"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[():hABC]()(∀[():hDEF]()(∀[():hAB]()(∀[():hAC]()(∀[():hA]()()))))))))))"
+
+[[entry]]
+ref = "I.5"
+name = "Elements.BookI.Prop5"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hABC]()(∀[():hAB]()(∀[{}:D]()(∀[{}:E]()(∀[():hD]()(∀[():hE]()()))))))))"
+
+[[entry]]
+ref = "I.6"
+name = "Elements.BookI.Prop6"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hABC]()(∀[():h]()()))))"
+
+[[entry]]
+ref = "I.7"
+name = "Elements.BookI.Prop7"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[():hCD]()(∀[():hCA]()(∀[():hCB]()()))))))"
+
+[[entry]]
+ref = "I.8"
+name = "Elements.BookI.Prop8"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[():hABC]()(∀[():hDEF]()(∀[():hAB]()(∀[():hAC]()(∀[():hBC]()()))))))))))"
+
+[[entry]]
+ref = "I.9"
+name = "Elements.BookI.Prop9"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hBAC]()(λ[():F]()()))))"
+
+[[entry]]
+ref = "I.10"
+name = "Elements.BookI.Prop10"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[():hAB]()(λ[():D]()())))"
+
+[[entry]]
+ref = "I.11"
+name = "Elements.BookI.Prop11"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hAB]()(∀[():hC]()(λ[():F]()(∀[():P]()(∀[():_]()(∀[():_]()()))))))))"
+
+[[entry]]
+ref = "I.12"
+name = "Elements.BookI.Prop12"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hAB]()(∀[():hC]()(λ[():H]()(∀[():P]()(∀[():_]()(∀[():_]()()))))))))"
+
+[[entry]]
+ref = "I.13"
+name = "Elements.BookI.Prop13"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[():hCBD]()(∀[():hA]()())))))"
+
+[[entry]]
+ref = "I.14"
+name = "Elements.BookI.Prop14"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[():hCD]()(∀[():h]()())))))"
+
+[[entry]]
+ref = "I.15"
+name = "Elements.BookI.Prop15"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[():hAEB]()(∀[():hCED]()(∀[():hC]()())))))))"
+
+[[entry]]
+ref = "I.16"
+name = "Elements.BookI.Prop16"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[():hABC]()(∀[():hBCD]()())))))"
+
+[[entry]]
+ref = "I.17"
+name = "Elements.BookI.Prop17"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hABC]()())))"
+
+[[entry]]
+ref = "I.18"
+name = "Elements.BookI.Prop18"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hABC]()(∀[():h]()()))))"
+
+[[entry]]
+ref = "I.19"
+name = "Elements.BookI.Prop19"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hABC]()(∀[():h]()()))))"
+
+[[entry]]
+ref = "I.20"
+name = "Elements.BookI.Prop20"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hABC]()())))"
+
+[[entry]]
+ref = "I.21"
+name = "Elements.BookI.Prop21"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[():hABC]()(∀[():hD]()())))))"
+
+[[entry]]
+ref = "I.22"
+name = "Elements.BookI.Prop22"
+binders = "∀[{}:A₁]()(∀[{}:A₂]()(∀[{}:B₁]()(∀[{}:B₂]()(∀[{}:C₁]()(∀[{}:C₂]()(∀[{}:E]()(∀[{}:F]()(∀[{}:P]()(∀[():hAB]()(∀[():hAC]()(∀[():hBC]()(∀[():hFE]()(∀[():hP]()(λ[():G]()(λ[():K]()())))))))))))))))"
+
+[[entry]]
+ref = "I.23"
+name = "Elements.BookI.Prop23"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:P]()(∀[():hAB]()(∀[():hDCE]()(∀[():hP]()(λ[():F]()(λ[():G]()()))))))))))"
+
+[[entry]]
+ref = "I.24"
+name = "Elements.BookI.Prop24"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[():hABC]()(∀[():hDEF]()(∀[():hAB]()(∀[():hAC]()(∀[():h]()()))))))))))"
+
+[[entry]]
+ref = "I.25"
+name = "Elements.BookI.Prop25"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[():hABC]()(∀[():hDEF]()(∀[():hAB]()(∀[():hAC]()(∀[():h]()()))))))))))"
+
+[[entry]]
+ref = "I.26"
+name = "Elements.BookI.Prop26"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[():hABC]()(∀[():hDEF]()(∀[():hB]()(∀[():hC]()(∀[():hside]()()))))))))))"
+
+[[entry]]
+ref = "I.27"
+name = "Elements.BookI.Prop27"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[():hAEB]()(∀[():hCFD]()(∀[():hAD]()(∀[():h]()())))))))))"
+
+[[entry]]
+ref = "I.28"
+name = "Elements.BookI.Prop28"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:G]()(∀[{}:H]()(∀[():hAGB]()(∀[():hCHD]()(∀[():hEGH]()(∀[():hGHF]()(∀[():hBD]()(∀[():h]()())))))))))))))"
+
+[[entry]]
+ref = "I.29"
+name = "Elements.BookI.Prop29"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:G]()(∀[{}:H]()(∀[():hpar]()(∀[():hAGB]()(∀[():hCHD]()(∀[():hEGH]()(∀[():hGHF]()(∀[():hBD]()())))))))))))))"
+
+[[entry]]
+ref = "I.30"
+name = "Elements.BookI.Prop30"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[():h₁]()(∀[():h₂]()(∀[():hC]()()))))))))"
+
+[[entry]]
+ref = "I.31"
+name = "Elements.BookI.Prop31"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hBC]()(∀[():hA]()(λ[():E]()(λ[():F]()()))))))"
+
+[[entry]]
+ref = "I.32"
+name = "Elements.BookI.Prop32"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hABC]()(∀[{}:D]()(∀[():_]()())))))"
+
+[[entry]]
+ref = "I.33"
+name = "Elements.BookI.Prop33"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[():hpar]()(∀[():heq]()(∀[():hdir]()()))))))"
+
+[[entry]]
+ref = "I.34"
+name = "Elements.BookI.Prop34"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[():h]()()))))"
+
+[[entry]]
+ref = "I.35"
+name = "Elements.BookI.Prop35"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[():h₁]()(∀[():h₂]()(∀[():hAF](λ[():L]()())()))))))))"
+
+[[entry]]
+ref = "I.36"
+name = "Elements.BookI.Prop36"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:G]()(∀[{}:H]()(∀[():h₁]()(∀[():h₂]()(∀[():hbase]()(∀[():hAH](λ[():L]()())(∀[():hBG](λ[():L]()())()))))))))))))"
+
+[[entry]]
+ref = "I.37"
+name = "Elements.BookI.Prop37"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[():hABC]()(∀[():hDBC]()(∀[():hpar](λ[():L]()(λ[():M]()()))()))))))"
+
+[[entry]]
+ref = "I.38"
+name = "Elements.BookI.Prop38"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[():hABC]()(∀[():hDEF]()(∀[():hbase]()(∀[():hpar](λ[():L]()(λ[():M]()()))())))))))))"
+
+[[entry]]
+ref = "I.39"
+name = "Elements.BookI.Prop39"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:L]()(∀[():hABC]()(∀[():hDBC]()(∀[():hB]()(∀[():hC]()(∀[():heq]()(∀[():hside]()(λ[():M]()())))))))))))"
+
+[[entry]]
+ref = "I.40"
+name = "Elements.BookI.Prop40"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:L]()(∀[():hABC]()(∀[():hDEF]()(∀[():hB]()(∀[():hC]()(∀[():hE]()(∀[():hF]()(∀[():hbase]()(∀[():heq]()(∀[():hside]()(λ[():M]()()))))))))))))))))"
+
+[[entry]]
+ref = "I.41"
+name = "Elements.BookI.Prop41"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[():hABCD]()(∀[():hE]()()))))))"
+
+[[entry]]
+ref = "I.42"
+name = "Elements.BookI.Prop42"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D₁]()(∀[{}:D]()(∀[{}:D₂]()(∀[():hABC]()(∀[():hD]()(λ[():E]()(λ[():F]()(λ[():G]()()))))))))))"
+
+[[entry]]
+ref = "I.43"
+name = "Elements.BookI.Prop43"
+binders = "(∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:G]()(∀[{}:H]()(∀[{}:K]()(∀[():hABCD]()(∀[():hK]()(∀[():hE]()(∀[():hG]()(∀[():hF]()(∀[():hH]()(∀[():hEH]()(∀[():hFG]()())))))))))))))))) (∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:G]()(∀[{}:H]()(∀[{}:K]()(∀[{}:L]()(∀[():hABCD]()(∀[():hK]()(∀[():hL]()(∀[():hE]()(∀[():hG]()(∀[():hF]()(∀[():hH]()(∀[():hEH]()(∀[():hFG]()())))))))))))))))))) ∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:G]()(∀[{}:H]()(∀[{}:K]()(∀[{}:L]()(∀[{}:M]()(∀[{}:N]()(∀[():hABCD]()(∀[():hM]()(∀[():hN]()(∀[():hE]()(∀[():hH]()(∀[():hG]()(∀[():hF]()(∀[():hEF]()(∀[():hHG]()(∀[():hEKN]()(∀[():hMKH]()(∀[():hMLG]()(∀[():hFLN]()()))))))))))))))))))))))))))"
+
+[[entry]]
+ref = "I.44"
+name = "Elements.BookI.Prop44"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C₁]()(∀[{}:C₂]()(∀[{}:C₃]()(∀[{}:D₁]()(∀[{}:D]()(∀[{}:D₂]()(∀[{}:P]()(∀[():hAB]()(∀[():hC]()(∀[():hD]()(∀[():hP]()(λ[():L]()(λ[():M]()()))))))))))))))"
+
+[[entry]]
+ref = "I.45"
+name = "Elements.BookI.Prop45"
+binders = "∀[{}:E₁]()(∀[{}:E]()(∀[{}:E₂]()(∀[():F]()(∀[():hE]()(λ[():K]()(λ[():P]()(λ[():L]()(λ[():M]()()))))))))"
+
+[[entry]]
+ref = "I.46"
+name = "Elements.BookI.Prop46"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:P]()(∀[():hAB]()(∀[():hP]()(λ[():D]()(λ[():E]()()))))))"
+
+[[entry]]
+ref = "I.47"
+name = "Elements.BookI.Prop47"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:G]()(∀[{}:H]()(∀[{}:K]()(∀[():hABC]()(∀[():hright]()(∀[():hBDEC]()(∀[():hABFG]()(∀[():hACKH]()())))))))))))))"
+
+[[entry]]
+ref = "I.48"
+name = "Elements.BookI.Prop48"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:P]()(∀[{}:Q]()(∀[{}:R]()(∀[{}:S]()(∀[{}:T]()(∀[{}:U]()(∀[():hABC]()(∀[():hBC]()(∀[():hBA]()(∀[():hAC]()(∀[():h]()())))))))))))))"
+
+[[entry]]
+ref = "I.15 Por."
+name = "Elements.BookI.Prop15.porism"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[():hAEB]()(∀[():hCED]()(∀[():hC]()())))))))"
+
+[[entry]]
+ref = "I.30 unique"
+name = "Elements.BookI.Prop30.unique"
+binders = "∀[{}:L]()(∀[{}:M]()(∀[{}:N]()(∀[{}:G]()(∀[{}:H]()(∀[():hLN]()(∀[():hMN]()(∀[():hGL]()(∀[():hGM]()(∀[():hHN]()())))))))))"
+
+[[entry]]
+ref = "I.39 special"
+name = "Elements.BookI.Prop39.special"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[():hABC]()(∀[():hDBC]()(∀[():heq]()(∀[():hside]()(∀[():hAD]()()))))))))"
+
+[[entry]]
+ref = "I.40 join"
+name = "Elements.BookI.Prop40.join"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:L]()(∀[():hABC]()(∀[():hDEF]()(∀[():hB]()(∀[():hC]()(∀[():hE]()(∀[():hF]()(∀[():hbase]()(∀[():heq]()(∀[():hside]()(∀[():hAD]()()))))))))))))))))"
+
+[[entry]]
+ref = "I.40 special"
+name = "Elements.BookI.Prop40.special"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[():hABC]()(∀[():hCDE]()(∀[():hBCE]()(∀[():hbase]()(∀[():heq]()(∀[():hside]()(∀[():hAD]()())))))))))))"
+
+[[entry]]
+ref = "I.43 apart"
+name = "Elements.BookI.Prop43.apart"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:G]()(∀[{}:H]()(∀[{}:K]()(∀[{}:L]()(∀[():hABCD]()(∀[():hK]()(∀[():hL]()(∀[():hE]()(∀[():hG]()(∀[():hF]()(∀[():hH]()(∀[():hEH]()(∀[():hFG]()()))))))))))))))))))"
+
+[[entry]]
+ref = "I.43 overlap"
+name = "Elements.BookI.Prop43.overlap"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:G]()(∀[{}:H]()(∀[{}:K]()(∀[{}:L]()(∀[{}:M]()(∀[{}:N]()(∀[():hABCD]()(∀[():hM]()(∀[():hN]()(∀[():hE]()(∀[():hH]()(∀[():hG]()(∀[():hF]()(∀[():hEF]()(∀[():hHG]()(∀[():hEKN]()(∀[():hMKH]()(∀[():hMLG]()(∀[():hFLN]()()))))))))))))))))))))))))"
+
+[[entry]]
+ref = "I.43 special"
+name = "Elements.BookI.Prop43.special"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E]()(∀[{}:F]()(∀[{}:G]()(∀[{}:H]()(∀[{}:K]()(∀[():hABCD]()(∀[():hK]()(∀[():hE]()(∀[():hG]()(∀[():hF]()(∀[():hH]()(∀[():hEH]()(∀[():hFG]()()))))))))))))))))"
+
+[[entry]]
+ref = "I.45 apart"
+name = "Elements.BookI.Prop45.apart"
+binders = "∀[{}:E₁]()(∀[{}:E]()(∀[{}:E₂]()(∀[():R]()(∀[():hE]()(λ[():K]()(λ[():F]()(λ[():L]()(λ[():M]()()))))))))"
+
+[[entry]]
+ref = "I.45 append"
+name = "Elements.BookI.Prop45.append"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:K]()(∀[{}:F]()(∀[{}:L]()(∀[{}:M]()(∀[{}:E₁]()(∀[{}:E]()(∀[{}:E₂]()(∀[():hKFLM]()(∀[():hang]()(∀[():hABC]()(∀[():hE]()(λ[():K']()(λ[():F']()(λ[():L']()(λ[():M']()())))))))))))))))))"
+
+[[entry]]
+ref = "I.45 fan"
+name = "Elements.BookI.Prop45.fan"
+binders = "∀[{}:A₀]()(∀[{}:A₁]()(∀[{}:A₂]()(∀[{}:E₁]()(∀[{}:E]()(∀[{}:E₂]()(∀[{}:ps]()(∀[():htri](∀[():s]()(∀[():_]()()))(∀[():hopp](∀[():t]()(∀[():_]()()))(∀[():hA₀](λ[():s]()())(∀[():hE]()(λ[():R]()((λ[():s]()() λ[():K]()(λ[():F]()(λ[():L]()(λ[():M]()()))))))))))))))))"
+
+[[entry]]
+ref = "I.45 fan_boundary"
+name = "Elements.BookI.Prop45.fan_boundary"
+binders = "∀[{}:O]()(∀[{}:A]()(∀[{}:B]()(∀[{}:ps]()(∀[():htri](∀[():s]()(∀[():_]()()))(∀[():hopp](∀[():t]()(∀[():_]()()))(∀[():hang](λ[():s]()())(λ[():F]()(λ[():R]()(λ[():s]()())))))))))"
+
+[[entry]]
+ref = "I.45 figure"
+name = "Elements.BookI.Prop45.figure"
+binders = "∀[{}:E₁]()(∀[{}:E]()(∀[{}:E₂]()(∀[():R]()(∀[():hE]()(λ[():K]()(λ[():F]()(λ[():L]()(λ[():M]()()))))))))"
+
+[[entry]]
+ref = "I.45 pair"
+name = "Elements.BookI.Prop45.pair"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[{}:D]()(∀[{}:E₁]()(∀[{}:E]()(∀[{}:E₂]()(∀[():hABD]()(∀[():hDBC]()(∀[():hE]()(λ[():K]()(λ[():F]()(λ[():L]()(λ[():M]()())))))))))))))"
+
+[[entry]]
+ref = "I.45 sum"
+name = "Elements.BookI.Prop45.sum"
+binders = "∀[{}:E₁]()(∀[{}:E]()(∀[{}:E₂]()(∀[():ts]()(∀[():hne]()(∀[():hts](∀[():t]()(∀[():_]()()))(∀[():hE]()(λ[():K]()(λ[():F]()(λ[():L]()(λ[():M]()(λ[():t]()())))))))))))"
+
+[[entry]]
+ref = "I.47 sq"
+name = "Elements.BookI.Prop47.sq"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hABC]()(∀[():hright]()()))))"
+
+[[entry]]
+ref = "I.48 sq"
+name = "Elements.BookI.Prop48.sq"
+binders = "∀[{}:A]()(∀[{}:B]()(∀[{}:C]()(∀[():hABC]()(∀[():h]()()))))"

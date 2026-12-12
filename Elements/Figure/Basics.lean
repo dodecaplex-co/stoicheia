@@ -23,18 +23,18 @@ import Elements.Figure.Chords
 /-!
 # Book Zero: small facts every figure needs
 
-Euclid never proves these, and nobody reading him would want him to. They are
-proved here once, from the postulates and the tacit rules, so that the proofs
+Euclid does not prove these in Book I, and nobody reading him would want him to. They are
+proved here once, from the postulates, Definition 15 and the tacit rules, so that the proofs
 of the propositions can cite them by name and stay close to Euclid's words.
 Every proposition file imports this one, and through it:
 
-* `Lengths`: something added makes a thing greater; the part is less than the
-  whole; take the same thing from two unequal magnitudes, and the less remains
-  the less.
+* `Lengths`: a magnitude that is something is more than nothing, and a finite
+  straight line with different ends has some length; the part is less than the whole;
+  take the same thing from two unequal magnitudes, and the less remains the less.
 * `Lines`: order on a straight line; producing a finite straight line, and
   producing it far enough to cut a given length from it.
-* `Circles`: points on, inside and outside a circle; a point taken "at random"
-  can be taken near enough.
+* `Circles`: one centre; points on a circle and outside it, and where a straight line from
+  within meets it; circles that cut; a point taken "at random" near enough; Triple incidence 3.
 * `Triangles`: a triangle's corners, named in any order, and the straight lines
   through them.
 * `Rays`: points on the half of a straight line that starts at a point; a point
@@ -66,24 +66,24 @@ Every proposition file imports this one, and through it:
   it is cut into.
 * `Rectangles`: the rectangle contained by two straight lines, and the square on
   one, follow their lengths, and read either way round are the same; a rectangle
-  with a side that is nothing is nothing; a rectangle or a square named from
-  another corner.
-* `OnCircles`: three points of a circle are not on one straight line; a straight line
-  in a circle has points of the circle on each side of it; a circumference named
-  from either side; equal circles have equal radii; no point of a straight line
-  touching a circle lies within it.
+  with a side that is nothing is nothing; a rectangle named from another corner,
+  and a rectangle, or a square given as a parallelogram, read the other way round.
+* `OnCircles`: a circumference named from either side; what is true of one
+  centre of a circle is true of every centre; equal circles have equal radii,
+  and are equal read either way round; no point of a straight line touching a
+  circle lies within it.
 * `Sums`: the sum of one magnitude, and of two lists one after the other; of three or
   more points in order, the second lies between the first and the last.
 * `Rectilineal`: a figure fitted together from triangles has at least one, each a
-  triangle, and no point inside two of them, so its triangles lie apart, with the
-  same sum.
+  triangle, and no point inside two of them, so its triangles lie apart, with the same sum.
 * `Regions`: an angle as the region it opens near its vertex: the sides of a straight
   line named by other points of it; circles about a point; the region of a rectilineal
   angle, and of a mixed angle, named by any points of their arms; the comparison near a
-  vertex, which no angle bears to itself and to which an arm or a slit adds nothing.
+  vertex, which depends only on the regions compared; and lying within and local
+  equality near a vertex, which pass along.
 * `Chords`: only the side names a segment, and a congruence of segments carries over
   to other points naming the same sides.
+* `RuleBase`, `Incidence`, `AreaRules`, `CirclePoints`: tacit rules once assumed, now proved.
 
-Nothing in Book Zero cites a proposition of the *Elements*, and nothing in it is
-an axiom.
+Nothing in Book Zero cites a proposition of the *Elements*, and nothing in it is an axiom.
 -/

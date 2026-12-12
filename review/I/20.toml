@@ -9,14 +9,14 @@ kind = "euclid"
 [[passage]]
 at = "For let BA be drawn through to the point D"
 kind = "helper"
-helper = "produce_longer"
-note = "Euclid draws BA through far enough to make DA equal to CA. The Lean first uses `produce_longer` to reach a point X beyond A with AX greater than AC, leaving room for I.3 to cut off AD. To find X, `produce_longer` describes the circle with centre A and distance AC by Postulate 3; Heath gives no reference here. The proof's own Lean draws no circle: Postulate 3 reaches it through this lemma, among others, and every proposition it cites rests on it too."
+helper = "Postulate2"
+note = "To draw BA through is to produce it (Heath, vol. 1, p. 280, on the same word in I.16). The Lean produces BA beyond A by Postulate 2, as Euclid does, on the straight line BA that `Triangle.side_line` names above this sentence, beneath \"BC, CA greater than AB\"; D is taken under the next sentence, where I.3 needs BA produced far enough, and AX is produced further there."
 
 [[passage]]
 at = "let DA be made equal to CA, and let DC be joined"
 kind = "helper"
-helper = "between_cut"
-note = "Euclid makes DA equal to CA and takes for granted that D lies on BA produced beyond A. Heath gives no reference for the cut; the Lean uses I.3 (`Prop3`) to cut AD from AX and `between_cut` to place A between B and D. DC is named by its ends, as a side of the triangle ADC, so nothing is drawn for the join, and Postulate 1 is not called for it. The join is drawn in the text and is not needed by the formal proof."
+helper = "Prop3.produced_of_between"
+note = "Euclid makes DA equal to CA; Heath gives no reference here, and at the same words in I.11 and I.16 he gives I.3 (vol. 1, pp. 269, 279): it is Euclid's means. I.3 cuts only from a greater straight line, so `Prop3.produced_of_between` produces AX further, to a point Y with AY greater than AC (`produce_longer_of_between`, with circles described by Postulate 3 that Euclid does not draw); I.3 cuts AD from AY, and `between_cut` places A between B and D. DC is joined by Postulate 1, as Euclid joins it, D being on BA and C off it, and its incidences put A off DC, giving the triangle ADC for I.5."
 
 [[passage]]
 at = "therefore the angle BCD is greater than the angle ADC"
@@ -40,11 +40,20 @@ case = "BA and AC together greater than BC, as in Heath's figure"
 
 [review]
 stage = "full"
-commit = "8a3693516"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:0676e5981043b30b"
-run = "ship Q orders, item (a): the Postulate 1 joins; stage full, independent re-read at 07bdc4df; workflow wf_012f714f-e1a (stoicheia-ship-q); reader run Q-read-p1c, Codex exec session 01a159fa-c971-7500-92b3-91e0f702bc1e, which wrote only this record's [review] lines and ran review_stamp.py itself; ship Q's lead (Claude Opus 5.5) committed them unchanged; this run text later amended with that provenance, no restamp; issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r4; read-through 03 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at ece9c2d71 (reader RT-s1x); card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482a, at 2e30aceba; card #482, the coordinator's ruling on joins (28 October 2026): read in full by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), reader G2-r482j, at a6253fb01; #525, read-through 03's editorial leftovers: re-read whole by GPT-6 Astra (Codex), the family that did not write the original proof (#478), independent reader RD-s6, at f800e27f1; #525, fix round 1: re-read whole by GPT-6 Astra (Codex), the family that did not write the original proof (#478), independent reader RD-s10, at 8a3693516"
-text = "sha256:ca8ac81323506459"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:52ac5e47140fbdd3"
+gate = "claude 100 CLEAR (cut at 6b955ead); astra 100 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:52ac5e47140fbdd3"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 100 CLEAR; astra 100 CLEAR."
+text = "sha256:75727d49fec23ea2"
+page = "sha256:e9d9f7916ef81589"
+lemmas = "sha256:f8b907c8bbe68719"
+unread = []
+verdict = "sha256:c989952ab8fcb9fa"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

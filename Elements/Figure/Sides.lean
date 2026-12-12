@@ -124,8 +124,8 @@ theorem OppositeSides.exists_between (h : OppositeSides P Q L) :
   exact ⟨X, hXL, pasch4 hLM hXL hXM hP hQ hPQ (fun e => h.1 (e ▸ hXL))
     (fun e => h.2.1 (e ▸ hXL)) h.2.2⟩
 
-/-- The same, said of "the straight line AB": two points, each on the other side of
-AB from C, are on the same side of AB as each other. -/
+/-- A straight line has only two sides, said of "the straight line AB": two points, each on
+the other side of AB from C, are on the same side of AB as each other. -/
 theorem OppositeSidesOf.sameSideOf {C D E : Point} (h₁ : OppositeSidesOf C D A B)
     (h₂ : OppositeSidesOf C E A B) : SameSideOf D E A B :=
   ⟨h₁.1, fun L hA hB => same_side_of_opposite_sides (h₁.2 L hA hB) (h₂.2 L hA hB)⟩
@@ -143,7 +143,7 @@ theorem SameSideOf.trans_opposite (h₁ : SameSideOf P Q A B) (h₂ : OppositeSi
 
 /-- The straight line EF is the straight line GH, when G and H lie between E
 and F in that order, as where EF falls on two straight lines at G and H
-(I.27–I.29): two points on the same side of EF are on the same side of GH. -/
+(I.28, I.29): two points on the same side of EF are on the same side of GH. -/
 theorem SameSideOf.inner {E F G H : Point} (h : SameSideOf P Q E F) (hEGH : Between E G H)
     (hGHF : Between G H F) : SameSideOf P Q G H := by
   have hEGF : Between E G F := between_of_between_right hEGH hGHF
@@ -153,8 +153,8 @@ theorem SameSideOf.inner {E F G H : Point} (h : SameSideOf P Q E F) (hEGH : Betw
   exact SameSideOf.of_line (ne_of_between hGHF) hG hH (h.sameSide hE hF)
 
 /-- Alternate sides. If B and D lie on the same side of the straight line GH,
-and A lies on BG produced beyond G, then A and D lie on opposite sides
-of GH. This is where the alternate angles AGH, GHD of I.27 and I.29 lie. (For a
+and A lies on BG produced beyond G, then A and D lie on opposite sides of GH. This is
+where the alternate angles of I.27 (AEF, EFD) and of I.28 and I.29 (AGH, GHD) lie. (For a
 straight line crossing at H, turn GH round with `.swap`.) -/
 theorem SameSideOf.oppositeSidesOf_of_between {D G H : Point} (hBD : SameSideOf B D G H)
     (hAGB : Between A G B) : OppositeSidesOf A D G H := by
@@ -172,8 +172,8 @@ theorem OppositeSidesOf.sameSideOf_of_between {D G H : Point} (hAD : OppositeSid
   have hAB : OppositeSidesOf A B G H := (OppositeSidesOf.of_between hA.bac hAGB).swap
   exact OppositeSidesOf.sameSideOf hAB hAD
 
-/-- "Let a point be taken at random on the other side of the straight line AB"
-(I.12): if P is off the straight line AB, there is a point on the other side
+/-- "For let a point D be taken at random on the other side of the straight line
+AB" (I.12): if P is off the straight line AB, there is a point on the other side
 of it from P, which may be chosen different from any points already in the
 figure. (System E, Points 6) -/
 theorem exists_oppositeSidesOf (hP : Triangle A B P) (avoid : List Point) :
@@ -181,5 +181,66 @@ theorem exists_oppositeSidesOf (hP : Triangle A B P) (avoid : List Point) :
   obtain ⟨L, hA, hB⟩ := Postulate1 A B hP.ne₁₂
   obtain ⟨Q, hQ, hQa⟩ := exists_point_opposite_side (hP.off_line hA hB) avoid
   exact ⟨Q, OppositeSidesOf.of_line hP.ne₁₂ hA hB hQ, hQa⟩
+
+/-- Two points on opposite sides of a straight line L are different points. -/
+theorem OppositeSides.ne (h : OppositeSides P Q L) : P ≠ Q :=
+  fun e => h.2.2 (e ▸ same_side_refl h.1)
+
+/-- Two points on opposite sides of the straight line AB are different points. -/
+theorem OppositeSidesOf.ne (h : OppositeSidesOf P Q A B) : P ≠ Q := by
+  obtain ⟨L, hA, hB⟩ := Postulate1 A B h.1
+  exact (h.oppositeSides hA hB).ne
+
+/-- A straight line L through the point G of T, other than T, has a point on
+whichever side of T we name: take a point of L off T, and if it is on the wrong
+side, produce it through G to the other (System E, Points 2, Pasch 3 and Same
+side 5). -/
+theorem exists_point_on_line_same_side {L T : Line} {G P : Point}
+    (hGL : OnLine G L) (hGT : OnLine G T) (hLT : L ≠ T) (hP : ¬ OnLine P T) :
+    ∃ A : Point, OnLine A L ∧ SameSide A P T := by
+  obtain ⟨A, hAL, hAT, -⟩ := exists_point_on_line_off_line hLT []
+  by_cases hs : SameSide A P T
+  · exact ⟨A, hAL, hs⟩
+  · obtain ⟨B, hAGB⟩ := produce (fun e : A = G => hAT (e ▸ hGT))
+    have hBT : ¬ OnLine B T := fun h => hAT (on_line_of_between (between_symm hAGB) h hGT)
+    exact ⟨B, on_line_of_between hAGB hAL hGL,
+      same_side_of_opposite_sides ⟨hAT, hBT, pasch3 hAGB hGT⟩ ⟨hAT, hP, hs⟩⟩
+
+/-- A straight line AB has only two sides: if C and D lie on opposite sides
+of AB, any third point P off AB lies on C's side or on D's side (System E,
+Same side 5). -/
+theorem OppositeSidesOf.sameSideOf_or {C D P : Point} (hCD : OppositeSidesOf C D A B)
+    (hP : Triangle A B P) : SameSideOf P C A B ∨ SameSideOf P D A B := by
+  obtain ⟨L, hA, hB⟩ := Postulate1 A B hCD.1
+  have h := hCD.oppositeSides hA hB
+  rcases same_side_or h.1 h.2.1 (hP.off_line hA hB) h.2.2 with hs | hs
+  · exact Or.inl (SameSideOf.of_line hCD.1 hA hB (same_side_symm hs))
+  · exact Or.inr (SameSideOf.of_line hCD.1 hA hB (same_side_symm hs))
+
+/-- Phrase-level triple incidence: if C and D lie on one side of AB, while B
+and D lie on opposite sides of AC, then B and C lie on one side of AD (System
+E, Triple incidence 2). -/
+theorem SameSideOf.of_same_opposite {C D : Point} (hCD : SameSideOf C D A B)
+    (hBD : OppositeSidesOf B D A C) : SameSideOf B C A D := by
+  obtain ⟨L, hAL, hBL⟩ := Postulate1 A B hCD.1
+  obtain ⟨M, hAM, hCM⟩ := Postulate1 A C hBD.1
+  have hAD : A ≠ D := hCD.symm.triangle.ne₁₃
+  obtain ⟨N, hAN, hDN⟩ := Postulate1 A D hAD
+  have h := hBD.oppositeSides hAM hCM
+  exact SameSideOf.of_line hAD hAN hDN
+    (triple_incidence2 hAL hAM hAN hBL hCM hDN (hCD.sameSide hAL hBL) h.2.2 h.2.1
+      hCD.1.symm)
+
+/-- The straight line EF is the straight line GH, when G and H are any two
+distinct points of EF: two points on the same side of EF are on the same side
+of GH. Generalizes `SameSideOf.inner` and `sameSideOf_congr_collinear`. -/
+theorem SameSideOf.of_collinear {E F G H : Point} (h : SameSideOf P Q E F)
+    (hG : Collinear E F G) (hH : Collinear E F H) (hGH : G ≠ H) :
+    SameSideOf P Q G H := by
+  obtain ⟨L, hE, hF⟩ := Postulate1 E F h.1
+  obtain ⟨M₁, hE₁, hF₁, hG₁⟩ := hG
+  obtain ⟨M₂, hE₂, hF₂, hH₂⟩ := hH
+  exact SameSideOf.of_line hGH (line_unique h.1 hE₁ hF₁ hE hF ▸ hG₁)
+    (line_unique h.1 hE₂ hF₂ hE hF ▸ hH₂) (h.sameSide hE hF)
 
 end Elements

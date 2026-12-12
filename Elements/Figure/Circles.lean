@@ -7,11 +7,11 @@ import Elements.Figure.Areas
 /-!
 # Book Zero: circles
 
-Euclid draws a circle with "centre A and distance AB" and then reads off his
-figure which points are on it, inside it or outside it. These small facts
-follow from Definition 15 and System E's rules for circles. So does one he
-needs without drawing any circle at all: that a point taken "at random" on a
-straight line can be taken near enough.
+Euclid draws a circle with "centre A and distance AB" and reads off his figure its one centre,
+which points are on it or outside it, where a straight line from a point inside it meets it, and
+when two circles cut. These follow from Definition 15, the postulates and System E's rules; so
+does one he needs without drawing a circle, that a point taken "at random" on a straight line
+can be taken near enough. Two more name no circle: `between_at_crossing` and Triple incidence 3.
 -/
 
 namespace Elements
@@ -44,8 +44,8 @@ theorem Tacit.centre_unique {A B : Point} {α : Circle}
 different from B and from each other, that are not on the same side of L, B lies between
 A and C. Neither A nor C is on L, for L and M meet only at B; of the three orders of three
 points of a straight line (Between 6), the other two would put A and C on the same side of
-L, by Pasch 2. This uses no rule about circles. It finds the crossing in Triple
-incidence 3, below, and in Intersection 2, proved after III.2. -/
+L, by Pasch 2. Its steps draw no circle, though the rules of sides beneath them do. It finds
+the crossing in Triple incidence 3, below, and in Intersection 2, proved after III.2. -/
 theorem between_at_crossing {A B C : Point} {L M : Line}
     (hLM : L ≠ M) (hBL : OnLine B L) (hBM : OnLine B M) (hAM : OnLine A M)
     (hCM : OnLine C M) (hAC : A ≠ C) (hAB : A ≠ B) (hCB : C ≠ B)
@@ -210,5 +210,61 @@ theorem exists_between_nearer {O P Q C : Point} (hPQ : P ≠ Q)
     refine ⟨F, between_of_between_left hPXQ hPFX, ?_⟩
     rw [Definition15 hO_α hC_α hX_α]
     exact len_lt_of_between hOFX
+
+/-- Where a straight line `L` through a point `A` inside a circle `α` and already produced
+beyond `A` from `P` to `E` leaves `α` beyond `A` from `P`, there is a point `G` on `α` and on
+`L` with `G` beyond `A` from `P`. -/
+theorem line_circle_beyond_of_between {A P E : Point} {L : Line} {α : Circle}
+    (hA_in : InsideCircle A α) (hA_L : OnLine A L) (hP_L : OnLine P L)
+    (hE_L : OnLine E L) (hPAE : Between P A E) :
+    ∃ G : Point, OnCircle G α ∧ OnLine G L ∧ Between G A P := by
+  obtain ⟨X, hX_L, hPAX, hXout⟩ := line_leaves_circle hA_in hA_L hP_L hE_L hPAE
+  by_cases hX : OnCircle X α
+  · exact ⟨X, hX, hX_L, between_symm hPAX⟩
+  · obtain ⟨G, hG, hG_L, hAGX⟩ := line_circle_between hA_in hA_L ⟨hXout, hX⟩ hX_L
+    exact ⟨G, hG, hG_L, RuleProofs.Beyond.order_step hA_L hP_L hX_L hG_L hPAX hAGX⟩
+
+/-- Two circles cut one another when their radii and the distance between their centres
+satisfy the three triangle inequalities (Heath, vol. 1, pp. 293–294, on I.22).
+
+Along the ray from the first centre through the second lies a point `M` on the first circle
+and inside the second; along the opposite ray from the first centre lies a point `N` on the
+first circle and outside the second. So the circles cut one another (`circlesMeet_of_centre`). -/
+theorem CirclesMeet.of_triangle_ineq {F D G H : Point} {α β : Circle}
+    (hF : Centre F α) (hD : OnCircle D α) (hG : Centre G β) (hH : OnCircle H β)
+    (h₁ : ‖G H‖ < ‖F D‖ + ‖F G‖)
+    (h₂ : ‖F G‖ < ‖F D‖ + ‖G H‖)
+    (h₃ : ‖F D‖ < ‖F G‖ + ‖G H‖) : CirclesMeet α β := by
+  have hFD : F ≠ D := fun e => RuleProofs.Circle.radius_ne_zero hF hD (by rw [← e, len_self])
+  have hFG_ne : ‖F G‖ ≠ 0 :=
+    Magnitude.ne_zero_of_triangle_lt (by rw [add_comm] at h₁; exact h₁) h₃
+  have hFG : F ≠ G := fun e => hFG_ne (by rw [e, len_self])
+  obtain ⟨M, hM_ray, hFM⟩ := OnRay.exists_len_eq hFD hFG
+  have hM_α : OnCircle M α := on_circle_of_len_eq hF hD hFM
+  have hM_β : InsideCircle M β := by
+    rcases lt_trichotomy ‖F M‖ ‖F G‖ with hlt | heq | hgt
+    · have hFMG : Between F M G := hM_ray.between_of_len_lt (OnRay.self hFG) hlt
+      have hsum : ‖F M‖ + ‖M G‖ = ‖F G‖ := len_add_of_between hFMG
+      rw [← hsum, hFM, len_symm M G] at h₂
+      exact inside_of_len_lt hG hH (Magnitude.lt_of_add_lt_add_left h₂)
+    · have hMG : M = G := hM_ray.eq_of_len_eq heq
+      subst M
+      exact centre_inside hG
+    · have hFGM : Between F G M := (OnRay.self hFG).between_of_len_lt hM_ray hgt
+      have hsum : ‖F G‖ + ‖G M‖ = ‖F M‖ := len_add_of_between hFGM
+      rw [hFM] at hsum
+      rw [← hsum] at h₃
+      exact inside_of_len_lt hG hH (Magnitude.lt_of_add_lt_add_left h₃)
+  obtain ⟨Q, hGFQ⟩ := produce hFG.symm
+  obtain ⟨N, hN_ray, hFN⟩ := OnRay.exists_len_eq hFD (ne_of_between (between_symm hGFQ)).symm
+  have hN_α : OnCircle N α := on_circle_of_len_eq hF hD hFN
+  have hGFN : Between G F N := OnRay.between hN_ray hGFQ
+  have hsum : ‖G F‖ + ‖F N‖ = ‖G N‖ := len_add_of_between hGFN
+  rw [len_symm G F, hFN] at hsum
+  have hN_out : OutsideCircle N β := by
+    apply outside_of_len_gt hG hH
+    rw [add_comm ‖F D‖ ‖F G‖, hsum] at h₁
+    exact h₁
+  exact circlesMeet_of_centre hF hM_α (Or.inr hN_α) hM_β hN_out
 
 end Elements

@@ -13,18 +13,39 @@ helper = "Prop5.base"
 note = "Euclid infers equal angles from the equal sides AB and AD; Heath gives no reference for this step. The Lean applies I.5 (`Prop5.base`) to the triangle ABD."
 
 [[passage]]
+at = "since the side AB is equal to AD"
+kind = "helper"
+helper = "Triangle.of_line"
+note = "I.3 cuts AD off from AC, equal to AB, and the Lean joins BD by Postulate 1, as Euclid does, D being on AC and B off it, under \"For, since AC is greater than AB, let AD be made equal to AB\". Here the joined line gives the triangle ABD used in I.5 (`Triangle.of_line`): A is off BD, or C, beyond D from A, would lie on BD too."
+
+[[passage]]
+at = "therefore the angle ABD is also greater than the angle ACB"
+kind = "helper"
+helper = "angle_onRay_left"
+note = "I.16 gives the angle DCB; Euclid reads off his figure that it is the angle ACB, CD running on to A. The Lean says so by `angle_onRay_left`, D lying on the ray from C through A."
+
+[[passage]]
 at = "therefore the angle ABC is much greater than the angle ACB"
 kind = "helper"
-helper = "angle_add_of_between"
-note = "Euclid reads off his figure that the angle ABD is part of ABC; the Lean finds the reason in D lying between A and C, so BD falls within ABC and `angle_add_of_between` splits it into ABD and DBC. The Lean uses `Triangle.angle_pos` and Common Notion 5 to make ABC greater than ABD, then transitivity to make it greater than ACB."
+helper = "angle_lt_of_between_left"
+note = "Euclid reads off his figure that the angle ABD is part of ABC; the Lean finds the reason in D lying between A and C, so BD falls within ABC: inside `angle_lt_of_between_left`, `angle_add_of_between` splits ABC into ABD and DBC, and `Triangle.angle_pos` and Common Notion 5 make ABC greater than ABD. The Lean then makes it greater than ACB by transitivity."
 
 [review]
 stage = "full"
-commit = "b7b41f51"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:d55c3dc89613050d"
-run = "proof by Claude; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y2)"
-text = "sha256:bc4ac3d03ce2684c"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:d9cda029dff33317"
+gate = "claude 100 CLEAR (cut at 6b955ead); astra 100 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:d9cda029dff33317"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 100 CLEAR; astra 100 CLEAR."
+text = "sha256:a6f64f7e77834559"
+page = "sha256:d02c5c984f96ebe4"
+lemmas = "sha256:1297a6a002ab1fad"
+unread = []
+verdict = "sha256:e17b6119d8840e07"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

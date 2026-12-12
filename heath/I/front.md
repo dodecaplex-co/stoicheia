@@ -40,10 +40,10 @@ Let the following be postulated:
 
 ## Common Notions
 
-<!-- In the 1908 print Common Notions 4 and 5 are preceded by the bracketed numbers "[7]" and "[8]" (their numbers in Heiberg's list of Common Notions); these are not interpolation brackets and are omitted from the list items below. -->
+<!-- In the 1908 print Common Notions 4 and 5 are preceded by the bracketed numbers "[7]" and "[8]" (their numbers in Heiberg's list of Common Notions); these are not interpolation brackets, and the lines below keep them where the print puts them, before the numbers 4 and 5 (p. 155, scan leaf n175, checked against the page image on 19 November 2026). -->
 
 1. Things which are equal to the same thing are also equal to one another.
 2. If equals be added to equals, the wholes are equal.
 3. If equals be subtracted from equals, the remainders are equal.
-4. Things which coincide with one another are equal to one another.
-5. The whole is greater than the part.
+[7] 4. Things which coincide with one another are equal to one another.
+[8] 5. The whole is greater than the part.

@@ -14,6 +14,7 @@ import Elements.BookI.Prop46
 import Elements.BookI.Prop47
 import Elements.BookI.HelpersParallels
 import Elements.BookII.Prop06
+import Elements.BookI.HelpersRules
 
 /-!
 # Book II, Proposition 11
@@ -36,9 +37,7 @@ theorem Prop11 {A B : Point} (hAB : A ≠ B) :
   -- thus it is required to cut AB so that the rectangle contained by the whole and one of the
   -- segments is equal to the square on the remaining segment.
   -- For let the square ABDC be described on AB; [I. 46]
-  obtain ⟨P, hP, -⟩ := exists_off_line hAB []
-  obtain ⟨C, D, hsq, hC, hD⟩ := BookI.Prop46 hAB hP
-  obtain ⟨hp, hAD⟩ := Square.described hsq hC hD
+  obtain ⟨C, D, hsq, hp, hAD⟩ := Square.on hAB
   have hAC : A ≠ C := hp.1.1
   obtain ⟨AC, hA_AC, hC_AC⟩ := Postulate1 A C hAC
   obtain ⟨BD, hB_BD, hD_BD⟩ := Postulate1 B D hp.1.2.1.symm
@@ -72,8 +71,8 @@ theorem Prop11 {A B : Point} (hAB : A ≠ B) :
   have hAF : A ≠ F := (ne_of_between (between_symm hCAF)).symm
   have hF_AC : OnLine F AC := on_line_of_between hCAF hC_AC hA_AC
   -- let the square FH be described on AF, and let GH be drawn through to K.
-  obtain ⟨H, G, hsqF, hH, hG⟩ := BookI.Prop46 hAF (Triangle.of_line hA_AC hF_AC hAF hB_AC)
-  obtain ⟨hpF, -⟩ := Square.described hsqF hH hG
+  obtain ⟨H, G, hsqF, hH, -⟩ := BookI.Prop46 hAF (Triangle.of_line hA_AC hF_AC hAF hB_AC)
+  obtain ⟨hpF, -⟩ := Square.described hsqF
   /- AH lies along AB: the angles FAH, FAB are right. -/
   have hFAB : ∠ F A B = ∟ := by
     have h := adjacent_eq_of_right hC_AC hF_AC hCAF hB_AC
@@ -152,7 +151,7 @@ theorem Prop11 {A B : Point} (hAB : A ≠ B) :
     rw [← quadArea_reverse F G K C]
     refine (Rectangle.of_right hFGKC.reverse ?_).eq_rect (len_symm F C) ?_
     · rw [← angle_onRay_right (OnRay.of_between (between_symm hCAF)) hFG.symm]
-      exact hsqF.2.2.2.2.2.2
+      exact hsqF.2.2.2.2.2.2.1
     · rw [len_symm F G]; exact hsqF.2.2.1
   -- and the square on AB is AD;
   have hsqAB : sq A B = quadArea A C D B := hAD.symm
@@ -171,7 +170,7 @@ theorem Prop11 {A B : Point} (hAB : A ≠ B) :
     rw [← hHKDB.quadArea_rotate, ← quadArea_rotate₂ K D B H, ← quadArea_reverse B H K D]
     refine (Rectangle.of_right hHKDB.rotate.rotate.rotate.reverse ?_).eq_rect ?_ rfl
     · rw [angle_onRay_left (OnRay.of_between (between_symm hAHB)) hp.1.2.1]
-      rw [angle_symm hAB hp.1.2.1]; exact hsq.2.2.2.2.2.2
+      rw [angle_symm hAB hp.1.2.1]; exact hsq.2.2.2.2.2.2.1
     · rw [len_symm B D, len_symm A B]; exact hsq.2.2.1
   -- and FH is the square on AH;
   have hFH : quadArea F G H A = sq A H := by

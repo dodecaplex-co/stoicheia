@@ -18,32 +18,33 @@
 # a companion" and the badge where the statement states only that reading and a
 # companion uses the representation. The badge marks the row of the certificate with a
 # † only where the statement itself uses the representation. A new tag is added here,
-# with its meaning, before any record uses it. Python reads this file with tomllib;
+# with its meaning, before any record uses it. In the private development repository
+# (not shipped in this public cut), Python reads this file with tomllib, and
 # heath.load_terms() checks it.
 
 [tag.adjacent-bases]
 kind = "scope"
-meaning = "Equal bases on one straight line are taken end to end, BC and CE meeting at C, where Euclid's may lie apart or overlap (I.40)."
+meaning = "Equal bases on one straight line are taken end to end, BC and CE meeting at C, where Euclid's may lie apart or overlap."
 
 [tag.two-triangles]
 kind = "scope"
-meaning = "A given rectilineal figure is taken as two triangles, where Euclid's may have any number of sides (I.45, II.14)."
+meaning = "A given rectilineal figure is taken as two triangles, where Euclid's may have any number of sides."
 
 [tag.three-pieces]
 kind = "scope"
-meaning = "A straight line cut into any number of segments is cut into exactly three (II.1)."
+meaning = "A straight line cut into any number of segments is cut into exactly three."
 
 [tag.diameters-excluded]
 kind = "scope"
-meaning = "Straight lines through the centre are excluded by hypothesis, so the case at distance zero from the centre is not covered (III.14)."
+meaning = "Straight lines through the centre are excluded by hypothesis, so the case at distance zero from the centre is not covered. No proposition of Books I to III is so restricted: III.14's companion `Prop14.general` takes a diameter too."
 
 [tag.mixed-angles-local]
 kind = "representation"
 meaning = "An angle contained by a straight line and a circumference (Definition III.7) is read as the region it opens near its vertex, and compared with a rectilineal angle placed at that vertex, along its straight arm and on its side, by containment near the vertex with whole small circles to spare: the comparisons use local containment of curved angular regions, and no general arithmetic or ratio theory of mixed angles is claimed, nor any motion of one (III.16, III.18, III.31)."
 
-[tag.touching-whole-circles]
+[tag.touching-at-the-point]
 kind = "representation"
-meaning = "Circles touching one another are read of the whole circles: touching within, a point of the inner is within the outer, and no point of the inner is outside the outer; touching without, no point is within both; so touching circles cross nowhere, the reading Heath reports as Todhunter's. Beside it is defined the reading at the point of contact, which Heath prefers (`TouchesInternallyAt`, `TouchesExternallyAt`, `CirclesTouchAt`), and III.13's companions prove, for any two circles and any point, that each whole-circle definition holds exactly when its reading at the point does, so a statement may be read either way (III.6, III.11–III.13)."
+meaning = "Circles cutting and touching one another are read at the point where they meet, as Heath prefers to read Definition III.3 (vol. 2, p. 3): they cut at C when each crosses the other there, having within every circle about C a point within the other and a point outside it (`CirclesCutAt`); they touch at C when they meet there, are two circles, and do not cut there (`CirclesTouchAt`); within, near C no point of the inner is outside the outer (`TouchesInternallyAt`); without, near C no point is within both (`TouchesExternallyAt`). Nothing is said of the rest of the circles. The whole-circle figures Euclid reads off his diagrams, that the inner circle is nowhere outside the outer, that circles touching without have no point within both, and that touching circles meet nowhere else, are proved, with no axiom added (`Elements/BookIII/Touching.lean`, III.13's companions) (III.5, III.6, III.11–III.13)."
 
 [tag.segment-with-circle]
 kind = "representation"
@@ -56,15 +57,15 @@ badge = "in our measure of circumferences"
 
 [tag.angle-at-centre]
 kind = "representation"
-meaning = "The angle at the centre E standing on the circumference BKC is the angles BEF and FEC together, for a diameter AEF with F on that circumference and A on the other, as in III.20's first figure; so it may be two right angles or more, a reading made after Heath's notes (vol. 2, pp. 47–49) and not Euclid's, whose angles at the centre are less than two right angles. Where E lies on the other side of BC from K, as in Euclid's figures, it is the rectilineal angle BEC (III.20 and its companion `Prop20.circumference`)."
+meaning = "The angle at the centre E standing on the circumference BKC is the angles BEF and FEC together, for a diameter AEF with F on that circumference and A on the other, as in III.20's first figure; so it may be two right angles or more, a reading made after Heath's notes (vol. 2, pp. 47–49) and not Euclid's, whose angles at the centre are less than two right angles. Where E lies on the other side of BC from K, as in Euclid's figures, it is the rectilineal angle BEC, the angle of III.20 itself (III.20's companions `Prop20.general` and `Prop20.circumference`; III.26 and III.27 cite the first)."
 
 [tag.redundant-hypothesis]
 kind = "representation"
-meaning = "A hypothesis kept from Euclid's enunciation is made idle by our representation: the Lean conclusion, or a clause of it, holds without it, and the proof may still use it, along Euclid's route (III.24, III.27). A hypothesis of Euclid's that goes unused in his own argument as well as ours stays as he states it, with no tag, as III.8's that F, the more remote, lies on the concave circumference, and L on the convex."
+meaning = "A hypothesis kept from Euclid's enunciation is made idle by our representation: the Lean conclusion, or a clause of it, holds without it, and the proof may still use it, along Euclid's route (III.24, III.27, III.29, III.36). A hypothesis of Euclid's that goes unused in his own argument as well as ours stays as he states it, with no tag, as III.8's that F, the more remote, lies on the concave circumference, and L on the convex."
 
 [tag.hypothesis-dropped]
 kind = "representation"
-meaning = "A hypothesis of Euclid's enunciation is left out of the statement, which so claims more than he does (III.9's point need not be within the circle)."
+meaning = "A hypothesis of Euclid's enunciation is left out of the statement, which so claims more than he does (III.10's circles need not cut). A hypothesis of his that his own proof does not use stays in the statement, as III.9's point within the circle does; the form without it is III.9's companion `Prop9.general`."
 
 [tag.side-not-square]
 kind = "representation"
@@ -72,4 +73,8 @@ meaning = "A construction of a square returns its side, a straight line EH whose
 
 [tag.figure-with-dissection]
 kind = "representation"
-meaning = "A rectilineal figure given with a checked division into triangles, as the older companions of I.45 and II.14 take it: any division, as triangles that do not overlap, no point inside two of them, so that the figure may have a hole; or, for a figure with one boundary, triangles glued edge to edge in a suitable order, each across a side of an earlier one and meeting the earlier ones only along it; or, as Euclid and Oliver Byrne divide it, the triangles from one corner, neighbours on opposite sides of the straight line they share and the angles at that corner together less than four right angles. Equal to the figure means equal to those triangles together, and that is the figure's area. Book Zero proves separately that every figure given by its boundary, represented by an outline, has such a division. Following David Hilbert's theory of content, it proves that every division of that figure gives the same sum. The records of I.45 and II.14 carry it for those older companions alone; their outline companions take a figure by its boundary alone, represented by an outline."
+meaning = "A rectilineal figure given with a checked division into triangles, as the older companions of I.45 and II.14 take it: any division, as triangles that do not overlap, no point inside two of them, so that the figure may have a hole; or, for a figure with one boundary, triangles glued edge to edge in a suitable order, each across a side of an earlier one and meeting the earlier ones only along it; or, as Euclid and Oliver Byrne divide it, the triangles from one corner, neighbours on opposite sides of the straight line they share and the angles at that corner together less than four right angles. Equal to the figure means equal to those triangles together, and that is the figure's area. Book Zero proves separately that every figure given by its boundary, represented by an outline, has such a division. Following David Hilbert's theory of content, it proves that every division of that figure gives the same sum. The records of I.45 and II.14 carry it for those older companions alone; I.45's main theorem and II.14's outline companions take a figure by its boundary alone, represented by an outline."
+
+[tag.rectangle-by-its-sides]
+kind = "representation"
+meaning = "A drawn rectangle or square is named by the rectangle contained by its sides (`rect`) or the square on its side (`sq`), one area fixed by the lengths, through `Rectangle.eq_rect` and `Square.eq_sq` (I.4, I.34): Definition II.1 put into our notation (I.47, I.48)."

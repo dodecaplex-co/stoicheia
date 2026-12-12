@@ -14,7 +14,10 @@ then says "similarly" for the other two pairs. So the Lean makes the argument
 once, for any triangle, and uses it three times: in the triangle ABC, in the
 triangle BAC (with AC produced), and in the triangle CAB (with AB
 produced). Nothing more is read off the figure than Book Zero already says, so
-there are no helper theorems.
+there are no helper theorems before it.
+
+After the proposition, `Prop17.acute` draws from it that a triangle with one
+right angle has its other two angles acute, for I.47 to cite.
 -/
 
 namespace Elements.BookI
@@ -35,9 +38,9 @@ theorem Prop17 {A B C : Point} (hABC : Triangle A B C) :
     have hA_B : A ≠ B := hABC.ne₁₂
     have hB_C : B ≠ C := hABC.ne₂₃
     have hA_C : A ≠ C := hABC.ne₁₃
+    obtain ⟨BC, hB_BC, hC_BC, -⟩ := hABC.bca.side_line
     -- For let BC be produced to D. [Post. 2]
-    obtain ⟨BC, hB_BC, hC_BC⟩ := Postulate1 B C hB_C
-    obtain ⟨D, hD_BC, hBCD, -⟩ := Postulate2 hB_BC hC_BC hB_C []
+    obtain ⟨D, -, hBCD, -⟩ := Postulate2 hB_BC hC_BC hB_C []
     -- Then, since the angle ACD is an exterior angle of the triangle ABC,
     -- it is greater than the interior and opposite angle ABC. [I. 16]
     /- I.16 names the interior angle from C, as CBA; it is the angle ABC read the
@@ -57,9 +60,8 @@ theorem Prop17 {A B C : Point} (hABC : Triangle A B C) :
       exact hadded
     -- But the angles ACD, ACB are equal to two right angles. [I. 13]
     /- AC stands on BD, which is BC produced; A is off it, since ABC is a triangle
-       (`Triangle.off_line`, `Triangle.of_line`). I.13 names the two angles BCA, ACD. -/
-    have hA_BC : ¬ OnLine A BC := hABC.bca.off_line hB_BC hC_BC
-    have hBDA : Triangle B D A := Triangle.of_line hB_BC hD_BC (ne_of_between_ends hBCD) hA_BC
+       (`Triangle.of_between_extend`). I.13 names the two angles BCA, ACD. -/
+    have hBDA : Triangle B D A := hABC.bca.of_between_extend hBCD
     have htwo : ∠ A C D + ∠ A C B = ∟ + ∟ := by
       rw [add_comm (∠ A C D), angle_symm hA_C hB_C]
       exact Prop13 hBCD hBDA
@@ -78,5 +80,19 @@ theorem Prop17 {A B C : Point} (hABC : Triangle A B C) :
   -- Therefore etc.
   exact ⟨hABC_BCA, hBAC_ACB, hCAB_ABC⟩
   -- Q. E. D.
+
+/-- In a triangle with one angle right, each of the other two is less than a right angle:
+I.17 says each, with the right angle, is less than two right angles, and the right angle
+is taken away. Euclid uses this wherever an angle of a right-angled triangle must be
+acute: with a reference in III.18 ("the angle FCG is acute; [I. 17]", vol. 2, p. 44), and with
+none in I.47 for where the squares fall, in II.11, in III.16 ("and the angle DAG is less than a
+right angle", vol. 2, p. 38) and in III.25 (vol. 2, pp. 54–56). [I. 17] -/
+theorem Prop17.acute {A B C : Point} (hABC : Triangle A B C) (h : ∠ B A C = ∟) :
+    ∠ A B C < ∟ ∧ ∠ A C B < ∟ := by
+  have h₁ := (Prop17 hABC).2.2
+  have h₂ := (Prop17 hABC).2.1
+  rw [angle_symm hABC.ne₁₃.symm hABC.ne₁₂.symm, h] at h₁
+  rw [h] at h₂
+  exact ⟨Magnitude.lt_of_add_lt_add_left h₁, Magnitude.lt_of_add_lt_add_left h₂⟩
 
 end Elements.BookI

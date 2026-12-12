@@ -1,38 +1,61 @@
 # review/I/27.toml
+eye = ["AB produced to G", "CD produced to G"]
 [statement]
 scope = "full"
+note = "EF meets AB at E and CD at F, A and D on opposite sides of EF; if the alternate angles AEF, EFD are equal, AB is parallel to CD."
 fingerprint = "sha256:b4d0ed7948bb00b8"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's reductio, with two steps changed: the Lean proves another way that AB and CD, if they meet when produced, meet \"either in the direction of B, D or towards A, C\", and leaves out the productions of AB and CD. Euclid writes the two-direction assertion with no reason given. A common point G is not E, which is off CD, so `OnRay.cases_of_between` puts it on the ray from E towards B or on the ray from E towards A, and the Lean takes each in turn. Under \"Let them be produced and meet, in the direction of B, D, at G\" the Lean produces neither AB nor CD and leaves out Postulate 2 (`Postulate2`) there (Heath, vol. 1, p. 307): AB and CD are whole straight lines in the Lean, and G is the common point the supposition gives, so no step needs the productions."
 
 [[passage]]
 at = "For, if not, AB, CD when produced will meet"
 kind = "helper"
-helper = "Tacit.same_side_or"
-note = "Euclid places a supposed meeting on one side of EF or the other. The Lean rules out a meeting on EF using `Tacit.line_unique` (System E, Generalities 1), a rule we assume, then uses `Tacit.same_side_or` (System E, Same side 5), which Book Zero proves from Intersection 1, Pasch 3 and 4 and the three collinear orders."
+helper = "OnRay.cases_of_between"
+note = "Euclid places a supposed meeting in the direction of B, D or towards A, C. A common point G is not E, which is off CD; so `OnRay.cases_of_between` puts it on the ray from E towards B or on the ray from E towards A, and the Lean takes each in turn."
+
+[[passage]]
+at = "Let them be produced and meet, in the direction of B, D, at G"
+kind = "helper"
+helper = "OppositeSidesOf.sameSideOf_of_between"
+note = "G is the meeting point the supposition gives, on both straight lines, and Euclid reads off his figure where it lies. Beneath this sentence the Lean fixes the direction: `OnRay.between` puts E between A and G, and `OppositeSidesOf.sameSideOf_of_between` puts G on D's side of EF."
 
 [[passage]]
 at = "Then, in the triangle GEF"
 kind = "helper"
-helper = "OnRay.between"
-note = "Euclid next reads AEF as exterior to GEF and EFG as the given angle EFD. The Lean uses `OppositeSidesOf.sameSideOf_of_between` to put B on D's side of EF, `OnRay.of_sameSideOf` to put G on the rays EB and FD, and `OnRay.between` to put E between A and G; `angle_onRay_right` identifies EFG with EFD."
+helper = "OnRay.of_sameSideOf"
+note = "Euclid next reads AEF as exterior to GEF and EFG as the given angle EFD. E lies between A and G, and G on D's side of EF, by the Lean beneath the sentence before. Here the Lean names the triangle GEF and uses `OnRay.of_sameSideOf` to put G on the ray from F through D; `angle_onRay_right` then identifies EFG with EFD."
 
 [[passage]]
 at = "Similarly it can be proved that neither will they meet towards A, C"
-kind = "grouped"
-note = "Euclid leaves the second direction to the same reasoning. The Lean proves the argument once over any letters and applies it again with D, C, B, A in place of A, B, C, D and F, E in place of E, F."
+kind = "case"
+note = "Euclid leaves the second direction to the same reasoning. The Lean applies the factored direction argument with (D, C, B, A, F, E) in place of (A, B, C, D, E, F) for G on EA and FC."
+
+[[idle]]
+at = "Let them be produced and meet"
+calls = ["Postulate 2 for AB produced to G", "Postulate 2 for CD produced to G"]
 
 [figure]
-note = "This draws the impossible supposition, that AB and CD, produced, meet at G in the direction of B and D although the alternate angles AEF and EFD are equal. Heath bends BG and DG to reach G; our drawing keeps them straight, so those angles appear unequal."
+case = "AB and CD supposed to meet in the direction of B, D, at G"
+note = "This draws the impossible supposition, that AB and CD, produced, meet at G in the direction of B and D although the alternate angles AEF and EFD are equal. As in Heath's figure, AB and CD are drawn with those angles equal, and BG and DG are bent to reach G."
 
 [review]
 stage = "full"
-commit = "bfc4faab3"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:4cf303fe995ab67d"
-run = "brief 0005 stage 5, ship F2 wave-two re-read; card 478, ship XS, from git and record evidence, added without a restamp: Claude's proof (a5cbf0efa; docs/reports/crew/voyage-03.md gives I.27 to Crew A, Claude); cross-family reading: Aw2-reader-f, an independent Codex reader, read the record in full at 251129b (2341e5835, 19 October 2026), with the Lean and record as they now stand; ship T's Codex readers also read it in full, R2 at 0e133256 (b62518e5d) and R4, GPT-6 Astra (Codex), at b62518e5 (84a106830), both on 19 October 2026, before the note at 'For, if not' took the wording of 812af95a5; read-through 03 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at ece9c2d71 (reader RT-s1x); #525, read-through 03's named editorial findings mended at main: re-read whole by GPT-6 Astra (Codex), the family that did not write the original proof (#478), independent reader RD-s4, at bfc4faab3"
-text = "sha256:550683022e395706"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:2a09ab6385d64cb1"
+gate = "claude 98 CLEAR (cut at 6b955ead); astra 98 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:2a09ab6385d64cb1"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 98 CLEAR; astra 98 CLEAR."
+text = "sha256:5ee9029afcd5e518"
+page = "sha256:3427a5f8bbe1f561"
+lemmas = "sha256:d4c3b084945ead43"
+unread = []
+verdict = "sha256:ccf0a5e2b3b4993a"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

@@ -1,78 +1,90 @@
 # review/I/04.toml
 [statement]
 scope = "full"
+note = "With AB equal to DE, AC to DF and the angle BAC to EDF: BC is equal to EF, the triangle ABC to DEF, and the angles ABC, ACB to DEF, DFE."
 fingerprint = "sha256:5dfd84a887916a54"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument, with three steps where he gives only a \"because\": the rule of superposition supposes the first, and the Lean argues the other two. B coincides with E \"because AB is equal to DE\": the Lean takes it from the rule of superposition, which supposes B on E, DE being given equal to AB, and no step proves it (of this step Heath says that the converse of Common Notion 4 is assumed for straight lines, vol. 1, p. 250). AC coincides with DF \"because the angle BAC is equal to the angle EDF\", and C with F \"because AC is again equal to DF\". The Lean proves each of these two by a reduction to the impossible that Euclid does not make: on one side of DE only one ray from D makes the angle EDF with it (`onRay_of_angle_eq`), and on a ray only one point is at a given distance from its end (`OnRay.eq_of_len_eq`, the argument Henry Savile gives for B and E, which Heath reports there). The rest is Euclid's, by the rule of superposition and Common Notion 4."
+
+[[overlap]]
+rule = "Tacit.superposition"
+kind = "step"
+note = "Our rule of superposition assumes that the triangle laid down keeps its sides, its angles and its area. In I.4's proof, each of the four equalities rests on that assumption: the kept base makes BC equal to EF, the kept area ABC equal to DEF, and the kept angles the angles at B and C equal to those at E and F. What the proof shows is that the corner laid down is F, and Common Notion 4 then makes the triangle laid down DEF. The rule is no proof that a figure moved keeps its sides, its angles or its area; it is tied to I.4 and I.8 together (Audit/TiedRule.lean)."
+row_digest = "sha256:22adeb6bd6889ce3"
+
+[[overlap]]
+rule = "Tacit.superposition"
+kind = "equivalent"
+note = "Over the other axioms, the rule of superposition is exactly as strong as I.4 and I.8 together: the rule proves both propositions, each through its own proof that the corner laid down is the given corner, and gives neither at once; the two together prove the rule (`Audit.superposition_of_I4_I8`, in Audit/TiedRule.lean). The catalogue of overlaps records this as one row for the two propositions."
+row_digest = "sha256:a9998a534d7dbd27"
 
 [[passage]]
 at = "For, if the triangle ABC be applied to the triangle DEF"
 kind = "helper"
-helper = "Tacit.superposition"
-note = "Postulate 1 names DE and DF before the hypothetical placement, with F off DE. `Tacit.superposition` admits a derivation over symbols for ABC laid along DE on F's side, keeping its sides, angles and laid-down side AC; only four equalities about ABC and DEF leave it."
+helper = "Triangle.side_line"
+note = "`Triangle.side_line` gives the side DE of DEF, along which ABC is laid, and F is off it, for the side on which C comes down."
 
 [[passage]]
 at = "then the point B will also coincide with E"
-kind = "helper"
-helper = "Superposition.Derives.ray_unique"
-note = "Inside the hypothetical placement, `Superposition.Derives.ray_unique` makes B' coincide with E because DB' equals DE on the ray from D through E. Its cited law is proved by `OnRay.eq_of_len_eq`, which rules out a point short of E or beyond it."
+kind = "different"
+note = "Euclid gives his reason, \"because AB is equal to DE\". The Lean argues the step another way. The rule of superposition, `Tacit.superposition`, takes the two given triangles: DE is equal to AB, FD to CA, and the angle EDF to the angle BAC. To prove an equality, it lets the proof suppose ABC applied to DEF, A on D and B on E, with C at some C' on F's side of DE, and the sides, the angles and the area of ABC kept; it gives no point. That B falls on E is what the rule supposes, DE being equal to AB: no step proves it. Beneath this sentence the Lean only turns AC equal to DF into FD equal to CA, as the rule asks for it; the rule itself is applied below, once for each of the four things concluded."
 
 [[passage]]
 at = "the straight line AC will also coincide with DF"
-kind = "helper"
-helper = "Superposition.Derives.ray_of_angle"
-note = "The equal angles put C' on DF by `Superposition.Derives.ray_of_angle`, whose law names all three straight lines; the placement supplies the third, the side through D and C', so the step draws no line. `Superposition.Derives.ray_of_angle_side` puts C' on F's side of D; its law takes the same three straight lines, but its proof uses DE alone, for it is Pasch 3, which Book Zero proves with a construction, joining C' and F to a point of DE. Neither step draws a line inside the placement: citing a proved law draws nothing there, whatever its proof draws."
+kind = "different"
+note = "Euclid gives only \"because the angle BAC is equal to the angle EDF\". The Lean proves the step beneath this sentence by a reduction to the impossible, of any corner C' that the rule may suppose: since the angle EDC' equals BAC, which is EDF, and C' lies on F's side of DE, Book Zero's `onRay_of_angle_eq` puts C' on the ray from D through F (otherwise one of two equal angles would be a part of the other)."
 
 [[passage]]
 at = "hence the point C will also coincide with the point F"
-kind = "helper"
-helper = "Superposition.Derives.ray_unique"
-note = "The kept length DC' equals AC and hence DF. `Superposition.Derives.ray_unique` therefore makes C' coincide with F on the ray from D through F."
+kind = "different"
+note = "Euclid gives only \"because AC is again equal to DF\". The Lean proves the step by the argument Henry Savile gives for B and E (Heath, vol. 1, p. 250). DC' is AC laid down, so it is equal to DF. On the ray from D through F only one point is at that distance, for a point short of F or beyond it would make the less equal to the greater (`OnRay.eq_of_len_eq`); so C' is F. This is proved once, of any corner C' that the rule may suppose, and each of the four applications below uses it."
 
 [[passage]]
 at = "But B also coincided with E"
 kind = "grouped"
-note = "The two coincidences are already proved inside the placement. The base equality is derived beneath the sentence following the bracketed scholium, by substituting E and F for B' and C' in the kept base length."
+note = "B is on E by what the rule supposes, and C' on F by the last step. The base equality is derived beneath the sentence following the bracketed scholium: the rule is applied there, and Common Notion 4 turns the kept base EC' into EF."
 
 [[passage]]
 at = "For if, when B coincides with E and C with F"
 kind = "given"
-note = "Heiberg brackets this as an early scholium. A finite straight line enters our Lean only through its two ends, so once B is on E and C on F the base is EF, with no second one for the scholium to rule out."
+note = "Heath prints this passage in brackets; Heiberg showed it to be an early interpolation, a scholium (Heath, vol. 1, p. 249). A finite straight line enters our Lean only through its two ends, so once B is on E and C on F the base is EF, with no second one for the scholium to rule out."
 
 [[passage]]
 at = "Thus the whole triangle ABC will coincide with the whole triangle DEF"
 kind = "helper"
-helper = "Superposition.Derives.area_of_congruent"
-note = "Inside the placement, `Superposition.Derives.area_congr` identifies the area of DB'C' with that of DEF from the corner coincidences. Euclid's coincidence takes the triangle laid down to be ABC itself; beneath the next sentence the Lean makes it ABC's equal by Metric 9 (`Tacit.area_congruent`), which `Superposition.Derives.area_of_congruent` cites with the kept sides and angles: triangles equal in all their sides and angles are equal in area. So Euclid's step from coincidence to equality rests here in part on a rule that would give I.4's area clause at once, applied to ABC and DEF once their remaining sides and angles were proved; [the overlap catalogue](../../docs/reports/overlaps.md#near-misses) records it among its near misses."
+helper = "Tacit.superposition"
+note = "The rule keeps ABC's area, as it keeps its sides and angles: Euclid still calls the moved figure the whole triangle ABC (Heath, vol. 1, p. 248). Beneath the equality sentence the rule is applied again: Common Notion 4 makes the triangle laid down, DEC', the triangle DEF, and the kept area gives ABC equal to DEF."
 
 [[passage]]
 at = "And the remaining angles will also coincide with the remaining angles"
 kind = "grouped"
-note = "The two remaining angle equalities follow inside the placement from the kept angles and the corner coincidences, with Metric 4 reversing the arms where needed. The restricted rule then exports these two equalities together with the base and area equalities, one application for each."
+note = "The two remaining angle equalities follow in the same way, each by an application of the rule: the kept angles and C' on F give them by Common Notion 4, with Metric 4 reversing the arms of the angles at B and E."
 
 [figure]
 note = "Heath's figure also draws the base bent below EF, the impossible case of two straight lines enclosing a space; ours leaves it out."
 
 [review]
 stage = "full"
-commit = "31afcd5a0"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:ef9d655927fc2bb3"
-run = "brief 0009 stage full, ship F2 question-4 re-read; card 312, the symbols given by Symbols.ofList (no numeral in the proof), written by Claude Opus 5.5 at f31cf9cf, read with the whole record by GPT-6 Astra (Codex), a reader of the family that did not write the proof (#220); ship F2, reader F2-312cx, independent re-read at f31cf9cf; axiom wave two (card 119) merged with main at 34ac8d88, which brought #406 (card 312): the merged record read whole with the Lean by GPT-6 Astra (Codex), the family that did not write the proof, reader F2-w2i48cx at 0328bcb6; card #295, ship R3: re-read in full after the disclosures (written by Claude, crew R3-d-w1), by GPT-6 Astra (Codex), reader R3-d-r1, at 7103f442a; cards #763 to #769, ship AC: read-through 02's items mended, written by Claude, read in full by Claude Opus 5.5, an independent reader who wrote none of it, reader AC-rdI-r1, at 6552a1440; #220, ship AC: read in full after read-through 02's mends by GPT-6 Astra (Codex), an independent reader of the family that did not write the proof, reader AC-rdI-cx1, at 31afcd5a0"
-text = "sha256:a6e6cda1b866de5b"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:5dcd70543a26b973"
+gate = "claude 97 CLEAR (cut at 6b955ead); astra 97 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:5dcd70543a26b973"
+run = "Read whole by both families in the unit reads of 7 December 2026 and 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 97 CLEAR; astra 97 CLEAR."
+text = "sha256:905433fdae281cad"
+page = "sha256:6c51d120d8686d21"
+lemmas = "sha256:72a971afd3cc35e4"
+unread = []
+verdict = "sha256:851ceac0fd8cf615"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"
 passages = "pass"
-# P13 applies to the represented derivation. Checked the six point symbols against A to F,
-# the line symbols against DE and DF, and every given literal and guard against its proof.
-# Checked Atom/Lit/Metric.Holds, their holds_map bridges, Derives.sound and Rule.apply.
-# The ABC placement is DB'C', with B' on the ray DE and C' on F's side of DE; all three
-# kept lengths and angles match their originals, with distinctness derived from lengths.
-# The kept side AC supplies the line through D and C' for the angle-to-ray laws; the cited
-# laws have their geometric proofs before I.4. Checked all four exported metric formulas:
-# only the base, area and two remaining angle equalities leave, with no B', C' or kept side.
 representations = "pass"
 commentary = "pass"
 figures = "pass"

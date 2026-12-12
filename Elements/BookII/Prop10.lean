@@ -52,7 +52,7 @@ theorem Prop10 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C 
   -- For let CE be drawn from the point C at right angles to AB [I. 11], and let it be made
   -- equal to either AC or CB [I. 3];
   obtain ⟨Q, hQ, -⟩ := exists_off_line hAB []
-  obtain ⟨X, hXQ, hright⟩ := BookI.Prop11 hAB (col hC_AB) hQ
+  obtain ⟨X, hXQ, hright⟩ := BookI.Prop11.construction hAB (col hC_AB) hQ
   have hX_AB : ¬ OnLine X AB := not_on_line_of_same_side (hXQ.sameSide hA_AB hB_AB)
   have hCX : C ≠ X := fun e => hX_AB (e ▸ hC_AB)
   obtain ⟨Z, hXCZ⟩ := produce hCX.symm
@@ -94,10 +94,9 @@ theorem Prop10 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C 
     SameSideOf.of_line hEF hE_EF hF_EF (hEF_AB.symm.sameSide hB_AB hC_AB)
   have hless : ∠ F E B + ∠ E F D < ∟ + ∟ := by
     have hsplit : ∠ C E F = ∠ C E B + ∠ B E F := angle_add_of_within hBF hBC
-    have hpos : 0 < ∠ C E B := (Triangle.of_line hC_AB hB_AB hCB hE_AB).acb.angle_pos
     have hlt : ∠ F E B < ∠ C E F := by
       rw [hsplit, angle_symm hEF.symm hEB.symm, add_comm]
-      exact CommonNotion5 hpos
+      exact CommonNotion5 (Triangle.of_line hC_AB hB_AB hCB hE_AB).acb.angle_pos
     rw [← h29a]
     exact add_lt_add_right _ hlt
   -- But straight lines produced from angles less than two right angles meet; [I. Post. 5]
@@ -129,7 +128,7 @@ theorem Prop10 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C 
   -- and the angle at C is right;
   have hACE : ∠ A C E = ∟ := rightAt hA_AB hAC'
   -- therefore each of the angles EAC, AEC is half a right angle. [I. 32]
-  have h32a := (BookI.Prop32 hCAE.cba hACB).2
+  have h32a := (BookI.Prop32 hCAE.cba).2
   rw [hACE] at h32a
   have hrem_a : ∠ E A C + ∠ C E A = ∟ :=
     CommonNotion3 (c := ∟) (d := ∟) (by rw [← h32a]; ac_rfl) rfl
@@ -141,7 +140,7 @@ theorem Prop10 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C 
   -- each of the angles CEB, EBC is also half a right angle;
   have h5b : ∠ C B E = ∠ C E B := BookI.Prop5.base hCBE (by rw [hCE, len_symm C A, hAC])
   have hBCE : ∠ B C E = ∟ := rightAt hB_AB hCB.symm
-  have h32b := (BookI.Prop32 hCBE.cba (between_symm hACB)).2
+  have h32b := (BookI.Prop32 hCBE.cba).2
   rw [hBCE] at h32b
   have hrem_b : ∠ E B C + ∠ C E B = ∟ :=
     CommonNotion3 (c := ∟) (d := ∟) (by rw [← h32b]; ac_rfl) rfl
@@ -175,14 +174,18 @@ theorem Prop10 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C 
       angle_symm hCE'.symm hCD.symm]
     exact rightAt hD_AB hCD.symm
   -- therefore the remaining angle DGB is half a right angle; [I. 32]
+  /- When two angles make a right angle and one is half a right angle, the remaining
+     one is half too: taking the half away from equals leaves it equal to the half
+     (Common Notion 3). -/
+  have rest : ∀ {x y : Angle}, x + y = ∟ → x + x = ∟ → y + y = ∟ := fun {x y} hxy hxx => by
+    rw [CommonNotion3 (c := x) (d := x) ((add_comm y x).trans (hxy.trans hxx.symm)) rfl]
+    exact hxx
   have hGB : G ≠ B := ne_of_between (between_symm hEBG)
   have hDGB : Triangle D G B := Triangle.of_line hD_FD hG_FD hDG hB_FD
-  have h32c := (BookI.Prop32 hDGB (between_symm hEBG)).2
+  have h32c := (BookI.Prop32 hDGB).2
   have hhalf_DGB : ∠ D G B + ∠ D G B = ∟ := by
     rw [angle_symm hGB hBD.symm, hBDG] at h32c
-    have hsum : ∠ D G B + ∠ D B G = ∟ := CommonNotion3 h32c rfl
-    have heq : ∠ D G B = ∠ D B G := CommonNotion3 (hsum.trans hhalf_DBG.symm) rfl
-    rw [heq]; exact hhalf_DBG
+    exact rest ((add_comm _ _).trans (CommonNotion3 h32c rfl)) hhalf_DBG
   -- therefore the angle DGB is equal to the angle DBG,
   have hDGB_DBG : ∠ D G B = ∠ D B G :=
     Magnitude.eq_of_add_self_eq (hhalf_DGB.trans hhalf_DBG.symm)
@@ -202,19 +205,14 @@ theorem Prop10 {A B C D : Point} (hACB : Between A C B) (hAC : ‖A C‖ = ‖C 
       angle_symm hCE'.symm hCD.symm]
     exact rightAt hD_AB hCD.symm
   -- the remaining angle FEG is half a right angle; [I. 32]
-  obtain ⟨P, hFGP⟩ := produce hFG
   have hE_FD : ¬ OnLine E FD := fun h => hCE_FD.not_onLine hE_CE h
   have hEFGt : Triangle E F G := (Triangle.of_line hF_FD hG_FD hFG hE_FD).cab
-  have h32d := (BookI.Prop32 hEFGt hFGP).2
+  have h32d := (BookI.Prop32 hEFGt).2
   rw [hEFG] at h32d
   have hGE : G ≠ E := (ne_of_between_ends hEBG).symm
   have hhalf_FEG : ∠ F E G + ∠ F E G = ∟ := by
     rw [angle_symm hFG hGE.symm, angle_symm hGE hEF.symm] at h32d
-    have hsum : ∠ E G F + ∠ F E G = ∟ :=
-      CommonNotion3 (c := ∟) (d := ∟) (by rw [← h32d]; ac_rfl) rfl
-    have heq : ∠ F E G = ∠ E G F :=
-      CommonNotion3 (by rw [add_comm]; exact hsum.trans hhalf_EGF.symm) rfl
-    rw [heq]; exact hhalf_EGF
+    exact rest (CommonNotion3 (c := ∟) (d := ∟) (by rw [← h32d]; ac_rfl) rfl) hhalf_EGF
   -- therefore the angle EGF is equal to the angle FEG,
   have hFEG : ∠ F E G = ∠ E G F :=
     Magnitude.eq_of_add_self_eq (hhalf_FEG.trans hhalf_EGF.symm)

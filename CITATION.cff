@@ -5,8 +5,8 @@ authors:
   - name: "Stoicheia Team"
 repository-code: "https://github.com/dodecaplex-co/stoicheia"
 license: [Apache-2.0, CC-BY-4.0]
-version: book-III
-date-released: 2026-10-17
+# The name of the Book I release; its tag is made when the release is published (README.md, "Use it").
+version: stoicheia-book-I
 keywords:
   - Euclid
   - Elements

@@ -79,6 +79,7 @@ import Elements.BookI.Prop10
 import Elements.BookI.Prop11
 import Elements.BookI.Prop12
 import Elements.BookI.Prop13
+import Elements.BookI.HelpersRules
 import Elements.BookI.Prop14
 import Elements.BookI.Prop15
 import Elements.BookI.Prop16
@@ -96,7 +97,6 @@ import Elements.BookI.Prop26
 import Elements.BookI.Prop27
 import Elements.BookI.Prop28
 import Elements.BookI.Prop29
-import Elements.BookI.OutlineBound
 import Elements.BookI.Prop30
 import Elements.BookI.HelpersParallels
 import Elements.BookI.Prop31
@@ -112,10 +112,14 @@ import Elements.BookI.Prop40
 import Elements.BookI.Prop41
 import Elements.BookI.Prop42
 import Elements.BookI.Prop43
+import Elements.BookI.HelpersComplements
 import Elements.BookI.Prop44
 import Elements.BookI.Prop45
+import Elements.BookI.HelpersFan
 import Elements.BookI.Prop46
+import Elements.BookI.HelpersSquares
 import Elements.BookI.Prop47
+import Elements.BookI.Squares
 import Elements.BookI.Prop48
 import Elements.BookII.Rectangles
 import Elements.BookII.Prop01
@@ -145,6 +149,7 @@ import Elements.BookIII.Prop08
 import Elements.BookIII.Cutting
 import Elements.BookIII.Prop09
 import Elements.BookIII.Prop10
+import Elements.BookIII.Touching
 import Elements.BookIII.Prop11
 import Elements.BookIII.Prop12
 import Elements.BookIII.Prop13
@@ -157,6 +162,7 @@ import Elements.BookIII.Prop18
 import Elements.BookIII.Prop19
 import Elements.BookIII.Prop20
 import Elements.BookIII.Prop21
+import Elements.BookIII.CentreAngles
 import Elements.BookIII.Prop22
 import Elements.BookIII.Circumferences
 import Elements.BookIII.Prop23

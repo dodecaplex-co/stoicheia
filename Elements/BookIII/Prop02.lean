@@ -180,8 +180,8 @@ theorem Prop2.sameSide {B C K : Point} {α : Circle}
 /-! ## Rules that III.2 gives back
 
 System E's Circle 2 and Circle 3 say what III.2 proves, so they are proved here, after
-it, under their own names, with Points 9 and Intersection 2, whose proofs used Circle 3
-and now take its step from III.2 itself, and with Circle 1, which III.2 gives with the
+it, under their own names, with Points 9 and Intersection 2, proved here because their
+proofs take a step from III.2 itself, and with Circle 1, which III.2 gives with the
 order of three points on a straight line. Nothing before III.2 may use them: a use cites
 III.2. -/
 
@@ -190,7 +190,7 @@ where it meets the circle (System E, Circle 1). We prove it from III.2, by `Prop
 A is neither point, since it is within the circle and they are on it (Generalities 4), so
 one of the three is between the other two (Between 6); and were B or C between the others,
 it would be between a point on the circle and a point within it, and so within the circle,
-not on it. This was an assumption until 26 October 2026. -/
+not on it. -/
 theorem _root_.Elements.Tacit.between_of_inside_chord {A B C : Point} {L : Line}
     {α : Circle} (hA : OnLine A L) (hB : OnLine B L) (hC : OnLine C L)
     (hAin : InsideCircle A α) (hBon : OnCircle B α) (hCon : OnCircle C α) (hBC : B ≠ C) :
@@ -205,23 +205,21 @@ theorem _root_.Elements.Tacit.between_of_inside_chord {A B C : Point} {L : Line}
 /-- Once a straight line has left a circle, it does not come back (System E, Circle 3):
 with A on or within the circle, and C, between A and B, not within it, B is outside the
 circle. We prove it from III.2, by `Prop2.within`: were B within the circle or on it, C,
-between A and B, would be within it. This was an assumption until 24 October 2026. -/
+between A and B, would be within it. -/
 theorem _root_.Elements.Tacit.outside_of_between {A B C : Point} {α : Circle}
     (hA : InsideCircle A α ∨ OnCircle A α) (hC : ¬ InsideCircle C α)
     (h : Between A C B) : OutsideCircle B α :=
   ⟨fun hB => hC (Prop2.within hA (Or.inl hB) h), fun hB => hC (Prop2.within hA (Or.inr hB) h)⟩
 
 /-- Between two points on or within a circle, every point is within it (System E,
-Circle 2). This is `Prop2.within`, III.2 for points on or within the circle. It was an
-assumption until 19 October 2026, and was then proved from Circle 3, an assumption until
-24 October 2026. -/
+Circle 2). This is `Prop2.within`, III.2 for points on or within the circle. -/
 theorem _root_.Elements.Tacit.inside_of_between {A B C : Point} {α : Circle}
     (hA : InsideCircle A α ∨ OnCircle A α)
     (hB : InsideCircle B α ∨ OnCircle B α) (h : Between A C B) : InsideCircle C α :=
   Prop2.within hA hB h
 
 /-- Two distinct circumference points enclose an interior point avoiding any finite list. -/
-private theorem inside_point_of_chord (α : Circle) (avoid : List Point) :
+private theorem Prop2.inside_point_of_chord (α : Circle) (avoid : List Point) :
     ∃ A : Point, InsideCircle A α ∧ A ∉ avoid := by
   obtain ⟨B, hB, _⟩ := Elements.Tacit.exists_point_on_circle α []
   obtain ⟨C, hC, hCB⟩ := Elements.Tacit.exists_point_on_circle α [B]
@@ -233,15 +231,14 @@ private theorem inside_point_of_chord (α : Circle) (avoid : List Point) :
   exact ⟨A, Prop2 hB hC A hBAC, hA⟩
 
 /-- A point can be taken outside a circle while avoiding any finite list of points
-(System E, Points 9). This was an assumption until 19 October 2026, and is proved from
-Points 7 and 3, Postulates 1 and 2, and III.2, which took the place of Circle 3 on
-24 October 2026: take a point between two points on the circle, within it by III.2, then
+(System E, Points 9). This is proved from Points 7 and 3, Postulates 1 and 2, and III.2:
+take a point between two points on the circle, within it by III.2, then
 produce a straight line from it beyond the circumference. Postulate 2 chooses the endpoint
 outside the given list, and the endpoint is outside the circle: were it within the circle
 or on it, the point of the circle between would be within it, by III.2 again. -/
 theorem _root_.Elements.Tacit.exists_point_outside_circle (α : Circle) (avoid : List Point) :
     ∃ A : Point, OutsideCircle A α ∧ A ∉ avoid := by
-  obtain ⟨B, hB, _⟩ := inside_point_of_chord α []
+  obtain ⟨B, hB, _⟩ := Prop2.inside_point_of_chord α []
   obtain ⟨C, hC, _⟩ := Elements.Tacit.exists_point_on_circle α []
   have hBC : B ≠ C := fun e => inside_not_on (e ▸ hB) hC
   obtain ⟨L, hBL, hCL⟩ := Postulate1 B C hBC
@@ -250,7 +247,7 @@ theorem _root_.Elements.Tacit.exists_point_outside_circle (α : Circle) (avoid :
     fun hA' => inside_not_on (Prop2.within (Or.inl hB) (Or.inr hA') hBCA) hC⟩, hA⟩
 
 /-- Two opposite extensions from an interior point meet the circumference distinctly. -/
-private theorem circle_intersections_of_inside {A : Point} {L : Line} {α : Circle}
+private theorem Prop2.circle_intersections_of_inside {A : Point} {L : Line} {α : Circle}
     (hA : InsideCircle A α) (hAL : OnLine A L) : LineMeetsCircle L α := by
   obtain ⟨C, hCL, hCA⟩ := exists_point_on_line L [A]
   have hCA' : C ≠ A := by simpa using hCA
@@ -260,9 +257,8 @@ private theorem circle_intersections_of_inside {A : Point} {L : Line} {α : Circ
   exact ⟨Q, P, ne_of_between_ends hQAP, hQL, hQ, hPL, hP⟩
 
 /-- A straight line separating two points on or inside a circle cuts the circle
-(System E, Intersection 2). This was an assumption until 19 October 2026, and is proved
-from Intersection 1, the order of collinear points, Pasch 2, III.2 and Intersections 5;
-III.2 took the place of Circle 3 on 24 October 2026. The crossing lies between the given
+(System E, Intersection 2). This is proved from Intersection 1, the order of collinear
+points, Pasch 2, III.2 and Intersections 5. The crossing lies between the given
 points, and so within the circle by III.2; producing the straight line in both directions
 gives two distinct circumference points. -/
 theorem _root_.Elements.Tacit.line_meets_circle_of_opposite_sides {A B : Point} {L : Line}
@@ -273,6 +269,6 @@ theorem _root_.Elements.Tacit.line_meets_circle_of_opposite_sides {A B : Point} 
   obtain ⟨hLM, X, hXL, hXM⟩ := lines_meet_of_opposite_sides h hAM hBM
   have hAXB : Between A X B := between_at_crossing hLM hXL hXM hAM hBM hAB
     (fun e => h.1 (e ▸ hXL)) (fun e => h.2.1 (e ▸ hXL)) h.2.2
-  exact circle_intersections_of_inside (Prop2.within hA hB hAXB) hXL
+  exact Prop2.circle_intersections_of_inside (Prop2.within hA hB hAXB) hXL
 
 end Elements.BookIII

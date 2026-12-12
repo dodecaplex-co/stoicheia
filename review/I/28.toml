@@ -1,30 +1,47 @@
 # review/I/28.toml
 [statement]
 scope = "full"
+note = "EF meets AB at G and CD at H, B and D on one side of EF; if the angle EGB equals GHD, or the angles BGH, GHD equal two right angles, AB is parallel to CD."
 fingerprint = "sha256:4f9ad42046ebf17a"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument, with one step that he writes with no reason but the figure, and the Lean proves another way. Twice he says of the equal angles AGH, GHD \"and they are alternate\", taking it from the figure that A and D lie on opposite sides of GH. The Lean proves it each time (`SameSideOf.oppositeSidesOf_of_between`): G lies between A and B, so A and B are on opposite sides of GH by Pasch 3 (`Tacit.pasch3`), and D, on B's side, is on the other side from A. Pasch 3 is proved by a construction Euclid does not make: it takes another point of GH, joins it to A and to B, and shows that were A and B on one side, each of two angles there would be greater than the other (`Tacit.triple_incidence1`). The rest is Euclid's."
 
 [[passage]]
-at = "and they are alternate; therefore AB is parallel to CD. [I. 27] Again,"
+at = "For let the straight line EF falling on the two straight lines AB, CD make the exterior"
 kind = "helper"
-helper = "SameSideOf.oppositeSidesOf_of_between"
-note = "Euclid reads the angles as alternate from the figure. `SameSideOf.oppositeSidesOf_of_between` puts A and D on opposite sides of GH, since G lies between A and B, and since B and D lie on the same side of GH."
+helper = "SameSideOf.inner"
+note = "Euclid's EF is the straight line GH, G and H lying on it. `SameSideOf.inner` puts B and D, on one side of EF, on one side of GH, the line the angles are named by."
 
 [[passage]]
-at = "and they are alternate; therefore AB is parallel to CD. [I. 27] Therefore etc."
+at = "the angle AGH is also equal to the angle GHD; and they are alternate"
 kind = "helper"
 helper = "SameSideOf.oppositeSidesOf_of_between"
-note = "Euclid again reads the angles as alternate. The Lean repeats `SameSideOf.oppositeSidesOf_of_between`, using the same sides and betweenness as in the first case."
+note = "The equality is Euclid's, by Common Notion 1; that the angles are alternate he reads from the figure. `SameSideOf.oppositeSidesOf_of_between` puts A and D on opposite sides of GH, since G lies between A and B, and since B and D lie on the same side of GH."
+
+[[passage]]
+at = "therefore the remaining angle AGH is equal to the remaining angle GHD; and they are alternate"
+kind = "helper"
+helper = "SameSideOf.oppositeSidesOf_of_between"
+note = "The equality is Euclid's, by subtraction; again he reads the angles as alternate from the figure. The Lean repeats `SameSideOf.oppositeSidesOf_of_between`, using the same sides and betweenness as in the first case."
 
 [review]
 stage = "full"
-commit = "bedbba23e"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:620d018ada992821"
-run = "card 326, cross-family sign-off: main Prop28 proof by OpenAI Codex (gpt-6-astra), 62586212a; the statement survives from 2480e78a4. The voyage 3 reviewing bosun (docs/reports/crew/voyage-03.md records two Bosun fixes for I.28, consistent with ce0502082's subtraction and mishnah changes; Claude, by README's account of the crew) rewrote the subtraction in ce0502082: current hsums' and hAGH_GHD (lines 61 and 63) separate the rearrangement by add_comm from CommonNotion3, which Codex had written together. This is the only later change to proof lines; f45540f07 and 3ee7996b9 change remarks only. The first mate's report at 51514b607 says a scratch proof covered I.28's second half, but was not committed and names no scratch file or theorem; no carry-over from that scratch is established by the available git evidence. The record's scope and route come from dc680430c (record: Claude (classifier)); its passage tables are by OpenAI's Codex at 619825a48, with the first note mended by Codex at d9048dea6. Surviving mishnah wording comes from 62586212a, f45540f07, c3df8003a, ff7054aa5, 1be783e28, 1eda7896a and 9b7dad70c. The reading keeps the Artmann selection and wording from 134b60576, through 4396c0cfe (three crews, family unrecorded), with later wording from 1be783e28 and fe30d3f3c. The read-through 02 report identifies its menders as Claude Opus 5.5: 1eda7896a and 9b7dad70c changed the mishnah, fe30d3f3c the reading. Euclid's figure is Codex's at 62586212a; the idea figure is by seven artist agents and an art director at 73505a357, its letters the artists' work at 9c410c02a, of Claude's crew by README's account; c3df8003a changed its caption, and 2dee939bf made both figures' letters upright. Commits 2480e78a4, f45540f07, 3ee7996b9, c3df8003a, ff7054aa5, 1be783e28, 1eda7896a, 9b7dad70c, 134b60576, fe30d3f3c and 2dee939bf each name no writer beyond its Claude Opus 5.5 co-author line. Earlier reviewers were Claude (classifier) at dc680430c, Claude Opus 5.5 at af30f18e3 and 88b633baa, Claude Opus 5.5, records review, at baf9ee810 (read at d9048de), and Claude Opus 5.5, independent reader, at 4a7bc9523 (read-through 02 (#34), independent re-read of the mends at 206e3080) and 036761294 (read-through 02 (#34), independent re-read of the mends at 9b7dad70); read by GPT-6 Astra (Codex); ship XS, reader XS-r326-I28, independent re-read at bedbba23e; this run text later amended at ec4b714c6, whose message carries a Claude Opus 5.5 co-author line but does not identify the agent that made the amendment, and gives as its reason fix round 2 of card 326's independent review (XS-rev-326b), to name the bosun of ce0502082 from git and record evidence; and again for card 502, to remove the captain and finder that git does not show; neither restamped"
-text = "sha256:31471eeaa30f9408"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:48bafd81ed8b9a83"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:48bafd81ed8b9a83"
+run = "Read whole by both families in the unit reads of 7 December 2026 and 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+text = "sha256:6cb19e9fd932514d"
+page = "sha256:38a57c102e2df187"
+lemmas = "sha256:bb134d5a1505a967"
+unread = []
+verdict = "sha256:aa513a40b1afcbb3"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

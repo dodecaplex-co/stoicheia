@@ -9,25 +9,30 @@ import Elements.BookI.Prop31
 import Elements.BookI.Prop34
 import Elements.BookI.Prop46
 import Elements.BookI.Prop47
+import Elements.BookI.Squares
 import Elements.BookI.HelpersParallels
+import Elements.BookI.HelpersRules
 
 /-!
 # Book II: rectangles and squares, from Book I
 
 Book II draws rectangles and squares and then speaks of them by their sides: "BH is
 the rectangle A, BC, for it is contained by GB, BC, and BG is equal to A" (II.1);
-"AE is the square on AB" (II.2). Euclid takes for granted that a parallelogram with
-one right angle has all four right; that rectangles contained by equal straight lines
-are equal, so that the rectangle drawn is the rectangle named; that a parallelogram
-about the diameter of a square is a square; and that a parallelogram cut by two
-parallels through a point of its diameter is the four parallelograms it is cut into,
-so that "the gnomon NOP and LG are the whole square CEFB" (II.5). Each of these
-cites a proposition of Book I, so they live here, before Book II's propositions,
+"AE is the square on AB" (II.2). Euclid proves in II.4, as in I.46, that a
+parallelogram with one right angle has all four right, and in II.4 that a
+parallelogram about the diameter of a square is a square; elsewhere he takes both for
+granted. He takes for granted that rectangles contained by equal straight lines are
+equal, so that the rectangle drawn is the rectangle named; and that a parallelogram
+cut by two parallels through a point of its diameter is the four parallelograms it is
+cut into, so that "the gnomon NOP and LG are the whole square CEFB" (II.5). Each of
+these cites a proposition of Book I, so they live here, before Book II's propositions,
 and not in Book Zero.
 
-At the end, I.47 is said once more of the squares on straight lines (`BookI.Prop47.sq`),
-as Book II cites it again and again: "the square on EA is equal to the squares on
-AC, CE, for the angle ACE is right [I. 47]".
+I.48 already needs some of this: that a rectangle or a square drawn is the one named by
+its sides (`Rectangle.eq_rect`, `Square.described`), and I.47 said of the squares on
+straight lines (`BookI.Prop47.sq`), which Book II cites again and again: "the square on
+EA is equal to the squares on AC, CE, for the angle ACE is right [I. 47]". Those steps
+stand in `Elements/BookI/Squares.lean`, before I.48, and this file imports them.
 
 The certificate walks through these steps as it walks through any helper, so a proof
 that uses one is recorded as citing the propositions inside it; each docstring ends
@@ -43,78 +48,44 @@ variable {A B C D E F G H K P Q R S P' Q' R' S' : Point}
 /-! ## Rectangles -/
 
 /-- One right angle makes a rectangle: a parallelogram ABCD whose angle at A is
-right has all four of its angles right. The angles DAB, ABC stand on the parallels
-AD, BC, so together they make two right angles [I. 29], and the angle at B is
-right; in the same way so are the angles at C and D. Euclid says so in II.4 ("the
-angles KBC, GCB are equal to two right angles"), and elsewhere in Book II takes it
-for granted, as Heath remarks of II.4 that "there can be no need to repeat exactly
-that part of the proof of I. 46 which shows that all the angles of the figure there
-constructed are right when one is" (vol. 1, p. 381). [I. 29] -/
+right has all four of its angles right. Since AD is parallel to BC, the angles DAB,
+ABC are equal to two right angles [I. 29]; but the angle DAB is right; therefore the
+angle ABC is also right, so that the opposite angles BCD, CDA are also right [I. 34].
+This is Euclid's argument in I.46 for ADEB and in II.4 for CGKB ("the angles KBC, GCB
+are equal to two right angles. [I. 29] But the angle KBC is right; therefore the angle
+BCG is also right, so that the opposite angles CGK, GKB are also right", vol. 1, p. 380), and
+elsewhere in Book II he takes it for granted. Of the shorter proof of II.4 attributed to
+Theon, which stops at one right angle, Heath remarks that "there can be no need to
+repeat exactly that part of the proof of I. 46 which shows that *all* the angles of the
+figure there constructed are right when one is" (vol. 1, p. 381). [I. 29, I. 34] -/
 theorem Rectangle.of_right (h : Parallelogram A B C D) (hA : ∠ D A B = ∟) :
     Rectangle A B C D := by
-  have next : ∀ {A B C D : Point}, Parallelogram A B C D → ∠ D A B = ∟ → ∠ A B C = ∟ := by
-    intro A B C D h hA
-    have h29 : ∠ D A B + ∠ A B C = ∟ + ∟ :=
-      Prop29.interior h.2.symm.swap_left h.sameSideOf.symm
+  /- Since AD is parallel to BC, the angles DAB, ABC are equal to two right angles. [I. 29] -/
+  have h29 : ∠ D A B + ∠ A B C = ∟ + ∟ :=
+    Prop29.interior h.2.symm.swap_left h.sameSideOf.symm
+  /- But the angle DAB is right; therefore the angle ABC is also right, -/
+  have hB : ∠ A B C = ∟ := by
     rw [hA, add_comm] at h29
     exact CommonNotion3 h29 rfl
-  have hB := next h hA
-  have hC := next h.rotate hB
-  have hD := next h.rotate.rotate hC
+  /- so that the opposite angles BCD, CDA are also right. [I. 34] -/
+  obtain ⟨-, -, hDAB_BCD, hADC_ABC, -⟩ := Prop34 (A := A) (B := D) (C := B) (D := C) h
+  have hC : ∠ B C D = ∟ := hDAB_BCD.symm.trans hA
+  have hD : ∠ C D A = ∟ := (angle_symm h.1.2.1 h.2.2.1.symm).trans (hADC_ABC.trans hB)
   exact ⟨h, hA, hB, hC, hD⟩
-
-/-- Rectangles contained by equal straight lines are equal: if the rectangles PQRS,
-P'Q'R'S' have PQ equal to P'Q' and PS to P'S', they are equal. The diameter
-QS cuts off the triangle SPQ, right-angled at P, which is half the rectangle
-[I. 34]; and the two halves are equal [I. 4]. Euclid takes this for granted whenever
-he names a rectangle by its sides. [I. 4, I. 34] -/
-theorem Rectangle.congr (h : Rectangle P Q R S) (h' : Rectangle P' Q' R' S')
-    (h₁ : ‖P Q‖ = ‖P' Q'‖) (h₂ : ‖P S‖ = ‖P' S'‖) :
-    quadArea P Q R S = quadArea P' Q' R' S' := by
-  have half : ∀ {P Q R S : Point}, Rectangle P Q R S →
-      quadArea P Q R S = △ P S Q + △ P S Q := by
-    intro P Q R S h
-    have hp : Parallelogram S P Q R := h.1.rotate.rotate.rotate
-    rw [hp.quadArea_rotate, Prop34.bisect hp, area_bac S P Q]
-  have hp : Parallelogram S P Q R := h.1.rotate.rotate.rotate
-  have hp' : Parallelogram S' P' Q' R' := h'.1.rotate.rotate.rotate
-  have t : △ P S Q = △ P' S' Q' :=
-    (Prop4 hp.triangle.bac hp'.triangle.bac h₂ h₁ (h.2.1.trans h'.2.1.symm)).2.1
-  rw [half h, half h', t]
-
-/-- **A rectangle is contained by its sides** (Definition II.1): the rectangle PQRS is
-the rectangle contained by PQ, PS, the two straight lines containing its right
-angle at P. `rect` chose some rectangle contained by straight lines equal to these,
-and by `Rectangle.congr` the two are equal. [I. 4, I. 34] -/
-theorem Rectangle.contained (h : Rectangle P Q R S) : quadArea P Q R S = rect P Q P S := by
-  have hex : ∃ x, Contain ‖P Q‖ ‖P S‖ x := ⟨_, Or.inr ⟨P, Q, R, S, h, rfl, rfl, rfl⟩⟩
-  unfold rect
-  rcases Classical.epsilon_spec hex with ⟨h0 | h0, -⟩ | ⟨P', Q', R', S', h', h₁, h₂, hx⟩
-  · exact absurd (eq_of_len_eq_zero h0) h.1.1.1
-  · exact absurd (eq_of_len_eq_zero h0).symm h.1.2.2.1
-  · rw [← hx]
-    exact h.congr h' h₁.symm h₂.symm
-
-/-- Euclid's way of naming a rectangle: "BH is the rectangle A, BC, for it is contained
-by GB, BC, and BG is equal to A" (II.1). If the sides PQ, PS of the rectangle
-PQRS are equal to AB, CD, it is the rectangle contained by AB, CD.
-[I. 4, I. 34] -/
-theorem Rectangle.eq_rect (h : Rectangle P Q R S) (h₁ : ‖P Q‖ = ‖A B‖) (h₂ : ‖P S‖ = ‖C D‖) :
-    quadArea P Q R S = rect A B C D :=
-  h.contained.trans (rect_congr h₁ h₂)
 
 /-- Euclid takes for granted that the rectangle contained by two given straight
 lines can be described. We carry out, from Book I, the construction that II.1
 makes: raise a perpendicular to AB at A on P's side [I. 11], produce it far
 enough to cut off AE equal to CD [I. 2, I. 3], and complete ABFE by parallels
-[I. 30, I. 31]. Both E and F lie on P's side of AB. Its angles are right (`Rectangle.of_right`), and its area is
+[I. 30, I. 31]. Both E and F lie on P's side of AB. Its angles are right (`Rectangle.of_right`), and
+its area is
 the rectangle contained by AB, CD (`Rectangle.eq_rect`).
 [I. 2, I. 3, I. 4, I. 11, I. 29, I. 30, I. 31, I. 34] -/
 theorem exists_rect {A B C D P : Point} (hAB : A ≠ B) (hCD : C ≠ D) (hP : ¬ Collinear A B P) :
     ∃ E F : Point, Rectangle A B F E ∧ ‖A E‖ = ‖C D‖ ∧ SameSideOf E P A B ∧
       SameSideOf F P A B ∧ quadArea A B F E = rect A B C D := by
   obtain ⟨AB, hA_AB, hB_AB⟩ := Postulate1 A B hAB
-  obtain ⟨Q, hQP, hright⟩ := BookI.Prop11 hAB ⟨AB, hA_AB, hB_AB, hA_AB⟩ hP
+  obtain ⟨Q, hQP, hright⟩ := BookI.Prop11.construction hAB ⟨AB, hA_AB, hB_AB, hA_AB⟩ hP
   have hBAQ : ∠ B A Q = ∟ := hright B ⟨AB, hA_AB, hB_AB, hB_AB⟩ hAB.symm
   obtain ⟨R, hAR⟩ := BookI.Prop2 A C D hCD
   have hAQ : A ≠ Q := hQP.triangle.ne₁₃
@@ -135,22 +106,73 @@ theorem exists_rect {A B C D P : Point} (hAB : A ≠ B) (hCD : C ≠ D) (hP : ¬
     ((angle_symm (ne_of_between hAEX).symm hAB.symm).trans hBAE)
   exact ⟨E, F, hrect, hAE, hEP, hrect.1.sameSideOf.trans hEP, hrect.eq_rect rfl hAE⟩
 
+/-- **A rectangle cut by a parallel to its side.** In the rectangle ABFE let AB be cut at
+D, and through D let DK be drawn parallel to AE [I. 31], meeting EF at K. Then K lies
+between E and F, DK is equal to AE [I. 34], AK and DF are rectangles (the angle at D
+beside AK's right angle is right [I. 13], and one right angle makes a rectangle [I. 29, I. 34]),
+and the whole is equal to the two together. This is the step of II.1, "through D, E, C
+let DK, EL, CH be drawn parallel to BG. Then BH is equal to BK, DL, EH", taken one
+parallel at a time.
+[I. 13, I. 29, I. 30, I. 31, I. 34] -/
+theorem Rectangle.cut (h : Rectangle A B F E) (hADB : Between A D B) :
+    ∃ K : Point, Between E K F ∧ ‖D K‖ = ‖A E‖ ∧ Rectangle A D K E ∧ Rectangle D B F K ∧
+      quadArea A B F E = quadArea A D K E + quadArea D B F K := by
+  have hp : Parallelogram A B F E := h.1
+  obtain ⟨AB, hA_AB, hB_AB⟩ := Postulate1 A B hp.1.1
+  have hD_AB : OnLine D AB := on_line_of_between_ends hADB hA_AB hB_AB
+  obtain ⟨EF, hF_EF, hE_EF⟩ := Postulate1 F E hp.1.2.1
+  have hEF_AB : Parallel EF AB := (hp.1.parallel hA_AB hB_AB hF_EF hE_EF).symm
+  /- Through D the parallel DK to AE; it meets EF at K. -/
+  obtain ⟨K, hK_EF, hEADK⟩ :=
+    Prop31.parallelogram hEF_AB hE_EF hA_AB hD_AB (ne_of_between hADB)
+  have hEABF : Parallelogram E A B F := hp.rotate.rotate.rotate
+  obtain ⟨AE, hE_AE, hA_AE⟩ := Postulate1 E A hEADK.1.1
+  obtain ⟨DK, hD_DK, hK_DK⟩ := Postulate1 D K hEADK.1.2.1
+  obtain ⟨BF, hB_BF, hF_BF⟩ := Postulate1 B F hEABF.1.2.1
+  have hDK_AE : Parallel DK AE := (hEADK.1.parallel hE_AE hA_AE hD_DK hK_DK).symm
+  have hBF_AE : Parallel BF AE := (hEABF.1.parallel hE_AE hA_AE hB_BF hF_BF).symm
+  have hDB : D ≠ B := (ne_of_between (between_symm hADB)).symm
+  /- DK meets AB only at D, so it is not BF, and I.30 makes them parallel. -/
+  have hB_DK : ¬ OnLine B DK :=
+    hEF_AB.symm.off_transversal hD_AB hK_EF hD_DK hK_DK hB_AB hDB.symm
+  have hDK_BF : Parallel DK BF :=
+    Prop30.parallel hDK_AE hBF_AE (fun e => hB_DK (e.symm ▸ hB_BF))
+  /- The parallels keep the order of A, D, B on EF. -/
+  have hEKF : Between E K F := Parallel.between hDK_AE.symm hDK_BF.symm hA_AE hD_DK hB_BF
+    hADB hE_AE hK_DK hF_BF ⟨EF, hE_EF, hK_EF, hF_EF⟩
+  have hAEKD : Parallelogram A E K D := hEADK.reverse.rotate.rotate.rotate
+  have hDKFB : Parallelogram D K F B :=
+    ⟨AreParallel.of_parallel hEADK.1.2.1 hEABF.1.2.1.symm hD_DK hK_DK hF_BF hB_BF hDK_BF,
+      AreParallel.of_parallel (ne_of_between (between_symm hEKF)).symm hDB.symm
+        hK_EF hF_EF hB_AB hD_AB hEF_AB⟩
+  have hparts : quadArea A E F B = quadArea A E K D + quadArea D K F B :=
+    quadArea_add_of_parallelograms hAEKD hDKFB hADB hEKF
+  /- AK has the right angle at A; DF has the angle beside AK's right angle at D. -/
+  have hAK : Rectangle A D K E := by
+    refine Rectangle.of_right hAEKD.reverse ?_
+    rw [angle_onRay_right (OnRay.of_between hADB) hEADK.1.1]
+    exact h.2.1
+  have hDF : Rectangle D B F K := by
+    refine Rectangle.of_right hDKFB.reverse ?_
+    rw [← adjacent_eq_of_right hA_AB hB_AB hADB (hEF_AB.not_onLine hK_EF) hAK.2.2.1]
+    exact hAK.2.2.1
+  refine ⟨K, hEKF, ?_, hAK, hDF, ?_⟩
+  · rw [len_symm D K, len_symm A E]
+    exact (Prop34 hEADK).2.1.symm
+  · rw [quadArea_reverse A E F B, hparts, quadArea_reverse A D K E, quadArea_reverse D B F K]
+
 /-! ## Squares -/
 
-/-- A square is the square on its side: the square ABCD, a parallelogram, is the
-square on AB. [I. 4, I. 34] -/
-theorem Square.eq_sq (h : Square A B C D) (hp : Parallelogram A B C D) :
-    quadArea A B C D = sq A B :=
-  (h.rectangle hp).eq_rect rfl h.len_eq
-
-/-- The square ADEB that I.46 describes on AB, with D and E on the side of AB
-where P is, is a parallelogram [I. 28], and it is the square on AB: "AE is the
-square on AB" (II.2). [I. 4, I. 28, I. 34] -/
-theorem Square.described (h : Square A D E B) (hD : SameSideOf D P A B)
-    (hE : SameSideOf E P A B) : Parallelogram A D E B ∧ quadArea A D E B = sq A B := by
-  have hp : Parallelogram A D E B :=
-    (Prop28.square h.rotate.rotate.rotate (hD.trans hE.symm).swap).rotate
-  exact ⟨hp, (h.eq_sq hp).trans (sq_congr h.len_eq.symm)⟩
+/-- **"Let the square ADEB be described on AB."** On the straight line AB a square ADEB
+is described [I. 46], on the side of some point off AB; it is a parallelogram [I. 28], and it
+is the square on AB (`Square.described`). Seven proofs of Book II begin
+their construction with this sentence (II.2 to II.7, II.11); II.8 describes its square
+once BD is produced. [I. 4, I. 28, I. 34, I. 46] -/
+theorem Square.on (hAB : A ≠ B) :
+    ∃ D E : Point, Square A D E B ∧ Parallelogram A D E B ∧ quadArea A D E B = sq A B := by
+  obtain ⟨P, hP, -⟩ := exists_off_line hAB []
+  obtain ⟨D, E, hsq, -, -⟩ := BookI.Prop46 hAB hP
+  exact ⟨D, E, hsq, Square.described hsq⟩
 
 /-- **In square areas the parallelograms about the diameter are squares.** If ABCD is a
 square and a parallelogram, K lies on its diameter AC, and AEKH is a
@@ -162,38 +184,71 @@ proves its first case inside II.4 ("CGKB is equilateral ... it is also
 right-angled"), says "for the same reason" for the second, and in II.5–II.8 takes it
 for granted: "LG, which is equal to the square on CD".
 
-The angle EKA is equal to the alternate angle KAH [I. 29], that is to CAD, which
-is equal to the alternate angle ACB [I. 29], and so to BAC [I. 5]. So the angles
-EAK, EKA are equal, and EK is equal to EA [I. 6]; the opposite sides are
-equal [I. 34]; and the angle at A is the square's, so all four are right
-(`Rectangle.of_right`). [I. 5, I. 6, I. 29, I. 34] -/
+This is Euclid's argument in II.4 for CGKB, in general letters. EK is parallel to
+BC, both being parallel to AD [I. 30], and AC has fallen on them, so the exterior
+angle EKA is equal to the interior and opposite angle BCA [I. 29], which is equal
+to BAC, since the side BA is equal to BC [I. 5]. So the angles EAK, EKA are equal,
+and EK is equal to EA [I. 6]; the opposite sides are equal [I. 34]. Since EK is
+parallel to AH, the angles HAE, AEK are equal to two right angles [I. 29]; but the angle
+HAE is the square's, and right; therefore the angle AEK is also right, so that the
+opposite angles EKH, KHA are also right [I. 34].
+[I. 5, I. 6, I. 29, I. 30, I. 34] -/
 theorem Square.about_diameter (h : Square A B C D) (hp : Parallelogram A B C D)
     (hK : Between A K C) (hE : Between A E B) (hH : Between A H D)
     (hAEKH : Parallelogram A E K H) : Square A E K H := by
   have hABC : Triangle A B C := hp.triangle
   /- The angles BAC, BCA at the base of the isosceles triangle BAC are equal. [I. 5] -/
   have h₁ : ∠ B A C = ∠ B C A := Prop5.base hABC.bac (len_symm B A ▸ h.1)
-  /- The alternate angles BCA, CAD are equal. [I. 29] -/
-  have h₂ : ∠ B C A = ∠ C A D :=
-    Prop29.alternate hp.2.swap_right (hp.2.swap_right.oppositeSidesOf hp.sameSideOf.swap)
-  /- The alternate angles EKA, KAH are equal. [I. 29] -/
-  have h₃ : ∠ E K A = ∠ K A H :=
-    Prop29.alternate hAEKH.2.swap_right
-      (hAEKH.2.swap_right.oppositeSidesOf hAEKH.sameSideOf.swap)
-  have hKray : OnRay K A C := OnRay.of_between hK
-  have h₄ : ∠ K A H = ∠ C A D := angle_eq_of_onRay hKray (OnRay.of_between hH)
-  have h₅ : ∠ E A K = ∠ B A C := angle_eq_of_onRay (OnRay.of_between hE) hKray
+  have h₅ : ∠ E A K = ∠ B A C :=
+    angle_eq_of_onRay (OnRay.of_between hE) (OnRay.of_between hK)
   have hEAK : Triangle E A K := hAEKH.triangle.bac
-  /- So EA is equal to EK. [I. 6] -/
-  have hEA_EK : ‖E A‖ = ‖E K‖ :=
-    Prop6 hEAK (h₅.trans (h₁.trans (h₂.trans (h₄.symm.trans h₃.symm))))
-  /- The opposite sides of AEKH are equal. [I. 34] -/
-  obtain ⟨hAH_EK, hAE_HK, -, -, -⟩ := Prop34 (A := A) (B := H) (C := E) (D := K) hAEKH
-  have hrect : Rectangle A E K H := by
-    refine Rectangle.of_right hAEKH ?_
+  /- EK is parallel to BC, both being parallel to AD. [I. 30] -/
+  obtain ⟨BC, hB_BC, hC_BC⟩ := Postulate1 B C hp.2.1
+  obtain ⟨DA, hD_DA, hA_DA⟩ := Postulate1 D A hp.2.2.1
+  obtain ⟨KE, hK_KE, hE_KE⟩ := Postulate1 K E hAEKH.2.1.symm
+  have hBC_DA : Parallel BC DA := hp.2.parallel hB_BC hC_BC hD_DA hA_DA
+  have hKE_DA : Parallel KE DA := hAEKH.2.swap_left.parallel hK_KE hE_KE
+    (on_line_of_between_ends hH hA_DA hD_DA) hA_DA
+  have hK_BC : ¬ OnLine K BC := fun h =>
+    hBC_DA.symm.not_onLine hA_DA (on_line_of_between (between_symm hK) hC_BC h)
+  have hKE_BC : AreParallel K E C B :=
+    AreParallel.of_parallel hAEKH.2.1.symm hp.2.1.symm hK_KE hE_KE hC_BC hB_BC
+      (Prop30.parallel hBC_DA hKE_DA fun e => hK_BC (e ▸ hK_KE)).symm
+  /- AC has fallen on them, with E and B on one side of it; the exterior angle EKA
+     is equal to the interior and opposite angle BCA. [I. 29] -/
+  obtain ⟨AC, hA_AC, hC_AC⟩ := Postulate1 A C hABC.ne₁₃
+  have hK_AC : OnLine K AC := on_line_of_between_ends hK hA_AC hC_AC
+  have hEB : SameSideOf E B K C :=
+    SameSideOf.of_line (ne_of_between (between_symm hK)).symm hK_AC hC_AC
+      (pasch2 hE hA_AC fun h => hEAK ⟨AC, h, hA_AC, hK_AC⟩)
+  have h₂ : ∠ E K A = ∠ B C A := by
+    rw [angle_symm hAEKH.2.1 (ne_of_between hK), Prop29.exterior hKE_BC hEB hK,
+      angle_onRay_left (OnRay.of_between (between_symm hK)) hp.2.1,
+      angle_symm hABC.ne₁₃ hp.2.1]
+  /- So the angles EAK, EKA are equal, and EA is equal to EK. [I. 6] -/
+  have hEA_EK : ‖E A‖ = ‖E K‖ := Prop6 hEAK (h₅.trans (h₁.trans h₂.symm))
+  /- The opposite sides and angles of AEKH are equal. [I. 34] -/
+  obtain ⟨hAH_EK, hAE_HK, hHAE_EKH, hAHK_AEK, -⟩ :=
+    Prop34 (A := A) (B := H) (C := E) (D := K) hAEKH
+  /- Since EK is parallel to AH, the angles HAE, AEK are equal to two right angles. [I. 29] -/
+  have h29 : ∠ H A E + ∠ A E K = ∟ + ∟ :=
+    Prop29.interior hAEKH.2.symm.swap_left hAEKH.sameSideOf.symm
+  /- But the angle HAE is right, being the square's; -/
+  have hHAE : ∠ H A E = ∟ := by
     rw [angle_eq_of_onRay (OnRay.of_between hH) (OnRay.of_between hE)]
     exact h.2.2.2.1
-  refine ⟨?_, ?_, ?_, hrect.2⟩
+  /- therefore the angle AEK is also right, -/
+  have hAEK : ∠ A E K = ∟ := by
+    rw [hHAE, add_comm] at h29
+    exact CommonNotion3 h29 rfl
+  /- so that the opposite angles EKH, KHA are also right. [I. 34] -/
+  have hEKH : ∠ E K H = ∟ := hHAE_EKH ▸ hHAE
+  have hKHA : ∠ K H A = ∟ := by
+    rw [angle_symm hAEKH.1.2.1 hAEKH.2.2.1.symm, hAHK_AEK]; exact hAEK
+  apply Square.iff_figure.mpr
+  refine ⟨⟨?_, ?_, ?_, hHAE, hAEK, hEKH, hKHA⟩, hAEKH.sameSideOf,
+    hAEKH.rotate.sameSideOf, hAEKH.rotate.rotate.sameSideOf,
+    hAEKH.rotate.rotate.rotate.sameSideOf⟩
   · rw [len_symm A E]; exact hEA_EK
   · rw [len_symm K H, ← hAE_HK, len_symm A E]; exact hEA_EK.symm
   · rw [len_symm K H, ← hAE_HK, len_symm H A, hAH_EK, len_symm A E]; exact hEA_EK
@@ -399,33 +454,5 @@ theorem Parallelogram.figure (hp : Parallelogram A D E B) (hACB : Between A C B)
       hD_DE hF_DE hHK_DE
   · exact AreParallel.of_parallel (ne_of_between (between_symm hAHD)).symm
       (ne_of_between (between_symm hCGF)) hH_AD hD_AD hF_CF hG_CF hCF_AD.symm
-
-/-! ## I.47, said of the squares on straight lines -/
-
-/-- **I.47 for the squares on straight lines.** In the triangle ABC right-angled at
-A, the square on BC is equal to the squares on BA, AC. Book II cites I.47 in
-this form: "the square on EA is equal to the squares on AC, CE, for the angle ACE is
-right" (II.9). The three squares are described outward [I. 46], I.47 compares them,
-and each is the square on its side (`Square.described`).
-[I. 4, I. 28, I. 34, I. 46, I. 47] -/
-theorem BookI.Prop47.sq (hABC : Triangle A B C) (hright : ∠ B A C = ∟) :
-    sq B C = sq B A + sq A C := by
-  /- The square on BC is described on the other side of BC from A. -/
-  obtain ⟨P, hP, -⟩ := exists_oppositeSidesOf hABC.bca []
-  obtain ⟨D, E, hBDEC, hD, hE⟩ := Prop46 hABC.ne₂₃ hP.triangle
-  /- The square on AB is described on the other side of AB from C. -/
-  obtain ⟨Q, hQ, -⟩ := exists_oppositeSidesOf hABC []
-  obtain ⟨G, F, hAGFB, hG, hF⟩ := Prop46 hABC.ne₁₂ hQ.triangle
-  /- The square on AC is described on the other side of AC from B. -/
-  obtain ⟨R, hR, -⟩ := exists_oppositeSidesOf hABC.acb []
-  obtain ⟨H, K, hAHKC, hH, hK⟩ := Prop46 hABC.ne₁₃ hR.triangle
-  obtain ⟨-, hsq₁⟩ := Square.described hBDEC hD hE
-  obtain ⟨hp₂, hsq₂⟩ := Square.described hAGFB hG hF
-  obtain ⟨hp₃, hsq₃⟩ := Square.described hAHKC hH hK
-  have h47 := Prop47 hABC hright hBDEC (hD.trans_opposite hP) (hE.trans_opposite hP)
-    (hAGFB.reverse hp₂) (hF.trans_opposite hQ) (hG.trans_opposite hQ)
-    (hAHKC.reverse hp₃) (hK.trans_opposite hR) (hH.trans_opposite hR)
-  rw [quadArea_reverse A G F B, quadArea_reverse A H K C, hsq₁, hsq₂, hsq₃] at h47
-  rw [h47, sq_symm A B]
 
 end Elements

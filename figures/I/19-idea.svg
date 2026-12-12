@@ -2,13 +2,13 @@
   <title>I.19 at a glance</title>
   <desc>The greater angle (red) always looks across at the greater side (red), and the less angle (blue) at the less side (blue).</desc>
   <rect x="0" y="0" width="400" height="300" rx="10" fill="#fbf7ee"/>
-  <path d="M184.4,94.5 L160.2,115.5 A32,32 0 0,0 210.6,112.9 Z" fill="#d0312d"/>
-  <path d="M345.0,207.0 L318.8,188.6 A32,32 0 0,0 313.0,207.0 Z" fill="#1f5aa6"/>
-  <line x1="184.4" y1="94.5" x2="345.0" y2="207.0" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
+  <path d="M163.0,50.0 L144.9,76.4 A32,32 0 0,0 187.2,70.9 Z" fill="#d0312d"/>
+  <path d="M345.0,207.0 L320.8,186.1 A32,32 0 0,0 313.0,207.0 Z" fill="#1f5aa6"/>
+  <line x1="163.0" y1="50.0" x2="345.0" y2="207.0" stroke="#222222" stroke-width="4" stroke-linecap="round"/>
   <line x1="55.0" y1="207.0" x2="345.0" y2="207.0" stroke="#d0312d" stroke-width="6" stroke-linecap="round"/>
-  <line x1="184.4" y1="94.5" x2="55.0" y2="207.0" stroke="#1f5aa6" stroke-width="6" stroke-linecap="round"/>
+  <line x1="163.0" y1="50.0" x2="55.0" y2="207.0" stroke="#1f5aa6" stroke-width="6" stroke-linecap="round"/>
   <!-- Heath's letters -->
   <g font-size="14" fill="#222222" text-anchor="middle">
-    <text x="43" y="226.6">A</text><text x="184.4" y="84.1">B</text><text x="357" y="226.6">C</text>
+    <text x="43" y="226.6">A</text><text x="163.0" y="39.6">B</text><text x="357" y="226.6">C</text>
   </g>
 </svg>

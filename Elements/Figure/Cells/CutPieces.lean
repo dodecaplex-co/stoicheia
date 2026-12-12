@@ -13,7 +13,7 @@ the diagonals' common point would be on both; and a list with no four members in
 alternate is one run (`block`, in `Figure/Lists.lean`). Each run, closed by the line's points
 on the outline, is the outline of a convex piece (`piece`), whose region is the outline's
 region on that closed side and whose inside is its inside on that open side. The
-corner-to-corner case (`form_corner_corner`) also gives B2, in `Convex/Diagonals.lean`. With
+corner-to-corner case is `form_corner_corner`. With
 thanks to David Hilbert, whose theory of content guides this route.
 
 Nothing in Book Zero cites a proposition of the *Elements*, and nothing here uses Postulate 5
@@ -173,8 +173,8 @@ theorem core_rotate_prefix (us vs : List Point) (Z : Point) :
 /-! ## Consecutive corners -/
 
 /-- Two corners next to each other in a chain make one of its segments. -/
-theorem pair_mem_segments (pre post : List Point) (x y : Point) :
-    (x, y) ∈ segments (pre ++ x :: y :: post) := by
+theorem pair_mem_segments (pre post : List Point) (X' Y' : Point) :
+    (X', Y') ∈ segments (pre ++ X' :: Y' :: post) := by
   rw [segments_join]
   exact List.mem_append_right _ List.mem_cons_self
 
@@ -193,15 +193,15 @@ theorem mem_sides_two {S₁ S₂ : Point} {ws : List Point} {s : Point × Point}
   change s ∈ (S₁, S₂) :: segments (S₂ :: (ws ++ [S₁])) ↔ _
   exact List.mem_cons
 
-/-- A chain from S₂ through a list of corners, from f to l, on to S₁: a segment of it is the
-first, from S₂ to f, one between those corners, or the last, from l to S₁. -/
-theorem mem_chain {S₁ S₂ f l : Point} {ws ws₁ ws₂ : List Point} (hf : ws = f :: ws₁)
-    (hl : ws = ws₂ ++ [l]) {s : Point × Point} (hs : s ∈ segments (S₂ :: (ws ++ [S₁]))) :
-    s = (S₂, f) ∨ s ∈ segments ws ∨ s = (l, S₁) := by
-  have e₁ : segments (S₂ :: (ws ++ [S₁])) = (S₂, f) :: segments (ws ++ [S₁]) := by
+/-- A chain from S₂ through a list of corners, from F' to L', on to S₁: a segment of it is the
+first, from S₂ to F', one between those corners, or the last, from L' to S₁. -/
+theorem mem_chain {S₁ S₂ F' L' : Point} {ws ws₁ ws₂ : List Point} (hf : ws = F' :: ws₁)
+    (hl : ws = ws₂ ++ [L']) {s : Point × Point} (hs : s ∈ segments (S₂ :: (ws ++ [S₁]))) :
+    s = (S₂, F') ∨ s ∈ segments ws ∨ s = (L', S₁) := by
+  have e₁ : segments (S₂ :: (ws ++ [S₁])) = (S₂, F') :: segments (ws ++ [S₁]) := by
     subst hf
     rfl
-  have e₂ : segments (ws ++ [S₁]) = segments ws ++ [(l, S₁)] := by
+  have e₂ : segments (ws ++ [S₁]) = segments ws ++ [(L', S₁)] := by
     rw [hl, List.append_assoc, List.singleton_append, segments_join]
     rfl
   rw [e₁, e₂] at hs
@@ -236,45 +236,45 @@ theorem IsPiece.rotate_whole {us vs : List Point} {L : Line} {R : Point} {qs : L
   · rw [h.2.2 Z, core_rotate_prefix us vs Z]
 
 /-- **A piece of a convex outline.** Take the corners of a convex outline that run, in order,
-from f to l, all strictly on R's side of the straight line L; the corner a before them and
-the corner b after them. Let S₂ be a, or a point between a and f, and S₁ be b, or a point
-between l and b, two different points of L. Then S₁, S₂ and the corners from f to l, in that
+from F' to L', all strictly on R's side of the straight line L; the corner A' before them and
+the corner B' after them. Let S₂ be A', or a point between A' and F', and S₁ be B', or a point
+between L' and B', two different points of L. Then S₁, S₂ and the corners from F' to L', in that
 order, make the outline of what is left on R's side. -/
 theorem piece {cs : List Point} (h : ConvexOutline cs) {L : Line} {R : Point}
-    {S₁ S₂ a b f l : Point} {ws ws₁ ws₂ : List Point}
-    (hf : ws = f :: ws₁) (hl : ws = ws₂ ++ [l]) (hnd : ws.Nodup)
-    (hch : ∀ s ∈ segments (a :: (ws ++ [b])), s ∈ sides cs)
-    (hmem : ∀ w ∈ a :: (ws ++ [b]), w ∈ cs)
+    {S₁ S₂ A' B' F' L' : Point} {ws ws₁ ws₂ : List Point}
+    (hf : ws = F' :: ws₁) (hl : ws = ws₂ ++ [L']) (hnd : ws.Nodup)
+    (hch : ∀ s ∈ segments (A' :: (ws ++ [B'])), s ∈ sides cs)
+    (hmem : ∀ W' ∈ A' :: (ws ++ [B']), W' ∈ cs)
     (hS₁ : OnLine S₁ L) (hS₂ : OnLine S₂ L) (hne : S₁ ≠ S₂)
-    (hR : ∀ w ∈ ws, SameSide w R L)
-    (ha : S₂ = a ∨ Between a S₂ f) (hb : S₁ = b ∨ Between l S₁ b) :
+    (hR : ∀ W'' ∈ ws, SameSide W'' R L)
+    (ha : S₂ = A' ∨ Between A' S₂ F') (hb : S₁ = B' ∨ Between L' S₁ B') :
     IsPiece cs L R (S₁ :: S₂ :: ws) := by
-  have hfw : f ∈ ws := by rw [hf]; exact List.mem_cons_self
-  have hlw : l ∈ ws := by rw [hl]; simp
-  have hfR := hR f hfw
-  have hlR := hR l hlw
+  have hfw : F' ∈ ws := by rw [hf]; exact List.mem_cons_self
+  have hlw : L' ∈ ws := by rw [hl]; simp
+  have hfR := hR F' hfw
+  have hlR := hR L' hlw
   have off_ws {W : Point} (hW : W ∈ ws) : ¬ OnLine W L := not_on_line_of_same_side (hR W hW)
   have hS₁ws : S₁ ∉ ws := fun hm => off_ws hm hS₁
   have hS₂ws : S₂ ∉ ws := fun hm => off_ws hm hS₂
-  have ha_cs : a ∈ cs := hmem a List.mem_cons_self
-  have hb_cs : b ∈ cs := hmem b (by simp)
+  have ha_cs : A' ∈ cs := hmem A' List.mem_cons_self
+  have hb_cs : B' ∈ cs := hmem B' (by simp)
   have hw_cs {W : Point} (hW : W ∈ ws) : W ∈ cs := hmem W (by simp [hW])
-  have haws : a ∉ ws := by
+  have haws : A' ∉ ws := by
     intro hm
     rcases ha with he | hab
     · exact hS₂ws (he ▸ hm)
-    · exact not_on_line_of_same_side (same_side_between hab (hR a hm) hfR) hS₂
-  have hbws : b ∉ ws := by
+    · exact not_on_line_of_same_side (same_side_between hab (hR A' hm) hfR) hS₂
+  have hbws : B' ∉ ws := by
     intro hm
     rcases hb with he | hlb
     · exact hS₁ws (he ▸ hm)
-    · exact not_on_line_of_same_side (same_side_between hlb hlR (hR b hm)) hS₁
-  have haf : (a, f) ∈ sides cs := hch _ (by rw [hf]; exact List.mem_cons_self)
-  have hlb : (l, b) ∈ sides cs := hch _ (by
+    · exact not_on_line_of_same_side (same_side_between hlb hlR (hR B' hm)) hS₁
+  have haf : (A', F') ∈ sides cs := hch _ (by rw [hf]; exact List.mem_cons_self)
+  have hlb : (L', B') ∈ sides cs := hch _ (by
     rw [hl]
-    simpa using pair_mem_segments (a :: ws₂) [] l b)
+    simpa using pair_mem_segments (A' :: ws₂) [] L' B')
   have hws_sides {s : Point × Point} (hs : s ∈ segments ws) : s ∈ sides cs :=
-    hch s (by simpa using segments_infix [a] ws [b] hs)
+    hch s (by simpa using segments_infix [A'] ws [B'] hs)
   have hreg_ws {W : Point} (hW : W ∈ ws) : ConvexRegion cs W := Extreme.corner_region h (hw_cs hW)
   have hreg_S₂ : ConvexRegion cs S₂ := by
     rcases ha with he | hab
@@ -303,14 +303,14 @@ theorem piece {cs : List Point} (h : ConvexOutline cs) {L : Line} {R : Point}
     intro s hs
     rcases mem_chain hf hl hs with hs | hs | hs
     · subst hs
-      obtain ⟨M, haM, hfM⟩ := Postulate1 a f (convex_side_ne h haf)
+      obtain ⟨M, haM, hfM⟩ := Postulate1 A' F' (convex_side_ne h haf)
       have hS₂M : OnLine S₂ M := by
         rcases ha with he | hab
         · rw [he]
           exact haM
         · exact on_line_of_between_ends hab haM hfM
-      have hS₂f : S₂ ≠ f := fun e => off_ws hfw (by rw [← e]; exact hS₂)
-      refine ⟨hS₂f, (a, f), haf, M, haM, hfM, hS₂M, hfM, ?_⟩
+      have hS₂f : S₂ ≠ F' := fun e => off_ws hfw (by rw [← e]; exact hS₂)
+      refine ⟨hS₂f, (A', F'), haf, M, haM, hfM, hS₂M, hfM, ?_⟩
       intro W hW hW₁ hW₂
       rcases List.mem_cons.mp hW with he | hW
       · intro hWM
@@ -319,7 +319,7 @@ theorem piece {cs : List Point} (h : ConvexOutline cs) {L : Line} {R : Point}
       rcases List.mem_cons.mp hW with he | hW
       · exact absurd he hW₁
       · exact corner_off h haf haM hfM (hw_cs hW)
-          (fun e => haws (by have e' : W = a := e; rw [← e']; exact hW)) hW₂
+          (fun e => haws (by have e' : W = A' := e; rw [← e']; exact hW)) hW₂
     · have hts := hws_sides hs
       have hne' := convex_side_ne h hts
       obtain ⟨M, h₁, h₂⟩ := Postulate1 s.1 s.2 hne'
@@ -334,7 +334,7 @@ theorem piece {cs : List Point} (h : ConvexOutline cs) {L : Line} {R : Point}
         rcases hb with he' | hlb'
         · rw [he']
           exact hbM
-        · have hl_half : Half l b M := corner_half h hts hb_cs (fun e => hbws (e ▸ hs₁ws))
+        · have hl_half : Half L' B' M := corner_half h hts hb_cs (fun e => hbws (e ▸ hs₁ws))
             (fun e => hbws (e ▸ hs₂ws)) (hw_cs hlw) h₁ h₂
           exact not_on_line_of_same_side
             (Extreme.between_half_open hl_half (same_side_refl hbM) hlb')
@@ -345,20 +345,20 @@ theorem piece {cs : List Point} (h : ConvexOutline cs) {L : Line} {R : Point}
         rcases ha with he' | hab
         · rw [he']
           exact haM
-        · have hf_half : Half f a M := corner_half h hts ha_cs (fun e => haws (e ▸ hs₁ws))
+        · have hf_half : Half F' A' M := corner_half h hts ha_cs (fun e => haws (e ▸ hs₁ws))
             (fun e => haws (e ▸ hs₂ws)) (hw_cs hfw) h₁ h₂
           exact not_on_line_of_same_side
             (Extreme.between_half_open hf_half (same_side_refl haM) (between_symm hab))
       · exact corner_off h hts h₁ h₂ (hw_cs hW) hW₁ hW₂
     · subst hs
-      obtain ⟨M, hlM, hbM⟩ := Postulate1 l b (convex_side_ne h hlb)
+      obtain ⟨M, hlM, hbM⟩ := Postulate1 L' B' (convex_side_ne h hlb)
       have hS₁M : OnLine S₁ M := by
         rcases hb with he | hlb'
         · rw [he]
           exact hbM
         · exact on_line_of_between_ends hlb' hlM hbM
-      have hlS₁ : l ≠ S₁ := fun e => off_ws hlw (by rw [e]; exact hS₁)
-      refine ⟨hlS₁, (l, b), hlb, M, hlM, hbM, hlM, hS₁M, ?_⟩
+      have hlS₁ : L' ≠ S₁ := fun e => off_ws hlw (by rw [e]; exact hS₁)
+      refine ⟨hlS₁, (L', B'), hlb, M, hlM, hbM, hlM, hS₁M, ?_⟩
       intro W hW hW₁ hW₂
       rcases List.mem_cons.mp hW with he | hW
       · exact absurd he hW₂
@@ -367,10 +367,10 @@ theorem piece {cs : List Point} (h : ConvexOutline cs) {L : Line} {R : Point}
         have hLM : L = M := line_unique hne hS₁ hS₂ hS₁M (he ▸ hWM)
         exact off_ws hlw (by rw [hLM]; exact hlM)
       · exact corner_off h hlb hlM hbM (hw_cs hW) hW₁
-          (fun e => hbws (by have e' : W = b := e; rw [← e']; exact hW))
-  have hf₁ : f ≠ S₁ := fun e => hS₁ws (e ▸ hfw)
-  have hf₂ : f ≠ S₂ := fun e => hS₂ws (e ▸ hfw)
-  have hfQ : f ∈ S₁ :: S₂ :: ws := List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hfw)
+          (fun e => hbws (by have e' : W = B' := e; rw [← e']; exact hW))
+  have hf₁ : F' ≠ S₁ := fun e => hS₁ws (e ▸ hfw)
+  have hf₂ : F' ≠ S₂ := fun e => hS₂ws (e ▸ hfw)
+  have hfQ : F' ∈ S₁ :: S₂ :: ws := List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hfw)
   have first : (S₁, S₂) ∈ sides (S₁ :: S₂ :: ws) := mem_sides_two.mpr (Or.inl rfl)
   have in_ws {W : Point} (hW : W ∈ S₁ :: S₂ :: ws) (hW₁ : W ≠ S₁) (hW₂ : W ≠ S₂) : W ∈ ws := by
     rcases List.mem_cons.mp hW with he | hW
@@ -399,7 +399,7 @@ theorem piece {cs : List Point} (h : ConvexOutline cs) {L : Line} {R : Point}
     fun Y hY => region_subset h hQ hregQ hY
   refine ⟨hQ, fun Z => ⟨fun hZ => ⟨hsub Z hZ, ?_⟩, fun hZ => ?_⟩,
     fun Z => ⟨fun hZ => ⟨core_mono h hsub hZ, ?_⟩, fun hZ => ?_⟩⟩
-  · have hc := (closedSide_iff_half hne hS₁ hS₂).mp (hZ (S₁, S₂) first f hfQ hf₁ hf₂)
+  · have hc := (closedSide_iff_half hne hS₁ hS₂).mp (hZ (S₁, S₂) first F' hfQ hf₁ hf₂)
     exact half_trans hc (same_side_symm hfR)
   · intro s hs W hW hW₁ hW₂
     rcases mem_sides_two.mp hs with hs | hs
@@ -409,7 +409,7 @@ theorem piece {cs : List Point} (h : ConvexOutline cs) {L : Line} {R : Point}
     · obtain ⟨hne', t, ht, M, ht₁, ht₂, hs₁, hs₂, hoff⟩ := good s hs
       exact (closedSide_iff_half hne' hs₁ hs₂).mpr
         (region_half_of h ht ht₁ ht₂ (hregQ W hW) (hoff W hW hW₁ hW₂) hZ.1)
-  · have hc := (hZ (S₁, S₂) first f hfQ hf₁ hf₂).sameSide hS₁ hS₂
+  · have hc := (hZ (S₁, S₂) first F' hfQ hf₁ hf₂).sameSide hS₁ hS₂
     exact same_side_trans (same_side_symm hc) hfR
   · intro s hs W hW hW₁ hW₂
     rcases mem_sides_two.mp hs with hs | hs
@@ -424,11 +424,11 @@ theorem piece {cs : List Point} (h : ConvexOutline cs) {L : Line} {R : Point}
 
 /-- Leaving out the first corner of a convex outline of four corners or more leaves a convex
 outline. -/
-theorem convex_erase_head {a : Point} {rest : List Point} (h : ConvexOutline (a :: rest))
+theorem convex_erase_head {A' : Point} {rest : List Point} (h : ConvexOutline (A' :: rest))
     (hl : 3 ≤ rest.length) : ConvexOutline rest := by
   obtain ⟨init, z, rfl⟩ := split_last rest (by rintro rfl; simp at hl)
-  have hr : ConvexOutline (z :: a :: init) := by
-    simpa using Extreme.convex_rotate_prefix (a :: init) [z] (by simpa using h)
+  have hr : ConvexOutline (z :: A' :: init) := by
+    simpa using Extreme.convex_rotate_prefix (A' :: init) [z] (by simpa using h)
   cases init with
   | nil => simp at hl
   | cons i init =>
@@ -437,10 +437,10 @@ theorem convex_erase_head {a : Point} {rest : List Point} (h : ConvexOutline (a 
 
 /-- Leaving out any corner of a convex outline of four corners or more leaves a convex
 outline. -/
-theorem convex_erase {pre post : List Point} {a : Point} (h : ConvexOutline (pre ++ a :: post))
+theorem convex_erase {pre post : List Point} {A' : Point} (h : ConvexOutline (pre ++ A' :: post))
     (hl : 3 ≤ (pre ++ post).length) : ConvexOutline (pre ++ post) := by
-  have h₁ : ConvexOutline (a :: (post ++ pre)) := by
-    simpa using Extreme.convex_rotate_prefix pre (a :: post) h
+  have h₁ : ConvexOutline (A' :: (post ++ pre)) := by
+    simpa using Extreme.convex_rotate_prefix pre (A' :: post) h
   have h₂ := convex_erase_head h₁ (by simp only [List.length_append] at hl ⊢; omega)
   exact Extreme.convex_rotate_prefix post pre h₂
 
@@ -458,27 +458,27 @@ theorem convex_sublist (pre : List Point) {l₁ l₂ : List Point} (hs : l₁.Su
     simpa using hi
 
 /-- The diagonals of four corners of a convex outline, taken in order, cross. -/
-theorem quad_cross {cs : List Point} (h : ConvexOutline cs) {a b c d : Point}
-    (hs : [a, b, c, d].Sublist cs) : ∃ Z : Point, Between a Z c ∧ Between b Z d := by
-  have hq : ConvexOutline [a, b, c, d] := by
+theorem quad_cross {cs : List Point} (h : ConvexOutline cs) {A' B' C' D' : Point}
+    (hs : [A', B', C', D'].Sublist cs) : ∃ Z : Point, Between A' Z C' ∧ Between B' Z D' := by
+  have hq : ConvexOutline [A', B', C', D'] := by
     simpa using convex_sublist [] hs (by simpa using h) (by simp)
-  obtain ⟨h₁, h₂⟩ := hq.fan_cross (c, d) (by simp [segments])
+  obtain ⟨h₁, h₂⟩ := hq.fan_cross (C', D') (by simp [segments])
   exact diagonals_cross h₁ h₂
 
 /-- **No alternation**: four corners of a convex outline, taken in order, are not first and
 third strictly on A's side of a straight line, second and fourth on the closed side of
 B, the other side. -/
 theorem no_alternation {cs : List Point} (h : ConvexOutline cs) {L : Line} {A B : Point}
-    (hAB : OppositeSides A B L) {a b c d : Point} (hs : [a, b, c, d].Sublist cs)
-    (ha : SameSide a A L) (hb : Half b B L) (hc : SameSide c A L) (hd : Half d B L) :
+    (hAB : OppositeSides A B L) {A' B' C' D' : Point} (hs : [A', B', C', D'].Sublist cs)
+    (ha : SameSide A' A L) (hb : Half B' B L) (hc : SameSide C' A L) (hd : Half D' B L) :
     False := by
   obtain ⟨Z, hac, hbd⟩ := quad_cross h hs
   exact cross_contra hAB hac hbd ha hc hb hd
 
 /-- No alternation, the other way round: second and fourth strictly on A's side. -/
 theorem no_alternation' {cs : List Point} (h : ConvexOutline cs) {L : Line} {A B : Point}
-    (hAB : OppositeSides A B L) {a b c d : Point} (hs : [a, b, c, d].Sublist cs)
-    (ha : Half a B L) (hb : SameSide b A L) (hc : Half c B L) (hd : SameSide d A L) :
+    (hAB : OppositeSides A B L) {A' B' C' D' : Point} (hs : [A', B', C', D'].Sublist cs)
+    (ha : Half A' B L) (hb : SameSide B' A L) (hc : Half C' B L) (hd : SameSide D' A L) :
     False := by
   obtain ⟨Z, hac, hbd⟩ := quad_cross h hs
   exact cross_contra hAB hbd hac hb hd ha hc
@@ -497,21 +497,21 @@ theorem side_on_line {cs : List Point} (h : ConvexOutline cs) {L : Line} {A B : 
   exact not_both hAB (same_side_trans hPQ hPA) hQB
 
 /-- Two corners next to each other make a side. -/
-theorem pair_mem_sides (pre post : List Point) (x y : Point) :
-    (x, y) ∈ sides (pre ++ x :: y :: post) := by
+theorem pair_mem_sides (pre post : List Point) (X' Y' : Point) :
+    (X', Y') ∈ sides (pre ++ X' :: Y' :: post) := by
   cases pre with
   | nil => exact List.mem_cons_self
   | cons c pre =>
-    change (x, y) ∈ segments (c :: (pre ++ x :: y :: post) ++ [c])
-    simpa using pair_mem_segments (c :: pre) (post ++ [c]) x y
+    change (X', Y') ∈ segments (c :: (pre ++ X' :: Y' :: post) ++ [c])
+    simpa using pair_mem_segments (c :: pre) (post ++ [c]) X' Y'
 
 /-! ## The three kinds of cut -/
 
 /-- The segments of a piece of the outline, closed by its first corner, are sides. -/
-theorem sides_of_infix {c : Point} {rest pre mid post : List Point}
-    (he : c :: rest ++ [c] = pre ++ mid ++ post) {s : Point × Point}
-    (hs : s ∈ segments mid) : s ∈ sides (c :: rest) := by
-  change s ∈ segments (c :: rest ++ [c])
+theorem sides_of_infix {C' : Point} {rest pre mid post : List Point}
+    (he : C' :: rest ++ [C'] = pre ++ mid ++ post) {s : Point × Point}
+    (hs : s ∈ segments mid) : s ∈ sides (C' :: rest) := by
+  change s ∈ segments (C' :: rest ++ [C'])
   rw [he]
   exact segments_infix pre mid post hs
 
@@ -524,7 +524,7 @@ into the corners from X to Y one way round and the corners from Y to X the other
 theorem form_corner_corner {cs : List Point} (h : ConvexOutline cs) {L : Line} {R₁ R₂ : Point}
     {X Y : Point} {us vs : List Point} (he : cs = X :: (us ++ Y :: vs))
     (hX : OnLine X L) (hY : OnLine Y L) (hus : us ≠ []) (hvs : vs ≠ [])
-    (hu : ∀ u ∈ us, SameSide u R₁ L) (hv : ∀ v ∈ vs, SameSide v R₂ L) :
+    (hu : ∀ U ∈ us, SameSide U R₁ L) (hv : ∀ V ∈ vs, SameSide V R₂ L) :
     IsPiece cs L R₁ (X :: (us ++ [Y])) ∧ IsPiece cs L R₂ (X :: Y :: vs) := by
   subst he
   have hnd := h.2.1
@@ -532,15 +532,15 @@ theorem form_corner_corner {cs : List Point} (h : ConvexOutline cs) {L : Line} {
   constructor
   · obtain ⟨f, ws₁, hf⟩ := List.exists_cons_of_ne_nil hus
     obtain ⟨ws₂, l, hl⟩ := split_last us hus
-    have hp := piece (cs := X :: (us ++ Y :: vs)) h (R := R₁) (S₁ := Y) (S₂ := X) (a := X)
-      (b := Y) hf hl (nodup_mid (pre := [X]) (post := Y :: vs) (by simpa using hnd))
+    have hp := piece (cs := X :: (us ++ Y :: vs)) h (R := R₁) (S₁ := Y) (S₂ := X) (A' := X)
+      (B' := Y) hf hl (nodup_mid (pre := [X]) (post := Y :: vs) (by simpa using hnd))
       (fun s hs => sides_of_infix (pre := []) (post := vs ++ [X]) (by simp) hs)
       (by intro w hw; simp at hw ⊢; grind) hY hX (Ne.symm hXY) hu (Or.inl rfl) (Or.inl rfl)
     simpa using hp.rotate (us := [Y]) (vs := X :: us)
   · obtain ⟨f, ws₁, hf⟩ := List.exists_cons_of_ne_nil hvs
     obtain ⟨ws₂, l, hl⟩ := split_last vs hvs
-    exact piece (cs := X :: (us ++ Y :: vs)) h (R := R₂) (S₁ := X) (S₂ := Y) (a := Y)
-      (b := X) hf hl (nodup_mid (pre := X :: us ++ [Y]) (post := []) (by simpa using hnd))
+    exact piece (cs := X :: (us ++ Y :: vs)) h (R := R₂) (S₁ := X) (S₂ := Y) (A' := Y)
+      (B' := X) hf hl (nodup_mid (pre := X :: us ++ [Y]) (post := []) (by simpa using hnd))
       (fun s hs => sides_of_infix (pre := X :: us) (post := []) (by simp) hs)
       (by intro w hw; simp at hw ⊢; grind) hX hY hXY hv (Or.inl rfl) (Or.inl rfl)
 
@@ -550,7 +550,7 @@ from D round to X. -/
 theorem form_corner_side {cs : List Point} (h : ConvexOutline cs) {L : Line} {R₁ R₂ : Point}
     {X C D Y : Point} {us vs : List Point} (he : cs = X :: (us ++ C :: D :: vs))
     (hX : OnLine X L) (hY : OnLine Y L) (hCYD : Between C Y D)
-    (hu : ∀ u ∈ us ++ [C], SameSide u R₁ L) (hv : ∀ v ∈ D :: vs, SameSide v R₂ L) :
+    (hu : ∀ U ∈ us ++ [C], SameSide U R₁ L) (hv : ∀ V ∈ D :: vs, SameSide V R₂ L) :
     IsPiece cs L R₁ (X :: (us ++ [C, Y])) ∧ IsPiece cs L R₂ (X :: Y :: D :: vs) := by
   subst he
   have hnd := h.2.1
@@ -563,14 +563,14 @@ theorem form_corner_side {cs : List Point} (h : ConvexOutline cs) {L : Line} {R�
   · have hne : us ++ [C] ≠ [] := by simp
     obtain ⟨f, ws₁, hf⟩ := List.exists_cons_of_ne_nil hne
     have hp := piece (cs := X :: (us ++ C :: D :: vs)) h (R := R₁) (S₁ := Y) (S₂ := X)
-      (a := X) (b := D) (ws₂ := us) (l := C) hf rfl
+      (A' := X) (B' := D) (ws₂ := us) (L' := C) hf rfl
       (nodup_mid (pre := [X]) (post := D :: vs) (by simpa using hnd))
       (fun s hs => sides_of_infix (pre := []) (post := vs ++ [X]) (by simp) hs)
       (by intro w hw; simp at hw ⊢; grind) hY hX (Ne.symm hXY) hu (Or.inl rfl) (Or.inr hCYD)
     simpa using hp.rotate (us := [Y]) (vs := X :: (us ++ [C]))
   · obtain ⟨ws₂, l, hl⟩ := split_last (D :: vs) (by simp)
-    exact piece (cs := X :: (us ++ C :: D :: vs)) h (R := R₂) (S₁ := X) (S₂ := Y) (a := C)
-      (b := X) (f := D) (ws₁ := vs) rfl hl
+    exact piece (cs := X :: (us ++ C :: D :: vs)) h (R := R₂) (S₁ := X) (S₂ := Y) (A' := C)
+      (B' := X) (F' := D) (ws₁ := vs) rfl hl
       (nodup_mid (pre := X :: us ++ [C]) (post := []) (by simpa using hnd))
       (fun s hs => sides_of_infix (pre := X :: us) (post := []) (by simp) hs)
       (by intro w hw; simp at hw ⊢; grind) hX hY hXY hv (Or.inr hCYD) (Or.inl rfl)
@@ -582,14 +582,14 @@ theorem form_side_side {cs : List Point} (h : ConvexOutline cs) {L : Line} {R₁
     (hR : OppositeSides R₁ R₂ L) {E F C D X Y : Point} {ps us vs : List Point}
     (he : cs = E :: F :: ps) (hps : F :: ps = us ++ C :: D :: vs)
     (hX : OnLine X L) (hY : OnLine Y L) (hEXF : Between E X F) (hCYD : Between C Y D)
-    (hu : ∀ u ∈ us ++ [C], SameSide u R₁ L) (hv : ∀ v ∈ D :: vs ++ [E], SameSide v R₂ L) :
+    (hu : ∀ U ∈ us ++ [C], SameSide U R₁ L) (hv : ∀ V ∈ D :: vs ++ [E], SameSide V R₂ L) :
     IsPiece cs L R₁ (X :: (us ++ [C, Y])) ∧ IsPiece cs L R₂ (X :: Y :: (D :: vs ++ [E])) := by
   have hF : ∃ ws₁, us ++ [C] = F :: ws₁ := by
     cases us with
     | nil =>
       simp only [List.nil_append, List.cons.injEq] at hps
       exact ⟨[], by simp [hps.1]⟩
-    | cons u us =>
+    | cons U us =>
       simp only [List.cons_append, List.cons.injEq] at hps
       exact ⟨us ++ [C], by simp [hps.1]⟩
   obtain ⟨ws₁, hf⟩ := hF
@@ -612,7 +612,7 @@ theorem form_side_side {cs : List Point} (h : ConvexOutline cs) {L : Line} {R₁
       (on_line_of_between_ends hEXF hEM hFM)
   constructor
   · have hp := piece (cs := E :: (us ++ C :: D :: vs)) h (R := R₁) (S₁ := Y) (S₂ := X)
-      (a := E) (b := D) (ws₂ := us) (l := C) hf rfl
+      (A' := E) (B' := D) (ws₂ := us) (L' := C) hf rfl
       (nodup_mid (pre := [E]) (post := D :: vs) (by simpa using hnd))
       (fun s hs => sides_of_infix (pre := []) (post := vs ++ [E]) (by simp) hs)
       (by intro w hw; simp at hw ⊢; grind) hY hX (Ne.symm hXY) hu (Or.inr hEXF) (Or.inr hCYD)
@@ -641,8 +641,8 @@ theorem form_side_side {cs : List Point} (h : ConvexOutline cs) {L : Line} {R₁
       simp only [List.cons_append, List.mem_cons, List.mem_append, List.not_mem_nil,
         or_false] at hw hFm ⊢
       grind
-    exact piece (cs := E :: (us ++ C :: D :: vs)) h (R := R₂) (S₁ := X) (S₂ := Y) (a := C)
-      (b := F) (f := D) (ws₁ := vs ++ [E]) (ws₂ := D :: vs) (l := E) rfl rfl hnd' hch hmem
+    exact piece (cs := E :: (us ++ C :: D :: vs)) h (R := R₂) (S₁ := X) (S₂ := Y) (A' := C)
+      (B' := F) (F' := D) (ws₁ := vs ++ [E]) (ws₂ := D :: vs) (L' := E) rfl rfl hnd' hch hmem
       hX hY hXY hv (Or.inr hCYD) (Or.inr hEXF)
 
 /-! ## The genuine cut -/

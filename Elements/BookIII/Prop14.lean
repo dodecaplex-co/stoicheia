@@ -55,20 +55,26 @@ theorem Prop14 {A B C D E F G : Point} {ABDC : Circle} (hE : Centre E ABDC) (hA 
   have hCGE : ∠ C G E = ∟ := by
     rw [angle_symm (ne_of_between hCGD) hEG']
     exact hEG C ⟨M, hC_M, hD_M, hC_M⟩ (ne_of_between hCGD)
+  have hBFE : ∠ B F E = ∟ := by
+    rw [angle_symm (ne_of_between (between_symm hAFB)) hEF']
+    exact hEF B ⟨L, hA_L, hB_L, hB_L⟩ (ne_of_between (between_symm hAFB))
+  have hDGE : ∠ D G E = ∟ := by
+    rw [angle_symm (ne_of_between (between_symm hCGD)) hEG']
+    exact hEG D ⟨M, hC_M, hD_M, hD_M⟩ (ne_of_between (between_symm hCGD))
   have tF : Triangle F A E :=
     Triangle.of_line hF_L hA_L (ne_of_between hAFB).symm hE_L
   have tG : Triangle G C E :=
     Triangle.of_line hG_M hC_M (ne_of_between hCGD).symm hE_M
   -- Then, since a straight line EF through the centre cuts a straight line AB not through the
   -- centre at right angles, it also bisects it. [III. 3]
-  have hbisect := (Prop3 hE hA hB hAFB hE_AB).2 hAFE
+  have hbisect := (Prop3 hE hA hB hAFB hE_AB).2 ⟨hAFE, hBFE⟩
   -- Therefore AF is equal to FB;
   have hAF : ‖A F‖ = ‖F B‖ := hbisect
   -- therefore AB is double of AF.
   have hAB : ‖A B‖ = ‖A F‖ + ‖A F‖ := by
     rw [← len_add_of_between hAFB, ← hAF]
   -- For the same reason
-  have hCG : ‖C G‖ = ‖G D‖ := (Prop3 hE hC hD hCGD hE_CD).2 hCGE
+  have hCG : ‖C G‖ = ‖G D‖ := (Prop3 hE hC hD hCGD hE_CD).2 ⟨hCGE, hDGE⟩
   -- CD is also double of CG;
   have hCD : ‖C D‖ = ‖C G‖ + ‖C G‖ := by
     rw [← len_add_of_between hCGD, ← hCG]

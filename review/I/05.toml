@@ -1,8 +1,8 @@
 # review/I/05.toml
 [statement]
 scope = "full"
-note = "Both clauses are stated with the equal sides already produced to D and E, as Euclid produces them by Postulate 2; every isosceles triangle has such points."
-fingerprint = "sha256:f7865a393037e43d"
+note = "With AB equal to AC: the angles ABC, ACB at the base are equal, and so are the angles CBD, BCE under the base, for any D and E on AB and AC produced."
+fingerprint = "sha256:bae067b9fc31b06c"
 
 [route]
 kind = "euclid"
@@ -12,26 +12,22 @@ tags = ["hypothesis-dropped"]
 note = "Definition I.20 distinguishes isosceles from equilateral triangles. The Lean assumes only AB = AC, so it proves both conclusions for equilateral triangles as well."
 
 [[passage]]
-at = "and let the straight lines BD, CE be produced further"
-kind = "given"
-note = "D and E come with the statement, already produced, so the Lean draws only AB and AC here. The proof's own Lean still rests on Postulate 2 through proved rules: the order rule `Tacit.between_of_between_right`, beneath `OnRay.between_of_len_lt`, and Metric 8, `Tacit.area_swap`; I.4, which it cites, rests on it too. `Prop5.base` produces the sides for the propositions that cite only the angles at the base."
-
-[[passage]]
 at = "Let a point F be taken at random on BD"
 kind = "helper"
 helper = "exists_between_nearer"
-note = "Euclid assumes he can find F on BD near enough to B that AF remains less than AE. The Lean applies `exists_between_nearer` to AB = AC < AE, using `len_lt_of_between` for C between A and E, and obtains F between B and D with AF < AE; it then derives the order A, B, F by `between_cut` and puts F on AB by `Tacit.on_line_of_between` (System E, Between 2), now proved in `Elements/Figure/Incidence.lean` from Postulate 1, incidence of the middle point and uniqueness of the line."
-
-[[passage]]
-at = "and let the straight lines FC, GB be joined"
-kind = "given"
-note = "In the Lean a straight line between two points is named by its ends: FC and GB are sides of the triangles AFC and AGB, so nothing is drawn for the joins, and Postulate 1, which Heath cites, is not called for them. The joins are drawn in the text and are not needed by the formal proof."
+note = "Euclid assumes he can find F on BD near enough to B that AF remains less than AE. The Lean applies `exists_between_nearer` to AB = AC < AE, using `len_lt_of_between` for C between A and E, and obtains F between B and D with AF < AE; it then derives the order A, B, F by `between_cut` and puts F on AB by `Tacit.on_line_of_between` (System E, Between 2), which Book Zero proves in `Elements/Figure/Incidence.lean` from Postulate 1, incidence of the middle point and uniqueness of the line."
 
 [[passage]]
 at = "and they contain a common angle"
 kind = "helper"
 helper = "OnRay.between_of_len_lt"
-note = "Euclid reads B between A and F and C between A and G from the figure, giving the triangles the same angle at A. The Lean uses `Tacit.ne_of_between` (System E, Between 1), now proved from the forbidden reversed order in `Elements/Figure/RuleBase.lean`, and the retained axiom `Tacit.len_add_of_between` (System E, Diagram-segment 1), with `len_pos` and `CommonNotion5` to show AB is less than AF; after substituting AC for AB and AG for AF, `OnRay.of_between` and `OnRay.between_of_len_lt` put C between A and G, and `OnRay.of_beyond` with `angle_onRay_left` identifies the angles."
+note = "Euclid reads B between A and F and C between A and G from the figure, giving the triangles the same angle at A. The Lean uses `Tacit.ne_of_between` (System E, Between 1), which Book Zero proves from the forbidden reversed order in `Elements/Figure/RuleBase.lean`, and `Tacit.len_add_of_between`, a rule we assume (System E, Diagram-segment 1), with `len_pos` and `CommonNotion5` to show AB is less than AF; after substituting AC for AB and AG for AF, `OnRay.of_between` and `OnRay.between_of_len_lt` put C between A and G, and `OnRay.of_beyond` with `angle_onRay_left` identifies the angles."
+
+[[passage]]
+at = "Therefore the base FC is equal to the base GB"
+kind = "helper"
+helper = "Tacit.line_unique"
+note = "Beneath \"and let the straight lines FC, GB be joined\", the Lean joins FC and GB by Postulate 1, which Heath cites: F, on AB, is not C, which is off it, and G, on AC, is not B. Here their incidences put A off FC and GB by line uniqueness: otherwise FC would be AB, or GB would be AC. These joined lines then give the triangles AFC and AGB for I.4."
 
 [[passage]]
 at = "and the triangle AFC is equal to the triangle AGB"
@@ -44,6 +40,12 @@ at = "And, since the whole AF is equal to the whole AG"
 kind = "helper"
 helper = "Tacit.len_add_of_between"
 note = "Euclid subtracts equal AB and AC from equal AF and AG. `Tacit.len_add_of_between`, a rule we assume (System E, Diagram-segment 1), writes AF as AB + BF and AG as AC + CG, using the point order established before the first application of I.4."
+
+[[passage]]
+at = "and the angle BFC is equal to the angle CGB"
+kind = "helper"
+helper = "angle_onRay_left"
+note = "Euclid reads the angle BFC as the angle AFC, and CGB as AGB, from the figure: B lies on FA and C on GA. The Lean says so by `OnRay.of_beyond` and `angle_onRay_left` (System E, Diagram-angle 4), then uses the equality of AFC and AGB that I.4 gave."
 
 [[passage]]
 at = "while the base BC is common to them"
@@ -68,18 +70,33 @@ kind = "helper"
 helper = "between_inner"
 note = "Euclid identifies FBC and GCB with the angles under the base. The Lean uses `between_inner` to put G between C and E, then `angle_onRay_left` and angle symmetry identify those angles with CBD and BCE."
 
+[[passage]]
+at = "Therefore etc."
+kind = "helper"
+helper = "angle_onRay_right"
+note = "Euclid proves the angles under the base equal at D and E, to which he produced AB and AC; the statement asks for them at any points of AB and AC produced. Each such point lies on the ray from B through D, or from C through E (`OnRay.of_between_between`), so `angle_onRay_right` (System E, Diagram-angle 4) makes the angle named through it the one he proved equal."
+
 [review]
 stage = "full"
-commit = "a6253fb01"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:7c9da2c7d0546a76"
-run = "ship Q orders, item (a): the Postulate 1 joins; stage full, independent re-read at 07bdc4df; workflow wf_012f714f-e1a (stoicheia-ship-q); reader run Q-read-p1c, Codex exec session 01a159fa-c971-7500-92b3-91e0f702bc1e, which wrote only this record's [review] lines and ran review_stamp.py itself; ship Q's lead (Claude Opus 5.5) committed them unchanged; this run text later amended with that provenance, no restamp; issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r4; axiom wave two (card 119) merged with main at 6152394a: the merged record read whole with the Lean by GPT-6 Astra (Codex), the family that did not write the proof, reader F2-w2m2cx at f2195c72; card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482a, at 2e30aceba; card #482, the coordinator's ruling on joins (28 October 2026): read in full by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), reader G2-r482j, at a6253fb01"
-text = "sha256:6ae8bc0071f7b951"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:b5ce036b3eb9feaa"
+gate = "claude 100 CLEAR (cut at 6b955ead); astra 100 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:b5ce036b3eb9feaa"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 100 CLEAR; astra 100 CLEAR."
+text = "sha256:4bb1ecb3cc123eaa"
+page = "sha256:6981a51f31b8849f"
+lemmas = "sha256:e5db28669e8408ea"
+unread = []
+verdict = "sha256:aceabf166aa766c4"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"
 passages = "pass"
-representations = "n/a"
+representations = "pass"
 commentary = "pass"
 figures = "pass"
 signoff = "pass"

@@ -6,17 +6,17 @@ import Elements.Foundations.DefinitionsII
 /-!
 # Book Zero: rectangles and squares
 
-Book II names a rectangle by the two straight lines that contain it, and a square by
-the straight line it is described on, and Euclid never doubts that the names follow
-the lengths: that the rectangle contained by AB, BC is the rectangle contained by
-BA, BC, or by BC, AB; that "since AC is equal to CE, the square on AC is also
-equal to the square on CE" (II.9); or that a rectangle with a side that is nothing is
-nothing. Nor does he doubt that a rectangle or a square may be named from any corner,
-either way round. These are those facts.
+Book II names a rectangle by the two straight lines that contain it, and a square by the straight
+line it is described on, and Euclid never doubts that the names follow the lengths: that the
+rectangle contained by AB, BC is the rectangle contained by BA, BC, or by BC, AB; or that "since
+AC is equal to CE, the square on AC is also equal to the square on CE" (II.9). Nor does he doubt
+that a rectangle may be named from any corner, either way round, and a square the other way round.
+These are those facts, the last proved here of a square given as a parallelogram (I.28 proves
+every square one, `Square.parallelogram`). One more comes only from our zero, which Euclid does
+not have (`Foundations/Magnitudes.lean`): a rectangle with a side that is nothing is nothing.
 
-None of them cites a proposition. That a rectangle drawn in a figure is the rectangle
-contained by its sides needs I.4 and I.34, so it is proved in
-`Elements/BookII/Rectangles.lean`.
+None of them cites a proposition. That a rectangle drawn in a figure is the rectangle contained by its
+sides needs I.4 and I.34, so it is proved in `Elements/BookI/Squares.lean` (`Rectangle.contained`).
 -/
 
 namespace Elements
@@ -131,15 +131,17 @@ theorem sq_self (A : Point) : sq A A = 0 :=
 
 /-! ## Squares -/
 
-/-- The square ABCD, read the other way round from A, is the square ADCB. -/
+/-- The square ABCD, given as a parallelogram, read the other way round from A is the square ADCB. -/
 theorem Square.reverse (h : Square A B C D) (hp : Parallelogram A B C D) :
     Square A D C B := by
-  obtain ⟨h₁, h₂, h₃, hA, hB, hC, hD⟩ := h
+  obtain ⟨⟨h₁, h₂, h₃, hA, hB, hC, hD⟩, hsAB, hsBC, hsCD, hsDA⟩ := Square.iff_figure.mp h
   have hAB : A ≠ B := hp.1.1
   have hBC : B ≠ C := hp.2.1
   have hCD : C ≠ D := hp.1.2.1
   have hDA : D ≠ A := hp.2.2.1
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  apply Square.iff_figure.mpr
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩,
+    hsDA.symm.swap, hsCD.symm.swap, hsBC.symm.swap, hsAB.symm.swap⟩
   · rw [len_symm A D, len_symm D C]; exact h₃.symm
   · rw [len_symm D C, len_symm C B]; exact h₂.symm
   · rw [len_symm C B, len_symm B A]; exact h₁.symm
@@ -148,12 +150,12 @@ theorem Square.reverse (h : Square A B C D) (hp : Parallelogram A B C D) :
   · rw [angle_symm hCD.symm hBC]; exact hC
   · rw [angle_symm hBC.symm hAB]; exact hB
 
-/-- A square that is a parallelogram is a rectangle: it is right-angled (Definition 22).
-A square whose far corners lie on one side of its base is a parallelogram by I.28
-(`Prop28.square`). -/
+/-- A square that is a parallelogram is a rectangle: it is right-angled (Definition I.22).
+Its figure clauses are given by `Square.iff_figure`; I.28 proves it a parallelogram
+without any further hypothesis (`Square.parallelogram`). -/
 theorem Square.rectangle (h : Square A B C D) (hp : Parallelogram A B C D) :
     Rectangle A B C D :=
-  ⟨hp, h.2.2.2⟩
+  ⟨hp, (Square.iff_figure.mp h).1.2.2.2⟩
 
 /-- The four sides of the square ABCD are equal: AD, the side at A other than
 AB, is equal to AB. -/

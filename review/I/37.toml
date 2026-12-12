@@ -5,35 +5,67 @@ note = "\"In the same parallels\" is read as two whole parallel straight lines, 
 fingerprint = "sha256:562b9178b7b445ef"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument, with four steps changed: I.30 locates E and F, the case A = D that his proof does not reach is taken first, an argument over areas measures EBCA by its other diameter, and a reductio proves the equal-halves principle that Euclid assumes (Heath, vol. 1, pp. 224, 332). Under \"Let AD be produced in both directions to E, F; through B let BE be drawn parallel to CA, [I. 31] and through C let CF be drawn parallel to BD. [I. 31]\" the Lean cites I.30 (`Prop30.meet_onRay`), for which Heath gives no reference here, to prove that the parallels BE and CF meet AD produced at E and F (`Between D A E`, `Between A D F`), where Euclid reads those meetings off his figure (vol. 1, p. 332). Under \"Moreover the triangle ABC is half of the parallelogram EBCA\", where Euclid gives I.34 alone (Heath, vol. 1, p. 332), I.35 gives EBCA as measured by its diameter EC, and the Lean measures it by AB before I.34 halves it: `Parallelogram.quadArea_rotate` proves that a parallelogram is one area whichever diameter measures it, the diameters crossing and the four triangles about the crossing making up the parallelogram either way, an argument over areas that Euclid does not make. The statement also lets A and D be one point, the identity case, which Euclid's proof does not reach (Heath, vol. 1, p. 332): then the two triangles are one, and the Lean says so first."
+
+[[route.citation_departures]]
+keys = ["extra:0ee443d65432:Prop30"]
+reason = "The Lean proves by I.30 that the parallels BE and CF meet AD produced at E and F. Euclid reads these meetings off his figure, and Heath gives no reference to I.30 here."
+
+[[passage]]
+at = "I say that the triangle ABC is equal to the triangle DBC"
+kind = "case"
+note = "Euclid's figure has the vertices A and D apart with AD running the same way as BC. The statement also lets A and D coincide (then the two triangles are one) or run opposite to BC (then exchanging A and D restores Euclid's orientation; `AreParallel.cross_or` tells the two orientations apart)."
 
 [[passage]]
 at = "Let AD be produced in both directions to E, F"
-kind = "given"
-note = "Euclid produces AD in both directions. The statement already supplies the whole straight line through A and D, even when the vertices coincide; the following parallels determine E and F on it."
+kind = "helper"
+helper = "Prop30.meet_onRay"
+note = "Postulate 2 produces AD beyond A to E₀ and beyond D to F₀, and `Prop30.meet_onRay` constructs the named points E and F on those produced rays (`Between D A E` and `Between A D F`)."
 
 [[passage]]
 at = "through B let BE be drawn parallel to CA"
 kind = "helper"
-helper = "Prop31.parallelogram"
-note = "Euclid draws BE and CF and reads their meetings E and F with AD from the figure. `Prop31.parallelogram` uses I.31 and `Prop30.meet` (I.30, for which Heath gives no reference here) to find both points on the whole straight line AD and prove that ACBE and DBCF are parallelograms, which Euclid's next sentence asserts without a reason, naming ACBE as EBCA."
+helper = "Prop30.meet_onRay"
+note = "Euclid draws BE and CF by I.31 and reads their meetings E and F on AD produced from the figure. The Lean draws BE and CF with `Prop31.line` and constructs E and F on the Postulate 2 rays using `Prop30.meet_onRay` (I.30, for which Heath gives no reference here)."
+
+[[passage]]
+at = "Then each of the figures EBCA, DBCF is a parallelogram"
+kind = "helper"
+helper = "Parallelogram.of_lines"
+note = "Euclid calls EBCA and DBCF parallelograms, their opposite sides being parallel. The Lean forms them here with `Parallelogram.of_lines`, from the parallels BE and CA, CF and BD, drawn by I.31, and the given parallels AD and BC."
+
+[[passage]]
+at = "Moreover the triangle ABC is half of the parallelogram EBCA"
+kind = "different"
+helper = "Parallelogram.quadArea_rotate"
+note = "I.35 gave the parallelogram EBCA as measured by its diameter EC, and Euclid halves it by the other diameter, AB, giving I.34 alone. The Lean supplies an argument over areas that he does not make: `Parallelogram.quadArea_rotate` proves that a parallelogram is one area whichever diameter measures it, the diameters crossing and the four triangles about the crossing making up the parallelogram either way, and I.34 (`Prop34.bisect`) then halves EBCA by AB."
 
 [[passage]]
 at = "But the halves of equal things are equal to one another"
-kind = "helper"
+kind = "different"
 helper = "Magnitude.eq_of_add_self_eq"
-note = "Euclid infers that the triangles are equal because they are halves of equal parallelograms; the bracketed sentence states the principle this inference needs, but Heath reports that J. L. Heiberg judges its words interpolated. `Magnitude.eq_of_add_self_eq` proves the step from the order of magnitudes: if one half were less, its double would be less too."
+note = "Heath prints \"[But the halves of equal things are equal to one another.]\" (vol. 1, p. 332); on the halves axiom he notes that \"a little argument would be necessary in addition to the reference to *Common Notion* 2\", and says Euclid \"would have assumed it as equally obvious\" (vol. 1, p. 224). The Lean supplies a reductio where Euclid assumes the principle: `Magnitude.eq_of_add_self_eq` splits the halves by trichotomy and rules out either strict inequality because doubling preserves it."
 
 [figure]
 case = "the vertices A and D apart"
 
 [review]
 stage = "full"
-commit = "387a590f"
-reviewer = "Claude Opus 5.5, independent reader"
-lean = "sha256:d59da7f6e4de693e"
-run = "card 220, cross-family sign-off: proof combines the Claude first mate's scratch T37 (54a08e61), whose area argument remains, OpenAI Codex's voyage proof at 74c1dcca, and Claude's construction rewrite at ab0c30c5; Claude-authored portions read by GPT-6 Astra (Codex) at b62518e5, final proof read by Claude Opus 5.5; ship XS, reader XS-r-I37-I39, independent re-read at 78fb461d; read-through 02 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), independent re-read at 387a590f (reader RT-c2)"
-text = "sha256:43ecdd04ba01d4aa"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:f17d2bc5993fe10a"
+gate = "claude 95 CLEAR (cut at 6b955ead); astra 96 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:f17d2bc5993fe10a"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 95 CLEAR; astra 96 CLEAR."
+text = "sha256:dba71ba3c08649a8"
+lemmas = "sha256:3be2bd0fe6003395"
+unread = []
+page = "sha256:8a37be0b30f6de84"
+verdict = "sha256:065d1a6d46041f5b"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

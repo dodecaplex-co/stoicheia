@@ -1,56 +1,73 @@
 # review/I/39.toml
-# `Prop39` keeps `hAD : A ≠ D`, since Euclid's "let AD be joined" needs two points.
-# Equal triangles on one base and one side may have one vertex, and then ABC and DBC are
-# one triangle: `Prop39.general` (card #548) takes that case as well, with the parallel
-# through the vertex by I.31. The scope is full by the two theorems together, and rests on
-# no reading of "equal triangles" as two triangles.
 [statement]
 scope = "full"
-note = "`Prop39` is stated for two distinct vertices, as Euclid's \"let AD be joined\" needs, and `Prop39.general` with the vertices allowed to be one point."
-companions = ["I.39 general"]
-fingerprint = "sha256:9e6bc4539140c12d"
+note = "`Prop39` allows one vertex or two; `Prop39.special` names AD when the vertices are distinct."
+companions = ["I.39 special"]
+fingerprint = "sha256:e1931d36ec7aab78"
 
 [route]
-kind = "euclid"
-note = "Euclid's reductio: supposing AD not parallel to BC makes the parallel through A meet BD away from D. I.37 and Common Notion 1 give equal areas, contradicted by a strict area comparison in either order on the ray from B through D. `Prop39.general` cites `Prop39` when the two vertices are two points, and I.31 when they are one."
+kind = "modified"
+note = "Euclid's argument, with two steps changed: where A and D coincide, a case the statement allows and his proof does not reach, I.31 draws the parallel through A; and when they are distinct, in his reductio, I.30 finds E where Euclid reads the meeting off his figure. Under \"And [For] let AD be joined;\" the statement, kept as it stands, does not ask that A and D be distinct; where they coincide there is no AD to join by Postulate 1, so the Lean takes the two cases and, where they coincide, cites I.31 (`Prop31.line`) to draw the parallel through A (Euclid's setting-out takes A and D distinct; `Prop39.special` restates his figure). Under \"For, if not, let AE be drawn through the point A parallel to the straight line BC, [I. 31] and let EC be joined.\" the Lean cites I.30 (`Prop30.meet_onRay`), for which Heath gives no reference here, to prove that the parallel K (Euclid's AE) meets the ray BD at E, where Euclid reads the meeting off his figure; the supposition that AD is not parallel to BC excludes E = D, and I.37 and Common Notion 1 then give the contradiction of areas in either order on the ray BD."
+
+[[route.citation_departures]]
+keys = ["extra:d8871a94b63e:Prop31"]
+reason = "The statement does not ask that A and D be distinct. Where they coincide there is no AD to join, and the Lean draws the parallel through A by I.31; Euclid takes the two points distinct. The statement is kept as it stands."
+
+[[route.citation_departures]]
+keys = ["extra:1ae2355b08da:Prop30"]
+reason = "The Lean proves by I.30 that the parallel AE drawn through A meets BD at E, so that EC can be joined. Euclid reads the meeting off his figure, and Heath gives no reference to I.30 here."
 
 [[passage]]
-at = "I say that they are also in the same parallels"
+at = "[I say that they are also in the same parallels.]"
 kind = "given"
-note = "The statement gives the goal, AD parallel to BC. The distinct vertices A and D name AD; its parallelism remains to be proved, so nothing is drawn here."
+note = "The sentence announces the goal, which the statement gives and the proof below proves, so no Lean is needed beneath it. The goal is a parallel containing both vertices; when they differ, it is the joined straight line AD."
+
+[[passage]]
+at = "And [For] let AD be joined"
+kind = "case"
+note = "If A and D coincide, I.31 draws their common parallel. Otherwise Postulate 1 joins AD, whose parallelism is proved below."
 
 [[passage]]
 at = "and let EC be joined"
 kind = "helper"
-helper = "Prop30.meet"
-note = "Euclid takes E where the parallel through A meets BD. The Lean proves that this meeting exists by I.30 (`Prop30.meet`); EC is named by its ends, as a side of the triangle EBC, so the Lean draws nothing for the join and does not call Postulate 1 for it. The join is drawn in the text and is not needed by the formal proof."
+helper = "Prop30.meet_onRay"
+note = "I.30 finds E on the ray BD and on the parallel through A (`Prop30.meet_onRay`). Postulate 1 joins EC; line uniqueness gives the triangle EBC."
 
 [[passage]]
 at = "But ABC is equal to DBC"
 kind = "case"
-note = "The same-side hypothesis puts E on the ray from B through D, and the contrary supposition excludes E = D. If E is between B and D, EBC is less than DBC; if E is beyond D, DBC is less than EBC, so either order contradicts their equal areas."
+note = "If E is short of D, EBC is less; beyond D, DBC is less. The same side excludes the opposite ray, and the supposition excludes E = D."
 
 [[passage]]
 at = "Therefore AE is not parallel to BC"
 kind = "grouped"
-note = "The preceding strict-area contradiction rules out the proposed parallel meeting BD away from D."
+note = "The strict-area contradiction excludes the proposed parallel meeting BD away from D."
 
 [[passage]]
 at = "Similarly we can prove that neither is any other straight line except AD"
 kind = "grouped"
-note = "The same contradiction excludes any proposed parallel through A meeting BD away from D, discharging the supposition that AD is not parallel to BC. The final step returns this conclusion."
+note = "The same reductio excludes every parallel through A missing D, so AD is the required parallel."
 
 [figure]
-case = "E on BD between B and D, as in Heath's figure"
-note = "AE is drawn level, as the proof supposes; Heath draws AD level. Like Heath's, this figure draws Euclid's impossible supposition: AE parallel to BC with E strictly between B and D, while the triangles ABC and DBC are assumed equal in area. Their drawn areas are unequal."
+case = "distinct vertices, with E between B and D, as in Heath's figure"
+note = "As in Heath's figure, AD is drawn level with BC, so that the triangles ABC and DBC are equal, as supposed, and the supposed parallel AE slants to E on BD, short of D: the proof shows it is not parallel."
 
 [review]
 stage = "full"
-commit = "439015446"
-reviewer = "Claude Opus 5.5, independent reader"
-run = "card 220, cross-family sign-off: original proof by OpenAI Codex at 9c52ab48, begun from the Claude first mate's scratch T39 (54a08e61) and keeping some of its lines; closing reductio rewritten at 2a80d18a, whose proof author's family is unrecorded; current proof read by GPT-6 Astra (Codex) at 3ddb107d and Claude Opus 5.5; ship XS, reader XS-r-I37-I39, independent re-read at 78fb461d; issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r3; read-through 03 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), independent re-read at ece9c2d71 (reader RT-s2x); card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482c, at f9d627547; card #482, the coordinator's ruling on joins (28 October 2026): read in full by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), reader G2-r482k, at a6253fb01; card #548, ship BI: the companion Prop39.general, read in full by Claude Opus 5.5, reader BI-r548 at 439015446"
-lean = "sha256:26d74a9181aa277d"
-text = "sha256:0e4b6949d7005bc8"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:10558bf8501b5247"
+gate = "claude 98 CLEAR (cut at 6b955ead); astra 98 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 98 CLEAR; astra 98 CLEAR."
+lean = "sha256:10558bf8501b5247"
+text = "sha256:f1f66b0377844bc7"
+page = "sha256:d18ea2f17269f06e"
+lemmas = "sha256:ac343bc7b042fbfb"
+unread = []
+verdict = "sha256:76a53ffdc7499698"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

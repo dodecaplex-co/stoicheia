@@ -31,7 +31,7 @@ noncomputable def triCell (t : Point × Point × Point) : Cell :=
   if h : Triangle t.1 t.2.1 t.2.2 then some (Classical.choose (triangle_cell h)) else none
 
 /-- The cell of a triangle has the triangle's corners, region and area. -/
-theorem triCell_eq {t : Point × Point × Point} (h : Triangle t.1 t.2.1 t.2.2) :
+theorem tri_cell_eq {t : Point × Point × Point} (h : Triangle t.1 t.2.1 t.2.2) :
     ∃ P : ConvexCell, triCell t = some P ∧ P.corners = [t.1, t.2.1, t.2.2] ∧
       (∀ X : Point, P.Region X ↔ OnOrInsideTriangle X t.1 t.2.1 t.2.2) ∧
       P.area = △ t.1 t.2.1 t.2.2 := by
@@ -52,10 +52,10 @@ theorem core_inside {P : ConvexCell} {A B C X : Point} (hc : P.corners = [A, B, 
     side (A, B) (by simp) C (by simp) h.ne₁₃.symm h.ne₂₃.symm⟩
 
 /-- A point inside the cell of a triangle is inside the triangle. -/
-theorem triCell_core (t : Point × Point × Point) {X : Point} (hX : CellCore (triCell t) X) :
+theorem tri_cell_core (t : Point × Point × Point) {X : Point} (hX : CellCore (triCell t) X) :
     InsideTriangle X t.1 t.2.1 t.2.2 := by
   by_cases h : Triangle t.1 t.2.1 t.2.2
-  · obtain ⟨P, hP, hc, -, -⟩ := triCell_eq h
+  · obtain ⟨P, hP, hc, -, -⟩ := tri_cell_eq h
     rw [hP] at hX
     exact core_inside hc h hX
   · unfold triCell at hX
@@ -63,9 +63,9 @@ theorem triCell_core (t : Point × Point × Point) {X : Point} (hX : CellCore (t
     exact hX.elim
 
 /-- The region of the cell of a triangle is the triangle, within or on it. -/
-theorem triCell_region {t : Point × Point × Point} (h : Triangle t.1 t.2.1 t.2.2) (X : Point) :
+theorem tri_cell_region {t : Point × Point × Point} (h : Triangle t.1 t.2.1 t.2.2) (X : Point) :
     CellRegion (triCell t) X ↔ OnOrInsideTriangle X t.1 t.2.1 t.2.2 := by
-  obtain ⟨P, hP, -, hr, -⟩ := triCell_eq h
+  obtain ⟨P, hP, -, hr, -⟩ := tri_cell_eq h
   rw [hP]
   exact hr X
 
@@ -134,10 +134,10 @@ theorem present_region (l : List Cell) (X : Point) :
     | none => exact hX.elim
     | some P => exact ⟨P, List.mem_filterMap.mpr ⟨some P, hc, rfl⟩, hX⟩
 
-/-- **A row tiles its cell** (brief 0013, section 8, "Content", step 5). A cell P lies within
-a list of triangles, which lie apart; to each triangle t belongs a cell or nothing `f t`,
-inside it, whose region is, off finitely many straight lines, the part of P within or on it.
-Then the cells `f t` tile P, and their areas make up its area (`convex_tiles_area`). -/
+/-- **A row's areas make up its cell's area** (brief 0013, section 8, "Content", step 5). A cell
+P lies within a list of triangles, which lie apart; to each triangle t belongs a cell or nothing
+`f t`, inside it, whose region is, off finitely many straight lines, the part of P within or on
+it. Then their areas make up the area of P, for the cells `f t` tile P (`convex_tiles_area`). -/
 theorem row_area (P : ConvexCell) (ts : List (Point × Point × Point))
     (hap : ts.Pairwise fun s s' => ∀ Y : Point,
       InsideTriangle Y s.1 s.2.1 s.2.2 → ¬ InsideTriangle Y s'.1 s'.2.1 s'.2.2)

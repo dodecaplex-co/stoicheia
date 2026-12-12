@@ -7,17 +7,17 @@ import Elements.Figure.Lists
 
 Helper lemmas, in the namespace `CoverFacts`, for `outline_cell_constant` and
 `outline_cells_cover`, in `Arrangements.lean` (brief 0013, section 8, "The arrangement and
-general division"; D9). The diagonal route, the extraction of an outline and the fan's
-bridge beside I.45 use them too. Nothing in Book Zero cites a proposition of the *Elements*.
+general division"; D9). The extraction of an outline and the fan's bridge beside I.45 use
+them too. Nothing in Book Zero cites a proposition of the *Elements*.
 
 * **Along a finite straight line that meets no side** (`inside_of_segment`). If a finite
   straight line XZ meets no side of a simple loop, and its straight line passes through no
   corner, then X is inside the loop exactly when Z is: a good ray from Z through X, and its
   continuation from X, cross the same sides.
-* **Across one side** (`inside_flip`). If the finite straight line meets the loop's boundary
-  only at one point strictly within one side, the two ends disagree. Produce it beyond one end
-  to Q: the good ray through Q from the end farther from Q crosses that side and every side
-  the ray from the nearer end crosses, and no other.
+* **Across one side** (`inside_flip`). If the finite straight line meets the loop's boundary only at one
+  point, strictly between its ends and strictly within one side, and its straight line passes through no
+  corner, the two ends disagree. Produce it beyond one end to Q: the good ray through Q from the end
+  farther from Q crosses that side and every side the ray from the nearer end crosses, and no other.
 * **A point of the boundary has filled points near it** (`boundary_filled`). Slide along a
   side from the point to a point M strictly within it, near the point and at no corner of any
   contour; there M is on that side alone, for two sides of one contour meet only at corners
@@ -70,16 +70,16 @@ theorem crosses_shift {Y₁ Y₂ Q : Point} {t : Point × Point} (h : Between Y�
     refine ⟨U, ⟨ne_of_between_ends h, hU1, ⟨ℓ, h1, hQ, hUℓ⟩, fun hb => ?_⟩, hUt⟩
     exact hU.2.2.2 (between_symm (between_of_between_left (between_symm hb) (between_symm h)))
 
-/-- **Crossing one side on the way.** With M between Y₁ and Y₂, and Y₂ between Y₁ and Q, a
-side through M whose end a is off the straight line is crossed by the ray from Y₁ through Q,
-and not by the ray from Y₂, which meets that side's straight line only behind its start. -/
-theorem crosses_once {Y₁ M Y₂ Q a b : Point} {ℓ : Line} (h : Between Y₁ Y₂ Q)
-    (hM : Between Y₁ M Y₂) (h1 : OnLine Y₁ ℓ) (hQ : OnLine Q ℓ) (ha : ¬ OnLine a ℓ)
-    (hab : Between a M b) :
-    RayCrosses Y₁ Q (a, b) ∧ ¬ RayCrosses Y₂ Q (a, b) := by
+/-- **Crossing one side on the way.** With M between Y₁ and Y₂, and Y₂ between Y₁ and Q, a side
+A'B with M between A' and B, and A' off the straight line, is crossed by the ray from Y₁ through
+Q, and not by the ray from Y₂, which meets that side's straight line only behind its start. -/
+theorem crosses_once {Y₁ M Y₂ Q A' B : Point} {L' : Line} (h : Between Y₁ Y₂ Q)
+    (hM : Between Y₁ M Y₂) (h1 : OnLine Y₁ L') (hQ : OnLine Q L') (ha : ¬ OnLine A' L')
+    (hab : Between A' M B) :
+    RayCrosses Y₁ Q (A', B) ∧ ¬ RayCrosses Y₂ Q (A', B) := by
   have hMQ : Between Y₁ M Q := between_of_between_left h hM
-  have hMℓ : OnLine M ℓ := on_line_of_between_ends hMQ h1 hQ
-  have h2 : OnLine Y₂ ℓ := on_line_of_between_ends h h1 hQ
+  have hMℓ : OnLine M L' := on_line_of_between_ends hMQ h1 hQ
+  have h2 : OnLine Y₂ L' := on_line_of_between_ends h h1 hQ
   refine ⟨⟨M, OnRay.of_between hMQ, hab⟩, fun hc => ?_⟩
   exact ((Parity.crosses_at h2 hQ ha hab hMℓ).mp hc).2.2.2 (between_inner hM h)
 
@@ -93,15 +93,15 @@ theorem count_congr {ps : List Point} {X Y Q : Point}
   congr 1
   exact List.filter_congr fun t ht => decide_eq_decide.mpr (h t ht)
 
-/-- One side crossed by the first ray and not the second, and the others crossed alike: the
-first count is one more. -/
+/-- For a loop of distinct corners: one side crossed by the first ray and not the second, and
+the others crossed alike: the first count is one more. -/
 theorem count_succ {ps : List Point} (hnd : ps.Nodup) {X Y Q : Point} {s : Point × Point}
     (hs : s ∈ sides ps) (hX : RayCrosses X Q s) (hY : ¬ RayCrosses Y Q s)
     (h : ∀ t ∈ sides ps, t ≠ s → (RayCrosses X Q t ↔ RayCrosses Y Q t)) :
     crossingCount ps X Q = crossingCount ps Y Q + 1 := by
   unfold crossingCount
   rw [← List.countP_eq_length_filter, ← List.countP_eq_length_filter]
-  exact countP_succ _ _ (sides ps) s (LoopFacts.sides_nodup hnd) hs (by simpa using hX)
+  exact count_p_succ _ _ (sides ps) s (LoopFacts.sides_nodup hnd) hs (by simpa using hX)
     (by simpa using hY) fun t ht hts => decide_eq_decide.mpr (h t ht hts)
 
 /-! ## One loop along a finite straight line -/
@@ -110,13 +110,13 @@ theorem count_succ {ps : List Point} (hnd : ps.Nodup) {X Y Q : Point} {s : Point
 meets no side of a simple loop, ends included, and its straight line passes through no corner,
 then X is inside the loop exactly when Z is. Produce ZX beyond X to Q: the good rays from Z
 and from X through Q cross the same sides. -/
-theorem inside_of_segment {ps : List Point} (h : SimpleLoop ps) {X Z : Point} {ℓ : Line}
-    (hXZ : X ≠ Z) (hXℓ : OnLine X ℓ) (hZℓ : OnLine Z ℓ) (hoff : ∀ V ∈ ps, ¬ OnLine V ℓ)
+theorem inside_of_segment {ps : List Point} (h : SimpleLoop ps) {X Z : Point} {L' : Line}
+    (hXZ : X ≠ Z) (hXℓ : OnLine X L') (hZℓ : OnLine Z L') (hoff : ∀ V ∈ ps, ¬ OnLine V L')
     (hX : ¬ LoopBoundary ps X) (hZ : ¬ LoopBoundary ps Z)
     (hseg : ∀ U : Point, Between X U Z → ¬ LoopBoundary ps U) :
     LoopInside ps X ↔ LoopInside ps Z := by
   obtain ⟨Q, hZXQ⟩ := produce hXZ.symm
-  have hQℓ : OnLine Q ℓ := on_line_of_between hZXQ hZℓ hXℓ
+  have hQℓ : OnLine Q L' := on_line_of_between hZXQ hZℓ hXℓ
   have hgZ : GoodRay ps Z Q := OutlineFacts.good_of_line (ne_of_between_ends hZXQ) hZℓ hQℓ hoff
   have hgX : GoodRay ps X Q :=
     OutlineFacts.good_of_line (ne_of_between (between_symm hZXQ)).symm hXℓ hQℓ hoff
@@ -129,22 +129,22 @@ theorem inside_of_segment {ps : List Point} (h : SimpleLoop ps) {X Z : Point} {�
     · rw [e] at hUt
       exact hX ⟨t, ht, Or.inr (Or.inr hUt)⟩
     · exact hseg U (between_symm hU) ⟨t, ht, Or.inr (Or.inr hUt)⟩
-  rw [loop_inside_iff h hX hgX, loop_inside_iff h hZ hgZ, hc]
+  rw [OutlineFacts.inside_iff h hX hgX, OutlineFacts.inside_iff h hZ hgZ, hc]
 
 /-- **Across one side.** If the finite straight line Y₁Y₂ meets the boundary of a simple loop
-only at a point M strictly within the side s, and its straight line passes through no corner,
-then exactly one of Y₁ and Y₂ is inside the loop. Produce Y₁Y₂ beyond Y₂ to Q: the good ray
-from Y₁ through Q crosses s and every side the ray from Y₂ crosses, and no other. -/
+only at a point M between Y₁ and Y₂ and strictly within the side s, and its straight line passes
+through no corner, then exactly one of Y₁ and Y₂ is inside the loop. Produce Y₁Y₂ beyond Y₂ to Q:
+the good ray from Y₁ through Q crosses s and every side the ray from Y₂ crosses, and no other. -/
 theorem inside_flip {ps : List Point} (h : SimpleLoop ps) {s : Point × Point}
-    (hs : s ∈ sides ps) {Y₁ M Y₂ : Point} {ℓ : Line} (hM : Between Y₁ M Y₂)
-    (hMs : Between s.1 M s.2) (h1 : OnLine Y₁ ℓ) (h2 : OnLine Y₂ ℓ)
-    (hoff : ∀ V ∈ ps, ¬ OnLine V ℓ)
+    (hs : s ∈ sides ps) {Y₁ M Y₂ : Point} {L' : Line} (hM : Between Y₁ M Y₂)
+    (hMs : Between s.1 M s.2) (h1 : OnLine Y₁ L') (h2 : OnLine Y₂ L')
+    (hoff : ∀ V ∈ ps, ¬ OnLine V L')
     (hseg : ∀ U : Point, OnFiniteLine U Y₁ Y₂ → ∀ t ∈ sides ps,
       OnFiniteLine U t.1 t.2 → U = M ∧ t = s) :
     LoopInside ps Y₁ ↔ ¬ LoopInside ps Y₂ := by
   have hY12 : Y₁ ≠ Y₂ := ne_of_between_ends hM
   obtain ⟨Q, hQ⟩ := produce hY12
-  have hQℓ : OnLine Q ℓ := on_line_of_between hQ h1 h2
+  have hQℓ : OnLine Q L' := on_line_of_between hQ h1 h2
   have hb1 : ¬ LoopBoundary ps Y₁ := fun ⟨t, ht, hY⟩ =>
     ne_of_between hM (hseg Y₁ (Or.inl rfl) t ht hY).1
   have hb2 : ¬ LoopBoundary ps Y₂ := fun ⟨t, ht, hY⟩ =>
@@ -152,7 +152,7 @@ theorem inside_flip {ps : List Point} (h : SimpleLoop ps) {s : Point × Point}
   have hg1 : GoodRay ps Y₁ Q := OutlineFacts.good_of_line (ne_of_between_ends hQ) h1 hQℓ hoff
   have hg2 : GoodRay ps Y₂ Q :=
     OutlineFacts.good_of_line (ne_of_between (between_symm hQ)).symm h2 hQℓ hoff
-  obtain ⟨c1, c2⟩ := crosses_once (b := s.2) hQ hM h1 hQℓ
+  obtain ⟨c1, c2⟩ := crosses_once (B := s.2) hQ hM h1 hQℓ
     (hoff _ (LoopFacts.side_mem hs).1) hMs
   have hc : crossingCount ps Y₁ Q = crossingCount ps Y₂ Q + 1 := by
     refine count_succ h.2.1 hs c1 c2 fun t ht hts => crosses_shift hQ ?_
@@ -162,7 +162,7 @@ theorem inside_flip {ps : List Point} (h : SimpleLoop ps) {s : Point × Point}
       · exact Or.inr (Or.inl e)
       · exact Or.inr (Or.inr hU)
     exact hts (hseg U hU' t ht (Or.inr (Or.inr hUt))).2
-  rw [loop_inside_iff h hb1 hg1, loop_inside_iff h hb2 hg2, hc]
+  rw [OutlineFacts.inside_iff h hb1 hg1, OutlineFacts.inside_iff h hb2 hg2, hc]
   generalize crossingCount ps Y₂ Q = n
   constructor
   · intro h₁ h₂
@@ -187,7 +187,7 @@ theorem depth_flip (F : Outline) {pre post : List (List Point)} {ps : List Point
     F.depth X % 2 = 1 ∨ F.depth Y % 2 = 1 := by
   unfold Outline.depth
   rw [hF, ← List.countP_eq_length_filter, ← List.countP_eq_length_filter]
-  refine countP_flip pre post ps _ _ (fun qs hqs => decide_eq_decide.mpr (h qs hqs)) ?_
+  refine count_p_flip pre post ps _ _ (fun qs hqs => decide_eq_decide.mpr (h qs hqs)) ?_
   simp only [decide_eq_true_eq, decide_eq_false_iff_not]
   exact hps
 
@@ -209,18 +209,19 @@ theorem mem_corners {F : Outline} {ps : List Point} (hps : ps ∈ F.loops) {V : 
 theorem not_corner {F : Outline} {X : Point} (hX : ¬ F.Boundary X) : X ∉ F.corners := by
   intro hm
   obtain ⟨ps, hps, hV⟩ := List.mem_flatten.mp hm
-  obtain ⟨E, hE⟩ := outgoing_side hV
-  exact hX ⟨ps, hps, (X, E), hE, Or.inl rfl⟩
+  exact hX ⟨ps, hps, OutlineFacts.vertex_boundary hV⟩
 
 /-- A straight line through X and a point off all the joining lines passes through none of
 the points, when X is none of them. -/
 theorem joins_off {X Z : Point} {vs : List Point}
-    (hZ : Avoid (vs.map fun V => Classical.choose (collinear_of_two X V)) Z) (hX : X ∉ vs)
-    {ℓ : Line} (hXℓ : OnLine X ℓ) (hZℓ : OnLine Z ℓ) : ∀ V ∈ vs, ¬ OnLine V ℓ := by
+    (hZ : Avoid (vs.map fun V => Classical.choose
+      (p := fun X' : Line => OnLine X X' ∧ OnLine V X') (collinear_of_two X V)) Z)
+    (hX : X ∉ vs)
+    {L' : Line} (hXℓ : OnLine X L') (hZℓ : OnLine Z L') : ∀ V ∈ vs, ¬ OnLine V L' := by
   intro V hV hVℓ
   have hspec := Classical.choose_spec (collinear_of_two X V)
   have hXV : X ≠ V := fun e => hX (e ▸ hV)
-  have he : ℓ = Classical.choose (collinear_of_two X V) :=
+  have he : L' = Classical.choose (collinear_of_two X V) :=
     line_unique hXV hXℓ hVℓ hspec.1 hspec.2
   exact hZ _ (List.mem_map_of_mem hV) (he ▸ hZℓ)
 
@@ -263,54 +264,48 @@ theorem core_off {Q : ConvexCell} {ls : List Line}
     (hX : Q.Core X) : ∀ L ∈ ls, ¬ OnLine X L :=
   fun L hL => not_on_line_of_same_side (hQ L hL X X hX hX)
 
-/-- **Within one cell, along a straight line through no corner.** Two points of a cell's
-inside, whose straight line passes through no corner, are inside the same contours: the
-finite straight line between them meets no side line. -/
-theorem core_segment (F : Outline) {ls : List Line}
-    (hs : ∀ ps ∈ F.loops, ∀ s ∈ sides ps, ∃ L ∈ ls, OnLine s.1 L ∧ OnLine s.2 L)
-    {Q : ConvexCell} (hQ : ∀ L ∈ ls, ∀ X Y : Point, Q.Core X → Q.Core Y → SameSide X Y L)
-    {X Z : Point} (hX : Q.Core X) (hZ : Q.Core Z) (hXZ : X ≠ Z) {ℓ : Line}
-    (hXℓ : OnLine X ℓ) (hZℓ : OnLine Z ℓ) (hoff : ∀ V ∈ F.corners, ¬ OnLine V ℓ) :
-    ∀ ps ∈ F.loops, LoopInside ps X ↔ LoopInside ps Z := by
-  intro ps hps
-  refine inside_of_segment (F.simple ps hps) hXZ hXℓ hZℓ
-    (fun V hV => hoff V (mem_corners hps hV))
-    (fun hb => off_boundary hs (core_off hQ hX) ⟨ps, hps, hb⟩)
-    (fun hb => off_boundary hs (core_off hQ hZ) ⟨ps, hps, hb⟩) ?_
-  rintro U hU ⟨t, ht, hUt⟩
-  obtain ⟨L, hL, h1, h2⟩ := hs ps hps t ht
-  exact pasch3 hU (LoopFacts.onFiniteLine_onLine hUt h1 h2) (hQ L hL X Z hX hZ)
+/-- **One loop-inside status across a closed cell whose open core misses the loop.**
+If every point of a convex cell's open core is off a simple loop's boundary, then any two
+points of the cell's closed region off that boundary are inside the loop together: join
+each to a point of the cell's core off the straight lines from either point to the corners,
+so neither finite straight line meets the boundary (`inside_of_segment`). -/
+theorem cell_loop_constant {ps : List Point} (hs : SimpleLoop ps) {Q : ConvexCell}
+    (hoff : ∀ M : Point, Q.Core M → ¬ LoopBoundary ps M)
+    {X Y : Point} (hX : Q.Region X) (hY : Q.Region Y)
+    (hXb : ¬ LoopBoundary ps X) (hYb : ¬ LoopBoundary ps Y) :
+    LoopInside ps X ↔ LoopInside ps Y := by
+  obtain ⟨KX, hKX⟩ := exists_line_through X
+  obtain ⟨KY, hKY⟩ := exists_line_through Y
+  obtain ⟨Z, hZa, hZ⟩ := CellFacts.core_point_avoiding Q.convex
+    (KX :: KY :: ((ps.map fun V => Classical.choose (collinear_of_two X V)) ++
+      ps.map fun V => Classical.choose (collinear_of_two Y V)))
+  have hZQ : Q.Core Z := hZ
+  have step {P : Point} {KP : Line} (hP : Q.Region P) (hPb : ¬ LoopBoundary ps P)
+      (hPK : OnLine P KP) (hZK : ¬ OnLine Z KP)
+      (hja : Avoid (ps.map fun V => Classical.choose (collinear_of_two P V)) Z) :
+      LoopInside ps P ↔ LoopInside ps Z := by
+    have hPZ : P ≠ Z := fun e => hZK (e ▸ hPK)
+    obtain ⟨ℓ, hPℓ, hZℓ⟩ := Postulate1 P Z hPZ
+    exact inside_of_segment hs hPZ hPℓ hZℓ
+      (joins_off hja (fun hV => hPb (OutlineFacts.vertex_boundary hV)) hPℓ hZℓ)
+      hPb (hoff Z hZQ) fun U hU => hoff U (ConvexCell.core_between hP hZQ hU)
+  exact (step hX hXb hKX (hZa KX List.mem_cons_self) (fun L hL =>
+      hZa L (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_append_left _ hL))))).trans
+    (step hY hYb hKY (hZa KY (List.mem_cons_of_mem _ List.mem_cons_self)) (fun L hL =>
+      hZa L (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_append_right _ hL))))).symm
 
 /-- **Inside one open cell the depth's parity is constant.** Join each of the two points to a
 third point of the cell's inside, off the straight lines from either point to the corners. -/
 theorem cell_constant (F : Outline) {ls : List Line}
     (hs : ∀ ps ∈ F.loops, ∀ s ∈ sides ps, ∃ L ∈ ls, OnLine s.1 L ∧ OnLine s.2 L)
     {Q : ConvexCell} (hQ : ∀ L ∈ ls, ∀ X Y : Point, Q.Core X → Q.Core Y → SameSide X Y L)
-    {X Y : Point} (hX : Q.Core X) (hY : Q.Core Y) : F.Inside X ↔ F.Inside Y := by
-  have hXb := off_boundary hs (core_off hQ hX)
-  have hYb := off_boundary hs (core_off hQ hY)
-  obtain ⟨KX, hKX⟩ := exists_line_through X
-  obtain ⟨KY, hKY⟩ := exists_line_through Y
-  obtain ⟨Z, hZa, hZ⟩ := CellFacts.core_point_avoiding Q.convex
-    (KX :: KY :: ((F.corners.map fun V => Classical.choose (collinear_of_two X V)) ++
-      F.corners.map fun V => Classical.choose (collinear_of_two Y V)))
-  have hZQ : Q.Core Z := hZ
-  have hXZ : X ≠ Z := fun e => hZa KX List.mem_cons_self (e ▸ hKX)
-  have hYZ : Y ≠ Z := fun e =>
-    hZa KY (List.mem_cons_of_mem _ List.mem_cons_self) (e ▸ hKY)
-  have hjX : Avoid (F.corners.map fun V => Classical.choose (collinear_of_two X V)) Z :=
-    fun L hL =>
-    hZa L (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_append_left _ hL)))
-  have hjY : Avoid (F.corners.map fun V => Classical.choose (collinear_of_two Y V)) Z :=
-    fun L hL =>
-    hZa L (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_append_right _ hL)))
-  obtain ⟨ℓ, hXℓ, hZℓ⟩ := Postulate1 X Z hXZ
-  obtain ⟨m, hYm, hZm⟩ := Postulate1 Y Z hYZ
-  have eX := core_segment F hs hQ hX hZQ hXZ hXℓ hZℓ
-    (joins_off hjX (not_corner hXb) hXℓ hZℓ)
-  have eY := core_segment F hs hQ hY hZQ hYZ hYm hZm
-    (joins_off hjY (not_corner hYb) hYm hZm)
-  exact inside_congr F hXb hYb fun ps hps => (eX ps hps).trans (eY ps hps).symm
+    {X Y : Point} (hX : Q.Core X) (hY : Q.Core Y) : F.Inside X ↔ F.Inside Y :=
+  inside_congr F (off_boundary hs (core_off hQ hX)) (off_boundary hs (core_off hQ hY))
+    fun ps hps => cell_loop_constant (F.simple ps hps)
+      (fun _ hM hb => off_boundary hs (core_off hQ hM) ⟨ps, hps, hb⟩)
+      (Tiling.core_region hX) (Tiling.core_region hY)
+      (fun hb => off_boundary hs (core_off hQ hX) ⟨ps, hps, hb⟩)
+      (fun hb => off_boundary hs (core_off hQ hY) ⟨ps, hps, hb⟩)
 
 /-! ## A cell's closed region and its inside -/
 
@@ -409,18 +404,18 @@ theorem clear_of_cells (X : Point) : ∀ qs : List ConvexCell, ∃ hs : List (Po
 /-! ## Filled points near the boundary -/
 
 /-- **A point strictly within a side, near a point of it.** Given conditions that hold at a
-point X of the finite straight line ab, some point strictly between a and b satisfies them
+point X of the finite straight line A'B, some point strictly between A' and B satisfies them
 too, and is none of finitely many given points. -/
-theorem side_point {a b X : Point} (hab : a ≠ b) (hX : OnFiniteLine X a b)
+theorem side_point {A' B X : Point} (hab : A' ≠ B) (hX : OnFiniteLine X A' B)
     (hs : List (Point × Line)) (hXs : ∀ p ∈ hs, SameSide X p.1 p.2) (vs : List Point) :
-    ∃ M : Point, Between a M b ∧ M ∉ vs ∧ ∀ p ∈ hs, SameSide M p.1 p.2 := by
-  obtain ⟨E, hXE, hE⟩ : ∃ E : Point, X ≠ E ∧ ∀ M : Point, Between X M E → Between a M b := by
+    ∃ M : Point, Between A' M B ∧ M ∉ vs ∧ ∀ p ∈ hs, SameSide M p.1 p.2 := by
+  obtain ⟨E, hXE, hE⟩ : ∃ E : Point, X ≠ E ∧ ∀ M : Point, Between X M E → Between A' M B := by
     rcases hX with e | e | hb
     · rw [e]
-      exact ⟨b, hab, fun M hM => hM⟩
+      exact ⟨B, hab, fun M hM => hM⟩
     · rw [e]
-      exact ⟨a, hab.symm, fun M hM => between_symm hM⟩
-    · exact ⟨b, (ne_of_between (between_symm hb)).symm, fun M hM =>
+      exact ⟨A', hab.symm, fun M hM => between_symm hM⟩
+    · exact ⟨B, (ne_of_between (between_symm hb)).symm, fun M hM =>
         between_symm (between_of_between_left (between_symm hb) (between_symm hM))⟩
   obtain ⟨M₀, hXM₀E, hM₀⟩ := shorten_off_lines hXE hs hXs
   have hXM₀ : X ≠ M₀ := ne_of_between hXM₀E
@@ -460,7 +455,7 @@ theorem boundary_filled (F : Outline) {X : Point} (hX : F.Boundary X)
     · exact hm1 p hp
   /- A small triangle with a corner at M, its other corners towards the end s.1 and towards a
   corner C of the contour off the straight line of s; a point Z inside it off the side lines
-  and off the straight lines from M to the corners. No circle is drawn. -/
+  and off the straight lines from M to the corners. -/
   obtain ⟨C, hCS⟩ : ∃ C : Point, ¬ OnLine C (lineS s) := by
     obtain ⟨A₁, -, B₁, -, C₁, -, hABC⟩ := LoopFacts.simple_frame hsimple
     by_cases hA : OnLine A₁ (lineS s)

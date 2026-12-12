@@ -30,22 +30,25 @@ theorem Prop31 {A B C : Point} (hBC : B ≠ C) (hA : ¬ Collinear B C A) :
   /- The given point is off the given straight line: otherwise there would be no
      parallel through it. -/
   obtain ⟨BC, hB_BC, hC_BC⟩ := Postulate1 B C hBC
-  have hA_BC : ¬ OnLine A BC := fun h => hA ⟨BC, hB_BC, hC_BC, h⟩
   -- thus it is required to draw through the point A a straight line parallel to the straight
   -- line BC.
   -- Let a point D be taken at random on BC,
   /- Taken between B and C, as Euclid's figure has it. -/
   obtain ⟨D, hD_BC, hBDC, -⟩ := exists_point_between hB_BC hC_BC hBC []
   -- and let AD be joined;
-  /- Our proof uses only that A and D are two points: D is on BC and A is not.
-     Then ADC and ADB are triangles, and B and C lie on either side of AD,
-     since D is between them (`OppositeSidesOf.of_between`). -/
-  have hAD : A ≠ D := fun h => hA_BC (h ▸ hD_BC)
-  have hADC : Triangle A D C :=
-    (Triangle.of_line hD_BC hC_BC (ne_of_between (between_symm hBDC)).symm hA_BC).cab
-  have hADB : Triangle A D B :=
-    (Triangle.of_line hD_BC hB_BC (ne_of_between hBDC).symm hA_BC).cab
-  have hBC_AD : OppositeSidesOf B C A D := OppositeSidesOf.of_between hADB hBDC
+  /- A and D are two points, D being on BC and A not, and Postulate 1 joins them.
+     The joined line separates B and C by Pasch 3. ADC and ADB are
+     triangles, and B and C lie on either side of AD, since D is between
+     them (`OppositeSidesOf.of_line`, with Pasch 3). -/
+  have hAD : A ≠ D := fun h => hA ⟨BC, hB_BC, hC_BC, h ▸ hD_BC⟩
+  obtain ⟨AD, hA_AD, hD_AD⟩ := Postulate1 A D hAD
+  have hB_AD : ¬ OnLine B AD := fun hB => hA ⟨AD, hB, on_line_of_between hBDC hB hD_AD, hA_AD⟩
+  have hC_AD : ¬ OnLine C AD := fun hC =>
+    hA ⟨AD, on_line_of_between (between_symm hBDC) hC hD_AD, hC, hA_AD⟩
+  have hBC_AD : OppositeSidesOf B C A D :=
+    OppositeSidesOf.of_line hAD hA_AD hD_AD ⟨hB_AD, hC_AD, pasch3 hBDC hD_AD⟩
+  have hADB : Triangle A D B := hBC_AD.triangle
+  have hADC : Triangle A D C := hBC_AD.symm.triangle
   -- on the straight line DA, and at the point A on it, let the angle DAE be constructed equal
   -- to the angle ADC [I. 23];
   /- I.23 builds the angle at A with one arm along the ray from A through D (it
@@ -57,7 +60,8 @@ theorem Prop31 {A B C : Point} (hBC : B ≠ C) (hA : ¬ Collinear B C A) :
   have hDAE : ∠ D A E = ∠ A D C :=
     (angle_onRay_left hD₁ hAE.symm).symm.trans ((angle_symm hD₁.2.1 hAE.symm).trans hEAD₁)
   -- and let the straight line AF be produced in a straight line with EA.
-  obtain ⟨F, hEAF⟩ := produce hAE.symm
+  obtain ⟨EA, hE_EA, hA_EA, -⟩ := hEB.triangle.cab.side_line
+  obtain ⟨F, -, hEAF, -⟩ := Postulate2 hE_EA hA_EA hAE.symm []
   -- Then, since the straight line AD falling on the two straight lines BC, EF has made the
   -- alternate angles EAD, ADC equal to one another,
   /- Alternate: E is on B's side of AD, and so on the other side from C

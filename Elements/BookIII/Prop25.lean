@@ -11,6 +11,9 @@ import Elements.BookI.Prop23
 import Elements.BookI.Prop24
 import Elements.BookIII.Prop02
 import Elements.BookIII.Prop09
+import Elements.BookIII.Prop06
+import Elements.BookIII.CircleIdentity
+import Elements.BookI.HelpersRules
 
 /-!
 # Book III, Proposition 25
@@ -31,12 +34,12 @@ lies beyond AC, at D, or on B's side, as the angles at A and B decide: Euclid's 
 **The statement is the pair.** The core does not say that γ is the circle the segment came
 from: S need not lie on any circle, and nothing puts it on γ. Heath's "the complete circle
 of which it is a segment" is carried by the companion `Prop25.complete`: for S the arc of
-a circle α, any circle through A, B and C is α, and holds every point of the arc. Euclid's
-step "[III. 9]", which finds the centre of the given circle, is there.
+a circle α, any circle through A, B and C has the points of α (`SameCircle`), and holds
+every point of the arc. Euclid's step "[III. 9]", which finds the centre of the given
+circle, is there, taken by III.9's companion without "within" (`Prop9.general`).
 
-The companion `Prop25.of_circle` keeps III.25's statement before brief 0006 restated it,
-with the centre-existence hypothesis removed,
-handed the whole circle: the core, run on the points of the arc, which meet every straight
+The companion `Prop25.of_circle` states III.25 for a segment handed over with its whole
+circle: the core, run on the points of the arc, which meet every straight
 line drawn from within the base (`Prop25.meets`, by III.2), finds a circle that is the given
 one (`Prop25.complete`), so its centre is the given circle's.
 -/
@@ -63,7 +66,7 @@ theorem Prop25 {A C P : Point} {S : Point → Prop} (hP : ¬ Collinear A C P)
   obtain ⟨D, hADC, hAD⟩ := BookI.Prop10 hAC
   obtain ⟨L, hA_L, hC_L⟩ := Postulate1 A C hAC
   have hD_L : OnLine D L := on_line_of_between_ends hADC hA_L hC_L
-  obtain ⟨X, hXP, hX⟩ := BookI.Prop11 hAC ⟨L, hA_L, hC_L, hD_L⟩ hP
+  obtain ⟨X, hXP, hX⟩ := BookI.Prop11.construction hAC ⟨L, hA_L, hC_L, hD_L⟩ hP
   /- The perpendicular meets the segment's circumference: the meeting fact, for D within the
      base and X on P's side, gives B, a point of S on the ray from D through X. -/
   obtain ⟨B, hB, hBray⟩ := hmeet D X hADC hXP
@@ -241,31 +244,37 @@ theorem Prop25 {A C P : Point} {S : Point → Prop} (hP : ¬ Collinear A C P)
 
 /-- **III.25's circle is the segment's circle.** Let A, C be points of a circle α,
 and B a point of its arc on P's side of AC (B on P's side). Any circle γ
-through A, B and C is α, and every point of the arc AC on P's side is on γ.
+through A, B and C has the same points as α (`SameCircle γ α`), and so every point of the
+arc AC on P's side is on γ.
 
 A companion of III.25 ("III.25 complete"): its correctness argument, kept apart from the
 construction core. It carries Heath's "of which it is a segment", and Euclid's step
 "[III. 9]": the rule gives a centre E of γ; A, B and C are three points of α on γ,
-so EA, EB, EC are equal, E is the centre of α, and one centre with one radius makes one
-circle (`circle_eq`). [III. 9] -/
+so EA, EB, EC are equal and E is the centre of α, by III.9's companion without "within"
+(`Prop9.general`), since Euclid does not show that E is within α. Euclid takes it from there
+that the circle about E through A "will also pass through the remaining points". The step
+he leaves unsaid is the one Heath adds to III.5: two circles with the same centre and one
+point common "must coincide altogether" (vol. 2, p. 12; `Prop6.coincide`, proved after
+III.6 by the argument of III.5 and III.6). -/
 theorem Prop25.complete {A C P B : Point} {α γ : Circle} (hA : OnCircle A α)
     (hC : OnCircle C α) (hB : OnArc B ⟨α, A, C, P⟩) (hBP : SameSideOf B P A C)
     (hAγ : OnCircle A γ) (hBγ : OnCircle B γ) (hCγ : OnCircle C γ) :
-    γ = α ∧ ∀ X : Point, OnArc X ⟨α, A, C, P⟩ → OnCircle X γ := by
+    SameCircle γ α ∧ ∀ X : Point, OnArc X ⟨α, A, C, P⟩ → OnCircle X γ := by
   obtain ⟨E, hE⟩ := exists_centre γ
   /- B is on P's side of AC, so off the straight line AC: A, B and C are three different
      points of α. They are on γ too, so EA, EB and EC are equal, being radii of γ
-     [I. Def. 15], and E is the centre of α [III. 9]. -/
+     [I. Def. 15], and E is the centre of α. Heath's reference here is III.9, which takes
+     the point within the circle; Euclid does not show E within α, so the Lean cites
+     III.9's companion without "within" (`Prop9.general`). -/
   have hABC : Triangle A B C := hBP.triangle.acb
-  have hEα : Centre E α := Prop9 hA hB.1 hC hABC.ne₁₂ hABC.ne₂₃ hABC.ne₁₃
+  have hEα : Centre E α := Prop9.general hA hB.1 hC hABC.ne₁₂ hABC.ne₂₃ hABC.ne₁₃
     (Definition15 hE hAγ hBγ) (Definition15 hE hBγ hCγ)
-  /- So γ and α have one centre, E, and one radius, EA: they are one circle. -/
-  have hγ : γ = α := circle_eq hE hEα hAγ hA rfl
+  /- So γ and α have one centre, E, and a common point, A: they have the same points. -/
+  have hγ : SameCircle γ α := Prop6.coincide hE hEα hAγ hA
   /- Every point of the arc is on α, and so on γ. -/
   refine ⟨hγ, ?_⟩
   intro X hX
-  rw [hγ]
-  exact hX.1
+  exact (hγ X).mpr hX.1
 
 /-- The centre's position in III.25 determines whether the segment is less than a
 semicircle, a semicircle or greater, and how its circumference compares with two right angles.
@@ -310,8 +319,8 @@ theorem Prop25.kind {A B C D E P : Point} {γ : Circle}
 /-- **A straight line from within the base meets the arc.** For a drawn arc, a ray from a point
 X between the ends of the base, through a point Y on the arc's side, meets the arc. It is the
 meeting fact that III.25's construction core reads off the segment it is given, for the
-segment of a circle. Brief 0006 planned it for Book Zero, as `Arc.meets`; it rests on III.2,
-and Book Zero cites no proposition, so it is here, beside the one proof that uses it.
+segment of a circle. It rests on III.2, so it stands here, beside the one proof that uses
+it, and not among the shared steps that cite no proposition.
 
 Proved: X is within the circle [III. 2], so the straight line XY, produced beyond X backwards
 and then forwards, meets the circle on Y's side (Intersections 5, with Pasch 3 for the side).
@@ -354,11 +363,11 @@ theorem Prop25.meets {a : Arc} (ha : a.Drawn) {X Y : Point} (hX : Between a.B X 
 
 /-- **III.25, handed the whole circle** (companion of III.25, "III.25 of_circle"). Handed
 the circle ABC, the core run on the points of its arc on P's side (which meet every
-straight line from within the base, by `Prop25.meets`) finds a circle that is ABC itself
-(`Prop25.complete`), so its centre E is the centre of ABC. This is III.25's statement
-before brief 0006 restated it, with the centre-existence hypothesis removed (the `example`
-below checks it against that statement); it retains its certificate. Proved from the core,
-`Prop25.meets` and `Prop25.complete`, it checks that the pieces fit. -/
+straight line from within the base, by `Prop25.meets`) finds a circle with the same
+points as ABC (`Prop25.complete`), so its centre E is the centre of ABC
+(`SameCircle.centre`). It asks for no centre of ABC; the `example` below checks that the
+same statement with a centre supposed follows from it. Proved from the core, `Prop25.meets`
+and `Prop25.complete`, it checks that the pieces fit. -/
 theorem Prop25.of_circle {A C : Point} {ABC : Circle} (hA : OnCircle A ABC)
     (hC : OnCircle C ABC) :
     ∀ P : Point, ¬ Collinear A C P → ∃ B D E : Point, OnCircle B ABC ∧ SameSideOf B P A C ∧
@@ -370,11 +379,11 @@ theorem Prop25.of_circle {A C : Point} {ABC : Circle} (hA : OnCircle A ABC)
   obtain ⟨B, D, E, γ, hSB, hBP, hADC, hAD, hADB, hE, hAγ, hBγ, hCγ, hDBE, k₁, k₂, k₃⟩ :=
     Prop25 (S := (OnArc · ⟨ABC, A, C, P⟩)) hP (fun _ _ hX hY => Prop25.meets ha hX hY)
   obtain ⟨hγ, -⟩ := Prop25.complete hA hC hSB hBP hAγ hBγ hCγ
-  rw [hγ] at hE
+  have hE := hγ.centre hE
   exact ⟨B, D, E, hSB.1, hBP, hADC, hAD, hADB, hE, hDBE, k₁, k₂, k₃⟩
 
-/-- The check: III.25's statement before brief 0006 restated it, with its centre-existence
-hypothesis, follows from `Prop25.of_circle` (checked by Lean). -/
+/-- The check: the statement of `Prop25.of_circle` with a centre of the circle supposed as
+well follows from `Prop25.of_circle` (checked by Lean). -/
 example : ∀ {A C : Point} {ABC : Circle}, (∃ E : Point, Centre E ABC) →
     OnCircle A ABC → OnCircle C ABC →
     ∀ P : Point, ¬ Collinear A C P → ∃ B D E : Point, OnCircle B ABC ∧ SameSideOf B P A C ∧

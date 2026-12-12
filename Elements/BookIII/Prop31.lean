@@ -8,6 +8,7 @@ import Elements.BookI.Prop32
 import Elements.BookIII.Prop02
 import Elements.BookIII.Prop22
 import Elements.BookIII.MixedAngles
+import Elements.BookI.HelpersRules
 
 /-!
 # Book III, Proposition 31
@@ -72,7 +73,7 @@ theorem Prop31 {A B C E : Point} {ABCD : Circle} (hE : Centre E ABCD) (hA : OnCi
   -- But the angle FAC exterior to the triangle ABC is also equal to the two angles ABC,
   -- ACB; [I. 32]
   have hext : ∠ F A C = ∠ A B C + ∠ A C B := by
-    obtain ⟨h32, -⟩ := BookI.Prop32 hABC.cba hBAF
+    have h32 := (BookI.Prop32 hABC.cba).1 hBAF
     rw [angle_symm (ne_of_between (between_symm hBAF)) hAC.symm, h32, add_comm,
       angle_symm hABC.ne₂₃.symm hAB]
   -- therefore the angle BAC is also equal to the angle FAC;
@@ -118,27 +119,10 @@ theorem Prop31 {A B C E : Point} {ABCD : Circle} (hE : Centre E ABCD) (hA : OnCi
       rw [add_comm (∠ A D C) ∟] at h'
       exact absurd (lt_trans this h') (lt_irrefl _)
   -- and it is the angle in the segment ADC less than the semicircle.
-  /- Our statement covers every point X of the greater segment. With a point D of the less
-     segment, III.22 makes the angle at X less than a right angle. -/
-  have hgreater : ∀ X : Point, OnCircle X ABCD → SameSideOf X B A C → ∠ A X C < ∟ := by
-    intro X hX hXB
-    obtain ⟨D, hD, hDB⟩ := Prop2.oppositeSide hA hC hABC.acb
-    have hXD : OppositeSidesOf X D A C := hXB.trans_opposite hDB.symm
-    have h22 := (Prop22 hX hA hD hC hXD).2
-    have hDAC : Triangle A D C := hXD.symm.triangle.acb
-    rw [angle_symm hDAC.ne₂₃.symm hDAC.ne₁₂] at h22
-    have hobtuse : ∟ < ∠ A D C := hless D hD hDB.symm
-    rcases lt_trichotomy (∠ A X C) ∟ with h | h | h
-    · exact h
-    · rw [h, add_comm] at h22
-      exact absurd (CommonNotion3 h22 rfl).symm (Magnitude.ne_of_lt hobtuse)
-    · /- Were the angle at X greater than a right angle too, the two angles together
-         would be greater than two right angles. -/
-      have h₁ : ∟ + ∟ < ∠ A X C + ∟ := add_lt_add_right ∟ h
-      have h₂ : ∠ A X C + ∟ < ∠ A X C + ∠ A D C := by
-        rw [add_comm (∠ A X C) ∟, add_comm (∠ A X C) (∠ A D C)]
-        exact add_lt_add_right (∠ A X C) hobtuse
-      exact absurd (h22 ▸ lt_trans h₁ h₂) (lt_irrefl _)
+  /- Our statement covers every point X of the greater segment: the angle AXC is equal to
+     the angle ABC, for they are in the same segment [III. 21]. -/
+  have hgreater : ∀ X : Point, OnCircle X ABCD → SameSideOf X B A C → ∠ A X C < ∟ :=
+    fun X hX hXB => (Prop21 hX hA hC hB hXB) ▸ hABC'
   /- The angles of the segments below are proved after the theorem, by the companions
      `Prop31.greater` and `Prop31.less`, from the right angle BAC that the theorem returns
      and the right angle CAF beside it; the `exact` at the end returns only the claims of
@@ -190,7 +174,7 @@ theorem Prop31.greater_gt_right {A B C E R : Point} {ABCD : Circle} (_hE : Centr
     (fun _ => Iff.rfl)).2 ?_
   obtain ⟨γ₀, hγ₀, hnear⟩ :=
     near_inside_of_angle (Or.inr hA) (Or.inr hC) (Or.inr hB) hABC.bac.cba
-  refine ⟨⟨γ₀, hγ₀, fun P hPγ hP => MixedAngle.region_ofSegment.2
+  refine ⟨⟨γ₀, hγ₀, fun P hPγ hP => MixedAngle.region_of_segment.2
     ⟨hP.1, hnear P hPγ (Or.inl hP)⟩⟩, ?_⟩
   /- CA produced beyond A to C′: its points are without the circle. -/
   obtain ⟨C', hCAC'⟩ := produce hAC.symm
@@ -207,7 +191,7 @@ theorem Prop31.greater_gt_right {A B C E R : Point} {ABCD : Circle} (_hE : Centr
     (fun P hP => OutsideCircle.of_between (Or.inr hC) (fun h => inside_not_on h hA)
       (hP.between hCAC'))).1.mono fun P hP => ?_
   obtain ⟨hPw, hPα⟩ := hP
-  refine ⟨MixedAngle.region_ofSegment.2
+  refine ⟨MixedAngle.region_of_segment.2
     ⟨(sameSideOf_congr_collinear hAC hBAC'.ne₂₃.symm hC'col).1 hPw.2, hPα⟩, fun h' => ?_⟩
   exact ((hopp.oppositeSides hA_N hB_N).2.2)
     (same_side_trans (h'.2.sameSide hA_N hB_N) (hPw.1.sameSide hA_N hB_N))
@@ -229,7 +213,7 @@ theorem Prop31.less_nearVertex {A B C D E : Point} {ABCD : Circle} (_hE : Centre
   exact (near_across hBF.symm.triangle.bac (near_inside_of_ray hA (Or.inr hC) hAC)
     (fun P hP => OutsideCircle.of_between (Or.inr hB) (fun h => inside_not_on h hA)
       (hP.between hBAF))).1.mono fun P hP =>
-        MixedAngle.region_ofSegment.2 ⟨hP.1.1.trans hDF.symm, hP.2⟩
+        MixedAngle.region_of_segment.2 ⟨hP.1.1.trans hDF.symm, hP.2⟩
 
 /-- **The angle of the less segment falls short of every right angle placed on its side.**
 For a point D on the other side of AC from B, the angle of the less segment comes as near A
@@ -288,13 +272,13 @@ theorem Prop31.less_lt_right {A B C D E R : Point} {ABCD : Circle} (hE : Centre 
     exact hnotB T hTD (hseg T hT_N hTα)
   obtain ⟨γ₀, hγ₀⟩ := exists_circle_about A
   refine ⟨⟨γ₀, hγ₀, fun P _ hP => ?_⟩, ?_⟩
-  · obtain ⟨hPD, hPα⟩ := MixedAngle.region_ofSegment.1 hP
+  · obtain ⟨hPD, hPα⟩ := MixedAngle.region_of_segment.1 hP
     exact ⟨hPD.trans hDF, (sameSideOf_congr_collinear hAB hAF.symm hFcol).2 (hside P hPD hPα)⟩
   · exact (near_across hBF.symm.triangle.bac
       (near_inside_of_ray hA (Or.inr hC) hAC)
       (fun P hP => OutsideCircle.of_between (Or.inr hB) (fun h => inside_not_on h hA)
         (hP.between hBAF))).2.mono fun P hP =>
-          ⟨hP.1, fun h' => hP.2.1 (MixedAngle.region_ofSegment.1 h').2⟩
+          ⟨hP.1, fun h' => hP.2.1 (MixedAngle.region_of_segment.1 h').2⟩
 
 /-- For a straight line AC in a circle about E that does not pass through the centre, the
 diameter through C ends at a point B of the circle, other than A, on the centre's side of AC
@@ -330,9 +314,9 @@ theorem Prop31.greater {A C E : Point} {ABCD : Circle} (hE : Centre E ABCD)
   have hAC : A ≠ C := (show Triangle A C E from hACE).ne₁₂
   obtain ⟨B, hB, hBEC, hAB, hEB⟩ := diameter_through hE hC hACE
   have hBAC := (Prop31 hE hA hB hC hBEC hAB hAC).1
-  refine ⟨MixedAngle.wellFormed_ofSegment hA hC hAC hACE, fun R hR hCAR => ?_⟩
+  refine ⟨MixedAngle.well_formed_of_segment hA hC hAC hACE, fun R hR hCAR => ?_⟩
   exact ⟨hR.triangle.bac, (locallyLess_congr (fun _ => Iff.rfl)
-    (fun _ => MixedAngle.ofSegment_congr (OnRay.self hAC) hEB)).2
+    (fun _ => MixedAngle.of_segment_congr (OnRay.self hAC) hEB)).2
     (greater_gt_right hE hA hB hC hBEC hAB hAC hBAC (hR.trans hEB) hCAR).2⟩
 
 /-- **III.31: the angle of the less segment is less than a right angle.** For any straight
@@ -349,7 +333,7 @@ theorem Prop31.less {A C D E : Point} {ABCD : Circle} (hE : Centre E ABCD)
   have hAC : A ≠ C := (show Triangle A C E from hACE).ne₁₂
   obtain ⟨B, hB, hBEC, hAB, hEB⟩ := diameter_through hE hC hACE
   have hBAC := (Prop31 hE hA hB hC hBEC hAB hAC).1
-  exact ⟨MixedAngle.wellFormed_ofSegment hA hC hAC hED.symm.triangle,
+  exact ⟨MixedAngle.well_formed_of_segment hA hC hAC hED.symm.triangle,
     fun R hR hCAR =>
       less_lt_right hE hA hB hC hBEC hAB hAC hBAC (hEB.symm.trans_opposite hED) hR hCAR⟩
 

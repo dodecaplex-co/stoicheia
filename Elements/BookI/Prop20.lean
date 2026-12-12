@@ -36,36 +36,37 @@ theorem Prop20 {A B C : Point} (hABC : Triangle A B C) :
     intro A B C hABC
     have hB_A : B ≠ A := hABC.ne₁₂.symm
     have hA_C : A ≠ C := hABC.ne₁₃
-    obtain ⟨BA, hB_BA, hA_BA⟩ := Postulate1 B A hB_A
-    have hC_BA : ¬ OnLine C BA := hABC.bac.off_line hB_BA hA_BA
+    obtain ⟨BA, hB_BA, hA_BA, -⟩ := hABC.bac.side_line
     -- For let BA be drawn through to the point D,
-    /- Drawn through beyond A to a point X, far enough for I.3 to cut AD off from AX
-       (`produce_longer`, as in I.11). -/
-    obtain ⟨X, hBAX, hAC_AX⟩ := produce_longer hB_A hA_C
+    /- To draw BA through is to produce it (Heath, vol. 1, p. 280, on the same word in
+       I.16): BA is produced beyond A by Postulate 2. How far it must go for the cut is
+       settled under the next sentence, where D is taken. -/
+    obtain ⟨X, -, hBAX, -⟩ := Postulate2 hB_BA hA_BA hB_A []
     -- let DA be made equal to CA, and let DC be joined.
     /- Heath gives no reference here, but "let DA be made equal" is I.3's work, as in
-       I.11 and I.16: cut off AD from AX. Then D lies between A and X, and so A lies
-       between B and D (`between_cut`): BA drawn through reaches D. DC is named by
-       its ends, as a side of the triangle ADC, so nothing is drawn for the join. -/
-    obtain ⟨D, hADX, hAD_CA⟩ := Prop3 (A := A) (B := X) hA_C.symm
-      (by rw [len_symm C A]; exact hAC_AX)
-    have hBAD : Between B A D := between_cut hBAX hADX
-    have hD_BA : OnLine D BA := on_line_of_between hBAD hB_BA hA_BA
-    have hA_D : A ≠ D := ne_of_between hADX
+       I.11 and I.16: BA is already produced beyond A to X (`Postulate2`), and
+       `Prop3.produced_of_between` produces AX further, to a point Y with AY greater than
+       AC, and cuts off AD equal to AC [I. 3], with A between B and D. DC is joined by
+       Postulate 1, as Euclid joins it: D is on BA, and C off it. Its incidences put A off
+       DC, giving the triangle ADC. -/
+    obtain ⟨D, hBAD, hAD_AC⟩ := Prop3.produced_of_between hBAX hA_C
+    have hD_C : D ≠ C := fun e =>
+      hABC.bac.off_line hB_BA hA_BA (e ▸ on_line_of_between hBAD hB_BA hA_BA)
+    obtain ⟨DC, hD_DC, hC_DC⟩ := Postulate1 D C hD_C
     -- Then, since DA is equal to AC,
-    have hDA_AC : ‖D A‖ = ‖A C‖ := by rw [len_symm D A, hAD_CA, len_symm C A]
+    have hDA_AC : ‖D A‖ = ‖A C‖ := (len_symm D A).trans hAD_AC
     -- the angle ADC is also equal to the angle ACD; [I. 5]
-    have hADC : Triangle A D C := Triangle.of_line hA_BA hD_BA hA_D hC_BA
+    have hADC : Triangle A D C := (Triangle.of_line hD_DC hC_DC hD_C fun hA =>
+      hABC ⟨DC, hA, on_line_of_between (between_symm hBAD) hD_DC hA, hC_DC⟩).cab
     have hADC_ACD : ∠ A D C = ∠ A C D :=
       Prop5.base hADC (by rw [← len_symm D A]; exact hDA_AC)
-    -- therefore the angle BCD is greater than the angle ADC. [C.N. 5]
+    -- therefore the angle BCD is greater than the angle ADC. [C. N. 5]
     /- Greater than the angle ACD, which is equal to it: CA falls within the angle
        BCD, since A lies between B and D, so that the angle BCD is made up of the
        angles BCA and ACD (`angle_add_of_between`); the angle BCA, an angle of the
        triangle ABC, is something (`Triangle.angle_pos`); and the whole is greater
        than the part. -/
-    have hBDC : Triangle B D C :=
-      Triangle.of_line hB_BA hD_BA (ne_of_between_ends hBAD) hC_BA
+    have hBDC : Triangle B D C := hABC.bac.of_between_extend hBAD
     have hADC_BCD : ∠ A D C < ∠ B C D := by
       rw [hADC_ACD, angle_add_of_between hBDC hBAD, add_comm]
       exact CommonNotion5 hABC.bca.angle_pos
@@ -73,7 +74,6 @@ theorem Prop20 {A B C : Point} (hABC : Triangle A B C) :
     /- The angle BDC is the angle ADC, since A lies on the ray from D through B
        (`angle_onRay_left`). -/
     have hDCB : Triangle D C B := hBDC.bca
-    have hD_C : D ≠ C := fun e => hC_BA (e ▸ hD_BA)
     have hBDC_BCD : ∠ B D C < ∠ B C D := by
       rw [← angle_onRay_left (OnRay.of_between (between_symm hBAD)) hD_C.symm]
       exact hADC_BCD

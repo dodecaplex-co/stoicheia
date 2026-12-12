@@ -1,20 +1,27 @@
 # review/I/36.toml
 [statement]
 scope = "full"
+note = "Parallelograms ABCD, EFGH on equal bases BC, FG, with A, D, E, H on one straight line and B, C, F, G on another, are equal."
 fingerprint = "sha256:500234d8e20f469f"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument, with two steps changed and one of Heath's references not followed: the joins BE, CH are made at the end of the proof; Heath's reference to I.34 at \"Therefore EBCH is a parallelogram\" is not followed; and, in the case Euclid's figure does not draw, an argument over areas measures EFGH by its other diameter. Under \"For let BE, CH be joined\" (Heath, vol. 1, p. 331) the Lean cites no Postulate 1 (`Postulate1`) itself and names EBCH by its corners; it joins BE and CH by Postulate 1 at the end, inside `AreParallel.sameSideOf_or`, which decides whether C and H lie on one side of BE. At \"Therefore EBCH is a parallelogram\", where Heath's reference is I.34, the Lean cites no proposition: EB and HC are parallel by I.33, just above, and BC and EH by what is given, and two pairs of parallel opposite sides are what a parallelogram is, and I.34 is applied where its conclusion is used, at \"while FG is equal to EH\", where Heath gives no reference. In the other case, where EH runs the other way from BC and the Lean reads EFGH as HGFE, the argument gives HGFE as measured by its diameter HF, and the statement measures EFGH by EG: `Parallelogram.quadArea_dcba`, by `Parallelogram.quadArea_rotate`, proves that a parallelogram is one area whichever diameter measures it, the diameters crossing and the four triangles about the crossing making up the parallelogram either way."
+
+[[route.citation_departures]]
+keys = ["missing:f07c29888877:Postulate1"]
+passage = "For let BE, CH be joined"
+reason = "Euclid joins BE and CH under this sentence. The Lean cites no Postulate 1 beneath it: it joins BE and CH by Postulate 1 at the end of the proof, inside `AreParallel.sameSideOf_or`."
 
 [[passage]]
 at = "I say that the parallelogram ABCD is equal to EFGH"
 kind = "case"
-note = "Euclid draws EH running the same way as BC, with C and H on one side of BE. The Lean uses `AreParallel.sameSideOf_or` to cover both directions, reading EFGH as HGFE in the other case and applying the same argument with its area unchanged."
+note = "Euclid draws EH running the same way as BC, with C and H on one side of BE. At the end of the proof, `AreParallel.sameSideOf_or` covers both directions. In the other case the Lean reads EFGH as HGFE and applies the same argument, with its area unchanged."
 
 [[passage]]
 at = "For let BE, CH be joined"
-kind = "given"
-note = "Euclid joins the ends of BC and EH. The Lean names these straight lines by their ends, so I.33 can prove them equal and parallel without drawing separate straight lines here."
+kind = "different"
+note = "Euclid joins BE and CH to make the parallelogram EBCH. The Lean names EBCH by its corners and joins BE and CH by Postulate 1 at the end of the proof, inside `AreParallel.sameSideOf_or`, which decides whether C and H lie on one side of BE, as in Euclid's figure, or the lettering is turned round."
 
 [[passage]]
 at = "while FG is equal to EH"
@@ -26,18 +33,33 @@ note = "Euclid takes the opposite sides FG and EH of the parallelogram EFGH as e
 at = "Therefore EBCH is a parallelogram"
 kind = "helper"
 helper = "AreParallel.of_parallel"
-note = "Euclid concludes that EBCH is a parallelogram, where Heath's reference is I.34. The Lean uses the definition: I.33 gives BE parallel to CH and `AreParallel.of_parallel` gives BC parallel to EH from the given parallels; I.34 supplies FG equal to EH above."
+note = "Euclid concludes that EBCH is a parallelogram, where Heath's reference is I.34. The Lean uses the definition, both pairs of opposite sides parallel: EB and CH by I.33, just above; and BC and HE, which Euclid has said are parallel, put by `AreParallel.of_parallel` in the order the definition asks, from the given parallels AH, BG. The lemma does only that; I.34 supplies FG equal to EH above."
+
+[[passage]]
+at = "For the same reason also EFGH is equal to the same EBCH"
+kind = "helper"
+helper = "quadArea_rotate₂"
+note = "Euclid gives I.35 alone, the common base now being EH. The Lean applies I.35 to the parallelograms read from G and from C, as GHEF and CHEB, which I.35 measures by their diameters GE and CE. Read from E, as EFGH and EBCH, they keep those diameters: `quadArea_rotate₂` takes the same two triangles, each named from another corner, in the other order."
 
 [figure]
 case = "the bases BC and FG apart, with C and H on the same side of BE"
 
 [review]
 stage = "full"
-commit = "6552a1440"
-reviewer = "Claude Opus 5.5, independent reader"
-lean = "sha256:99d638f5b906dcc1"
-run = "card 257, cross-family sign-off: main Prop36 proof by OpenAI Codex (gpt-6-astra, sailor b), 8991036e, retaining the parallel setup, local key, I.34 opposite-side equality, I.33 construction of EBCH, two I.35 comparisons, area relabelling and direction split from the first mate's T36 at 54a08e61:docs/reports/crew/scratch-04/T36.lean. That commit names the first mate; docs/reports/crew/first-mate-04.md describes the argument and voyage-04.md identifies the first mates as Claude. Codex placed the steps under Heath's sentences, delayed hdir and made the CommonNotion1 steps and area calc explicit. The statement survives from 2480e78a. Later Lean commits 3ee7996b and 676244a6 change remarks only; no later commit changes proof lines. The record's statement, route and initial figure case are from dc680430 (record: Claude (classifier)); its passage tables and expanded figure case are Codex's at 7b00ef08. Surviving mishnah wording comes through 8991036e, e9152cb5, 8bb7d26b, 89888386, 95841738 (six rewriters, family unrecorded), 3ee7996b, 13d3c15c and 1be783e2, then 1eda7896 and c814e8fb; the reading keeps the works and much of the wording chosen at 134b6057, through 4396c0cf (three crews, family unrecorded), with later wording from 676244a6, 1be783e2 and fe30d3f3. The read-through 02 report names its menders as Claude Opus 5.5: 1eda7896 revised the mishnah and record, fe30d3f3 the reading, and c814e8fb restored the historical uncertainty. Euclid's figure is Codex's at 8991036e; the idea figure is by seven artist agents and an art director at 73505a35, its letters the artists' work at 9c410c02, of Claude's crew by README's account; 2dee939b made both figures' letters upright. Commits 2480e78a, e9152cb5, 3ee7996b, 13d3c15c, 676244a6, 8bb7d26b, 89888386, 1be783e2, 134b6057, 1eda7896, fe30d3f3, c814e8fb and 2dee939b each name no writer beyond its Claude Opus 5.5 co-author line. Earlier stamps on the Codex-written work were given by Claude Opus 5.5, records review (08cac678, read at e8b61137); the read-through 02 re-reader of I.20 to I.36, Claude Opus 5.5, independent reader, who read the mends of 1eda7896 and fe30d3f3 at 206e3080 (4a7bc952); and its re-reader of Book I, Claude Opus 5.5, independent reader, who read the mends of c814e8fb at that commit (787ea8ba); read by GPT-6 Astra (Codex); ship XS, reader XS-r257-I36b, independent re-read at 21526a6a; cards #763 to #769, ship AC: read-through 02's items mended, written by Claude, read in full by Claude Opus 5.5, an independent reader who wrote none of it, reader AC-rdI-r1, at 6552a1440"
-text = "sha256:eb06fdb3943e645c"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:47adba1ffb6278f5"
+gate = "claude 96 CLEAR (cut at 6b955ead); astra 97 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:47adba1ffb6278f5"
+run = "Read whole by both families in the unit reads of 7 December 2026 and 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 96 CLEAR; astra 97 CLEAR."
+text = "sha256:4a6dcde9b9f0ab9a"
+page = "sha256:eac2b53fbb1d621f"
+lemmas = "sha256:31c1bd0f8bdaf6ed"
+unread = []
+verdict = "sha256:52d991751b538711"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

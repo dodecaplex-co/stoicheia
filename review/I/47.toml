@@ -1,70 +1,99 @@
 # review/I/47.toml
-# Full: Prop47 keeps Euclid's outward squares; Prop47.general transfers its result
-# to either side of each base by equality of squares on the same base.
 [statement]
 scope = "full"
-companions = ["I.47 general"]
-note = "`Prop47` keeps Euclid's outward squares; `Prop47.general` proves the same area identity for squares on either side of each base."
-fingerprint = "sha256:0443415760ef83f5"
+note = "`Prop47` covers squares on either side of each base; `Prop47.sq` the squares on the sides (`sq`). Prop47.special is deprecated: six side hypotheses unused."
+companions = ["I.47 sq"]
+fingerprint = "sha256:a95716408d19dbbc"
 
 [route]
-kind = "euclid"
-note = "The main theorem follows Euclid's outward-square argument; `Prop47.general` transfers its result using equal squares on the same base."
+kind = "modified"
+note = "Euclid's argument on the squares described outward, with three steps changed and, in the companion `Prop47.sq`, one added: I.17 and I.13 place A between BD and CE, and I.30 proves AL, drawn parallel to BD, parallel to CE too and finds where it meets BC and DE; an argument over areas measures the parallelogram BL by its other diameter; I.46's corollary (`Prop46.square_eq`) carries the equality to the squares that the statement allows, described on either side, with an argument over areas that measures BDEC and the given square on BC each by its other diameter; and `Prop47.sq` proves each square described to be the square on its side. Under \"through A let AL be drawn parallel to either BD or CE,\" `Prop17.acute` proves by I.17, for which Heath gives no reference here, that the angles at B and C are acute; `Prop47.within` (by I.13) places A between BD and CE; and `Parallelogram.split_through` draws AL parallel to BD by I.31 and proves by I.30 (`Prop30.parallel`, `Prop30.meet`), for which Heath gives no reference here, that AL is parallel to CE, and finds where it meets BC and DE. Under \"therefore the whole square BDEC is equal to the two squares GB, HC\" the Lean adds the parallelograms BL and CL (`quadArea_add_of_parallelograms`): I.41 gave BL as XBDL, measured by its diameter XD, X being the foot of AL on BC, and the sum measures it as BDLX, by its diameter BL (`Parallelogram.quadArea_rotate₃`, by `Parallelogram.quadArea_rotate`), the diameters crossing and the four triangles about the crossing making up the parallelogram either way, an argument over areas that Euclid does not make. Under \"And the square BDEC is described on BC, and the squares GB, HC on BA, AC.\" the Lean applies `Prop46.square_eq` three times, I.46's corollary that squares on equal straight lines are equal, which it proves by I.4, to carry the equality of areas from the outward squares to the squares that the statement, kept as it stands, allows on either side of their sides, and for the squares on BC, which `Prop46.square_eq` compares named from C, the Lean measures BDEC and the given square each by its other diameter (`Square.quadArea_rotate`, by `Parallelogram.quadArea_rotate`, the square being a parallelogram: the diameters cross, and the four triangles about the crossing make it up either way), an argument over areas that Euclid does not make (Heath, vol. 1, p. 350). The companion `Prop47.sq` states the theorem of the squares on the straight lines, as the edition names them for Books II and III (`sq`, the rectangle contained by a straight line and itself): it describes the three squares outward by I.46 and applies `Prop47`, then proves each square described to be the square on its side (`Square.described`), one step that Euclid does not take, his squares on the sides being the squares he describes; its reasons are I.28, which makes the square a parallelogram, and I.4 and I.34, which make rectangles contained by equal straight lines equal (`Rectangle.congr`)."
+
+[[route.citation_departures]]
+keys = ["extra:3999b2132bf2:Prop17"]
+reason = "To place AL within the figure, the Lean proves by I.17 that the angles at B and C are acute, so that A falls between BD and CE. Euclid reads this off his figure, and Heath gives no reference to I.17 here."
+passage = "through A let AL be drawn parallel"
+
+[[route.citation_departures]]
+keys = ["extra:142e9e35a237:Prop46"]
+reason = "The statement allows each square to stand on either side of its side of the triangle. The Lean carries out Euclid's proof on the outward squares and then applies `Prop46.square_eq` (by I.4 and I.46) three times to pass the equality to the squares given. The statement is kept as it stands."
+passage = "And the square BDEC is described on BC"
+
+[representation]
+tags = ["rectangle-by-its-sides"]
+note = "The main theorem compares the areas (`quadArea`) of the three given squares. The representation by `sq` belongs to the companion `Prop47.sq`: it describes the three squares outward by I.46, applies `Prop47`, and identifies their areas with `sq` through `Square.described`."
+
+[[passage]]
+at = "Let ABC be a right-angled triangle"
+kind = "given"
+note = "The triangle and its right angle are given."
+
+[[passage]]
+at = "I say that the square on BC is equal to the squares on BA, AC."
+kind = "case"
+note = "The given squares may stand on either side of each base. Describe outward squares for the argument, then transfer their areas to the given ones."
 
 [[passage]]
 at = "For let there be described on BC the square BDEC"
-kind = "given"
-note = "The main theorem takes the three outward squares as given, so it does not call I.46; `Prop28.square` shows that each is a parallelogram. The companion constructs outward squares with I.46."
+kind = "helper"
+helper = "Prop46.outward_square"
+note = "Euclid's figure stands the three squares outward. `Prop46.outward_square` describes each by I.46's construction on the other side of its base from the triangle, keeping the parallelogram that construction draws."
 
 [[passage]]
 at = "through A let AL be drawn parallel"
-kind = "helper"
-helper = "Prop30.meet"
-note = "Euclid draws AL through A, taking for granted that a parallel to BD is also parallel to CE, and reads its meetings with DE and BC from the figure. The Lean draws AL by I.31, proves it parallel to CE with `Prop30.parallel` (I.30, for which Heath gives no reference here), uses `Prop30.meet` for L and the unnamed foot, and names the two parallelograms."
+kind = "different"
+helper = "Parallelogram.split_through"
+note = "I.17 makes the angles at B and C acute (`Prop17.acute`), and `Prop47.within`, by I.13, puts A between BD and CE. I.31 then draws AL parallel to BD; I.30 makes it parallel to CE and finds its meetings with DE and BC."
 
 [[passage]]
 at = "and let AD, FC be joined"
-kind = "given"
-note = "The triangles ABD and FBC, which I.4 takes below, are named by their corners, so the join needs no Lean here; `Prop47.within` draws AD and FC later, to place C and A within the angles at B."
+kind = "helper"
+helper = "OppositeSidesOf.ne"
+note = "Points on opposite sides of a straight line are distinct (`OppositeSidesOf.ne`), so Postulate 1 joins AD and FC; their incidences put B off AD and FC by line uniqueness, under \"And, since DB is equal to BC\", giving the triangles for I.4."
 
 [[passage]]
-at = "let the angle ABC be added to each"
+at = "And, since the angle DBC is equal to the angle FBA"
 kind = "helper"
 helper = "Prop47.within"
-note = "Euclid reads off his figure that C lies within the angle DBA and A within FBC; the Lean finds the reason in I.17 and I.13, with the squares standing outward. One case rules out AD crossing BC beyond B, which would make the angle ABD greater than two right angles; I.13 forbids it, through its bound for an angle of a triangle (`Prop13.angle_lt_two_right`)."
+note = "I.17 makes B and C acute. `Prop47.within`, using I.13, puts C within DBA and A within FBC, so Euclid's angle additions apply."
 
 [[passage]]
-at = "therefore the base AD is equal to the base FC"
+at = "And, since DB is equal to BC"
 kind = "carried"
-note = "The Lean proves that the base AD equals FC here, as Euclid states it. Neither his proof nor ours uses it again: both go on by the equal triangles ABD and FBC."
+note = "I.4 gives AD equal to FC as well as the equal triangles. Only the equal areas are used again."
 unused = ["hAD_FC"]
 
 [[passage]]
 at = "Similarly, if AE, BK be joined"
-kind = "grouped"
-note = "Euclid invokes the same argument for CL and the square HC. The Lean proves the half once over any letters and applies it at B and again at C."
-
-[[passage]]
-at = "therefore the whole square BDEC"
 kind = "helper"
 helper = "quadArea_add_of_parallelograms"
-note = "Euclid reads from the figure that BL and CL make up the square BDEC. The Lean uses I.17 and `Prop47.within` beneath the squares sentence to put A on C's side of BD and B's side of CE; with AL parallel to both, `Between.of_inside` places its foot between B and C and L between D and E, so `quadArea_add_of_parallelograms` joins the two parts."
+note = "The shared half is applied at C after AE and BK are joined. The foot X of AL lies between B and C, so the two parallelogram areas add (`quadArea_add_of_parallelograms`), with `Parallelogram.quadArea_rotate₃` (by `Parallelogram.quadArea_rotate`) measuring BL as XBDL by its other diameter XD rather than BL."
 
 [[passage]]
 at = "And the square BDEC is described on BC"
-kind = "given"
-note = "The main theorem takes BDEC, GB and HC as the squares on BC, BA and AC; `Prop47.general` transfers the outward result to squares on either side of each base by `Prop46.square_eq`. Book II states I.47 again of the squares on straight lines, as `BookI.Prop47.sq`, the form in which II.9 to II.14, III.14, III.35 and III.36 cite it."
+kind = "different"
+helper = "Prop46.square_eq"
+note = "Each given square has the area of the outward square on its base, whichever side it stands on (`Prop46.square_eq`, by I.4 and I.46). These equalities transfer the outward result."
 
 [figure]
-case = "the three squares standing outward from the right-angled triangle, as in the main theorem; its companion also covers squares on either side of each base"
+case = "the three squares standing outward, as in Euclid's figure and the proof of `Prop47`"
 
 [review]
 stage = "full"
-commit = "bfc4faab3"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-run = "card 220, cross-family sign-off: original Prop47 by OpenAI Codex at 0c244bc0, begun from the voyage 4 challenger's X47 (54a08e61) and keeping many lines (card 618, ship RT: X47's family is Claude; git names no writer for it, since 54a08e61's co-author line is the first mate's, but voyage 4's workflow log, wf_f295bd71, kept outside the repository, shows the challenger, its agent 'challenge:statements' on Claude Opus 5.5, writing ScratchChallenge47.lean at 18:48 on 15 October 2026, Pacific time, before 54a08e61 committed it at 19:16); Prop47.within by the Claude first mate from X47.within; Prop47.general added at 16875e3b, its proof author's family unrecorded; current file read by GPT-6 Astra (Codex) at adbf6993 and Claude Opus 5.5; ship XS, reader XS-r-I44-I47, independent re-read at 78fb461d; read-through 02 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, an independent reader (#220), of the family that wrote X47 but not the original Prop47, independent re-read at 18e4e614 (reader RT-c1); issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by Claude Opus 5.5, an independent reader (#220), of the family that wrote X47 but not the original Prop47, ship TT, reader TT-swI-r3; previous reviewer: Claude Opus 5.5, independent reader; card #295, ship R3: re-read in full after the disclosures (written by Claude, crew R3-d-w1), by GPT-6 Astra (Codex), reader R3-d-r1, at 7103f442a; card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482c, at f9d627547; card #618, ship RT: read in full after X47's family was recorded on #482's record, by GPT-6 Astra (Codex), reader RT-r618d, at d95e09dba; card #515 (Metric 5's consumers onto I.13's bound), staging, written by Claude (ship C7): read in full by GPT-6 Astra (Codex), reader C7-stg515-rev, at 0cd594d70; #525, read-through 03's named editorial findings mended at main: re-read whole by GPT-6 Astra (Codex), an independent reader who wrote none of this (#478), independent reader RD-s4b, at bfc4faab3"
-lean = "sha256:04488a51a9f5ee9d"
-text = "sha256:d99d9ea2fd3dcebb"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:40310af66085d600"
+gate = "claude 96 CLEAR (cut at 6b955ead); astra 95 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 96 CLEAR; astra 95 CLEAR."
+lean = "sha256:40310af66085d600"
+text = "sha256:f52b1759bcb7c494"
+page = "sha256:0494b83a21f83f23"
+lemmas = "sha256:06a9ed0c629645e3"
+unread = []
+verdict = "sha256:67ee6117c28d341a"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

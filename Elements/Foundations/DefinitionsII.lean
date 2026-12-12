@@ -23,7 +23,7 @@ equal; he takes it for granted every time he says "BH is the rectangle A, BC, fo
 is contained by GB, BC, and BG is equal to A" (II.1). So `rect` is defined by
 choosing one of those areas, and the proof that they are all one area, so that the
 choice makes no difference, is given once (`Rectangle.contained`, in
-`Elements/BookII/Rectangles.lean`), from I.4 and I.34.
+`Elements/BookI/Squares.lean`), from I.4 and I.34.
 
 A rectangle with a side that is nothing is nothing, as the "triangle" with a
 repeated corner is (System E, Metric 6).
@@ -58,8 +58,8 @@ rectangle is equal to it. -/
 noncomputable def rect (A B C D : Point) : Area :=
   Classical.epsilon (Contain ‖A B‖ ‖C D‖)
 
-/-- **The square on `AB`**: the rectangle contained by `AB`, `AB`, the area of any
-square described on a straight line equal to `AB` (`Square.eq_sq`). -/
+/-- **The square on `AB`**: the rectangle contained by `AB`, `AB`, the area of any square
+described on a straight line equal to `AB` (`Square.eq_sq`, `Square.described`). -/
 noncomputable def sq (A B : Point) : Area := rect A B A B
 
 end Elements

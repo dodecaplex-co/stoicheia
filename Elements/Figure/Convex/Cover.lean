@@ -20,9 +20,9 @@ namespace Elements.Figures
 open Tacit
 
 /-- A convex outline read from its second corner is convex. -/
-theorem ConvexOutline.rotate {c : Point} {cs : List Point} (h : ConvexOutline (c :: cs)) :
-    ConvexOutline (cs ++ [c]) := by
-  exact (convexOutline_rotate_iff c cs).mpr h
+theorem ConvexOutline.rotate {C' : Point} {cs : List Point} (h : ConvexOutline (C' :: cs)) :
+    ConvexOutline (cs ++ [C']) := by
+  exact (convexOutline_rotate_iff C' cs).mpr h
 
 /-- A convex outline read the other way round is convex. -/
 theorem ConvexOutline.reverse {cs : List Point} (h : ConvexOutline cs) :
@@ -34,12 +34,12 @@ theorem ConvexOutline.reverse {cs : List Point} (h : ConvexOutline cs) :
       (List.mem_reverse.mp hP) Q (List.mem_reverse.mp hQ) hP₂ hP₁ hQ₂ hQ₁).swap
 
 /-- The region does not depend on the corner the outline is read from. -/
-theorem convexRegion_rotate (c : Point) (cs : List Point) (X : Point) :
-    ConvexRegion (cs ++ [c]) X ↔ ConvexRegion (c :: cs) X := by
+theorem convexRegion_rotate (C' : Point) (cs : List Point) (X : Point) :
+    ConvexRegion (cs ++ [C']) X ↔ ConvexRegion (C' :: cs) X := by
   constructor <;> intro h s hs P hP hP₁ hP₂
-  · exact h s ((mem_sides_rotate c cs s).mpr hs) P
+  · exact h s ((mem_sides_rotate C' cs s).mpr hs) P
       (by simpa [or_comm] using hP) hP₁ hP₂
-  · exact h s ((mem_sides_rotate c cs s).mp hs) P
+  · exact h s ((mem_sides_rotate C' cs s).mp hs) P
       (by simpa [or_comm] using hP) hP₁ hP₂
 
 /-- Each triangle of a convex outline's fan is a triangle. -/

@@ -6,17 +6,21 @@ import Elements.Figure.Sides
 /-!
 # Book Zero: angles
 
-An angle, for Euclid, is made by two straight lines that meet, and he names it by
+A plane angle, for Euclid, is "the inclination to one another of two lines in a plane
+which meet one another and do not lie in a straight line" [Def. 8], and it is rectilineal
+"when the lines containing the angle are straight" [Def. 9]. The angles of this file are
+rectilineal. He names such an angle by
 three letters without ever asking which points of its arms the letters stand
-for. "The angle FAG is common to both triangles", "the angle DBC is the angle
-ABC": an angle depends only on its two rays. He reads straight off the figure
+for. Two triangles "contain a common angle, the angle FAG" (I.5), their angles
+FAC and GAB; "the angle DBC is equal to the angle ACB" (I.6), where DBC is the
+angle ABC, D lying on BA: an angle depends only on its two rays. He reads straight off the figure
 that an angle of a triangle is something, when one angle is made up of two
 others (and so is greater than either), and when a straight line drawn within
 an angle crosses the straight line joining its arms; and he takes for granted
 that a ray from a point of a straight line stays on one side of it, and that on
 one side of a straight line only one ray from a point of it makes a given angle
-with it. These are those facts, from System E's diagram rules (Avigad, Dean and
-Mumma, §3.4 and §3.6).
+with it. These are those facts, from straight lines drawn by Postulate 1 and System E's diagram
+rules (Avigad, Dean and Mumma, §3.4 and §3.6), with its rules for magnitudes (§3.5) and C.N. 5.
 -/
 
 namespace Elements
@@ -161,9 +165,9 @@ theorem crossbar {D : Point} (hDC : SameSideOf D C A B) (hDB : SameSideOf D B A 
 
 /-! ## A ray and the sides of a straight line -/
 
-/-- A point G on the ray from D through P is on the same side of the straight
-line DE as P: the ray leaves DE at D and never crosses it again (System E,
-Pasch 4). -/
+/-- If P is on F's side of the straight line DE, a point G on the ray from D
+through P is on F's side too: the ray leaves DE at D and never crosses it again
+(System E, Pasch 4). -/
 theorem SameSideOf.of_onRay {D E F G P : Point} (hG : OnRay G D P) (hP : SameSideOf P F D E) :
     SameSideOf G F D E := by
   have hDE : D ≠ E := hP.1
@@ -243,8 +247,85 @@ theorem onRay_of_angle_eq {D E F P : Point} (hPF : SameSideOf P F D E)
       have hlt := CommonNotion5 (a := ∠ E D F) hFDP
       rw [← hadd] at hlt
       exact lt_irrefl _ hlt
-  /- And P is on F's side of D, not beyond D: a point between P and
+  /- And P is on F's side of D, not beyond D: D lying between P and
      F would put them on opposite sides of DE (Pasch 3). -/
   exact OnRay.of_sameSideOf hPF ⟨M, hD_M, hF_M, hP_M⟩ hPD
+
+/-- Replacing B by another point P on the ray from A through B preserves the
+triangle ABC. -/
+theorem Triangle.of_onRay {P : Point} (h : Triangle A B C) (hP : OnRay P A B) :
+    Triangle A P C :=
+  h.of_collinear_right hP.2.2.1 hP.2.1.symm
+
+/-- Two distinct points C and D on the same side of AB, equidistant from A,
+cannot lie on one straight line through A, so ACD is a triangle (Heath on
+I.7, vol. 1, p. 260). -/
+theorem Triangle.of_sameSideOf_len_eq {D : Point} (hCD : SameSideOf C D A B)
+    (hCA : ‖C A‖ = ‖D A‖) (hne : C ≠ D) : Triangle A C D := by
+  intro hcol
+  exact hne ((OnRay.of_sameSideOf hCD.symm hcol hCD.symm.triangle.ne₁₃.symm).eq_of_len_eq
+    (by rw [len_symm A D, ← hCA, len_symm C A])).symm
+
+/-- Adjacent angle interiority (Euclid's I.13 figure, seen from the other end
+of CD): if BA falls within the angle CBE (A on E's side of BC and on C's
+side of BE), and CB is produced to D, then BE falls within the angle DBA. -/
+theorem SameSideOf.within_adjacent {A B C D E : Point} (hCBD : Between C B D)
+    (hAE : SameSideOf A E B C) (hAC : SameSideOf A C B E) :
+    SameSideOf E A B D ∧ SameSideOf E D B A := by
+  obtain ⟨L, hC_L, hB_L, hD_L⟩ := collinear_of_between hCBD
+  have hBD : B ≠ D := (ne_of_between (between_symm hCBD)).symm
+  have hAE_BD : SameSideOf A E B D := SameSideOf.of_line hBD hB_L hD_L (hAE.sameSide hB_L hC_L)
+  have hCD : OppositeSidesOf C D B E := (OppositeSidesOf.of_between hAC.symm.triangle.bac hCBD).swap
+  have hAD : OppositeSidesOf A D B E := hAC.trans_opposite hCD
+  exact ⟨hAE_BD.symm, (SameSideOf.of_same_opposite hAE_BD.symm hAD.symm).symm⟩
+
+/-- For two points C and D on one side of AB, not on one straight line with A,
+either the ray from A through D meets BC between B and C, or the ray from A
+through C meets BD between B and D (Heath on I.7, vol. 1, p. 260). -/
+theorem SameSideOf.crossbar_or {D : Point} (hCD : SameSideOf C D A B)
+    (hACD : Triangle A C D) :
+    (∃ Y : Point, Between B Y C ∧ OnRay Y A D) ∨
+      (∃ Y : Point, Between B Y D ∧ OnRay Y A C) := by
+  by_cases h : SameSideOf D B A C
+  · exact Or.inl (crossbar hCD.symm h)
+  · obtain ⟨M, hAM, hCM⟩ := Postulate1 A C hACD.ne₁₂
+    have hBD : OppositeSidesOf B D A C := OppositeSidesOf.of_line hACD.ne₁₂ hAM hCM
+      ⟨hCD.triangle.acb.off_line hAM hCM, hACD.off_line hAM hCM,
+        fun hs => h (SameSideOf.of_line hACD.ne₁₂ hAM hCM (same_side_symm hs))⟩
+    exact Or.inr (crossbar hCD (SameSideOf.of_same_opposite hCD hBD).symm)
+
+/-- The part is less than the whole, for angles split by an interior ray
+(left part): if R lies within the angle PVQ, then PVR is less than PVQ
+(`angle_add_of_within`, C.N. 5). -/
+theorem angle_lt_of_within {V P Q R : Point} (hRQ : SameSideOf R Q V P)
+    (hRP : SameSideOf R P V Q) : ∠ P V R < ∠ P V Q := by
+  rw [angle_add_of_within hRQ hRP]
+  exact CommonNotion5 hRP.triangle.cab.angle_pos
+
+/-- The part is less than the whole, for angles split by an interior ray
+(right part): if R lies within the angle PVQ, then RVQ is less than PVQ
+(`angle_add_of_within`, C.N. 5). -/
+theorem angle_lt_of_within_right {V P Q R : Point} (hRQ : SameSideOf R Q V P)
+    (hRP : SameSideOf R P V Q) : ∠ R V Q < ∠ P V Q := by
+  rw [angle_add_of_within hRQ hRP, add_comm]
+  exact CommonNotion5 hRQ.triangle.bac.angle_pos
+
+/-- The part is less than the whole, for angles on a chord (left part):
+if R lies between P and Q, and V is off PQ, then PVR is less than PVQ. -/
+theorem angle_lt_of_between_left {V P Q R : Point} (hPQV : Triangle P Q V)
+    (h : Between P R Q) : ∠ P V R < ∠ P V Q := by
+  rw [angle_add_of_between hPQV h]
+  exact CommonNotion5 (hPQV.bac.of_between_left (between_symm h)).bca.angle_pos
+
+/-- Angle transfer along either ray from C: if C lies between D and E, and the
+angles DCF and ECF are both α, with F other than C, then every point P of the
+straight line DE other than C makes the angle α with CF (`OnRay.cases_of_between`). -/
+theorem angle_eq_of_collinear_between {C D E F P : Point} {α : Angle}
+    (hDCE : Between D C E) (hP : Collinear D E P) (hPC : P ≠ C) (hFC : F ≠ C)
+    (hD : ∠ D C F = α) (hE : ∠ E C F = α) : ∠ P C F = α := by
+  obtain ⟨L, hD_L, hE_L, hP_L⟩ := hP
+  rcases OnRay.cases_of_between hDCE hD_L hE_L hP_L hPC with hPD | hPE
+  · exact (angle_onRay_left hPD hFC).trans hD
+  · exact (angle_onRay_left hPE hFC).trans hE
 
 end Elements

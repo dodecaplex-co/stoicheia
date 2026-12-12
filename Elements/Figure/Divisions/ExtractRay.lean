@@ -102,25 +102,28 @@ noncomputable def crossPt (X Q : Point) (s : Point × Point) : Point :=
 noncomputable def crossPts (X Q : Point) (S : List (Point × Point)) : List Point :=
   (S.filter fun s => decide (RayCrosses X Q s)).map (crossPt X Q)
 
-theorem crossPt_spec {X Q : Point} {s : Point × Point} (h : RayCrosses X Q s) :
+/-- The selected crossing point lies on the ray and between the edge endpoints. -/
+theorem cross_pt_spec {X Q : Point} {s : Point × Point} (h : RayCrosses X Q s) :
     OnRay (crossPt X Q s) X Q ∧ Between s.1 (crossPt X Q s) s.2 := by
   unfold crossPt
   simp only [h, ↓reduceDIte]
   exact Classical.choose_spec h
 
-theorem mem_crossPts {X Q : Point} {S : List (Point × Point)} {Y : Point}
+/-- Every enumerated crossing point lies on the ray and on an enumerated edge. -/
+theorem mem_cross_pts {X Q : Point} {S : List (Point × Point)} {Y : Point}
     (hY : Y ∈ crossPts X Q S) : OnRay Y X Q ∧ ∃ s ∈ S, Between s.1 Y s.2 := by
   obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hY
   rw [List.mem_filter, decide_eq_true_eq] at hs
-  obtain ⟨h1, h2⟩ := crossPt_spec hs.2
+  obtain ⟨h1, h2⟩ := cross_pt_spec hs.2
   exact ⟨h1, s, hs.1, h2⟩
 
-theorem crossPts_mem {X Q : Point} {ℓ : Line} (hX : OnLine X ℓ) (hQ : OnLine Q ℓ)
-    {S : List (Point × Point)} (hoff : ∀ s ∈ S, ¬ OnLine s.1 ℓ) {s : Point × Point}
+/-- A ray crossing an edge contributes its intersection to the crossing points. -/
+theorem cross_pts_mem {X Q : Point} {L' : Line} (hX : OnLine X L') (hQ : OnLine Q L')
+    {S : List (Point × Point)} (hoff : ∀ s ∈ S, ¬ OnLine s.1 L') {s : Point × Point}
     (hs : s ∈ S) {Y : Point} (hY : OnRay Y X Q) (hb : Between s.1 Y s.2) :
     Y ∈ crossPts X Q S := by
   have hc : RayCrosses X Q s := ⟨Y, hY, hb⟩
-  obtain ⟨h1, h2⟩ := crossPt_spec hc
+  obtain ⟨h1, h2⟩ := cross_pt_spec hc
   have he : crossPt X Q s = Y :=
     OutlineFacts.cross_unique (hoff s hs) (h1.onLine hX hQ) (hY.onLine hX hQ) h2 hb
   rw [← he]
@@ -129,38 +132,38 @@ theorem crossPts_mem {X Q : Point} {ℓ : Line} (hX : OnLine X ℓ) (hQ : OnLine
 /-- **The first crossing.** If a ray crosses one of finitely many sides whose ends are off its
 straight line, some crossing point has no point of any side strictly between it and the
 start. -/
-theorem first_hit {X Q : Point} {ℓ : Line} (hX : OnLine X ℓ) (hQ : OnLine Q ℓ)
-    {S : List (Point × Point)} (hoff : ∀ s ∈ S, ¬ OnLine s.1 ℓ ∧ ¬ OnLine s.2 ℓ)
+theorem first_hit {X Q : Point} {L' : Line} (hX : OnLine X L') (hQ : OnLine Q L')
+    {S : List (Point × Point)} (hoff : ∀ s ∈ S, ¬ OnLine s.1 L' ∧ ¬ OnLine s.2 L')
     (hc : ∃ s ∈ S, RayCrosses X Q s) :
     ∃ Y0 : Point, OnRay Y0 X Q ∧ (∃ s ∈ S, Between s.1 Y0 s.2) ∧
       ∀ U : Point, Between X U Y0 → ∀ s ∈ S, ¬ OnFiniteLine U s.1 s.2 := by
   obtain ⟨s, hs, Y, hY, hb⟩ := hc
   have hne : crossPts X Q S ≠ [] :=
-    List.ne_nil_of_mem (crossPts_mem hX hQ (fun s hs => (hoff s hs).1) hs hY hb)
+    List.ne_nil_of_mem (cross_pts_mem hX hQ (fun s hs => (hoff s hs).1) hs hY hb)
   obtain ⟨Y0, hY0, hnear⟩ := nearest X _ hne
-  obtain ⟨hY0r, hY0s⟩ := mem_crossPts hY0
+  obtain ⟨hY0r, hY0s⟩ := mem_cross_pts hY0
   refine ⟨Y0, hY0r, hY0s, fun U hU t ht hUt => ?_⟩
   have hUr := onRay_of_between hU hY0r
-  have hUℓ : OnLine U ℓ := hUr.onLine hX hQ
+  have hUℓ : OnLine U L' := hUr.onLine hX hQ
   have hU1 : U ≠ t.1 := fun e => (hoff t ht).1 (e ▸ hUℓ)
   have hU2 : U ≠ t.2 := fun e => (hoff t ht).2 (e ▸ hUℓ)
   rcases hUt with e | e | hUt
   · exact hU1 e
   · exact hU2 e
-  · exact hnear U (crossPts_mem hX hQ (fun s hs => (hoff s hs).1) ht hUr hUt) hU
+  · exact hnear U (cross_pts_mem hX hQ (fun s hs => (hoff s hs).1) ht hUr hUt) hU
 
 /-- **The last crossing.** If a ray crosses one of finitely many sides whose first ends are off
 its straight line, some crossing point has no crossing point beyond it. -/
-theorem last_hit {X Q : Point} {ℓ : Line} (hX : OnLine X ℓ) (hQ : OnLine Q ℓ)
-    {S : List (Point × Point)} (hoff : ∀ s ∈ S, ¬ OnLine s.1 ℓ)
+theorem last_hit {X Q : Point} {L' : Line} (hX : OnLine X L') (hQ : OnLine Q L')
+    {S : List (Point × Point)} (hoff : ∀ s ∈ S, ¬ OnLine s.1 L')
     (hc : ∃ s ∈ S, RayCrosses X Q s) :
     ∃ Z0 : Point, OnRay Z0 X Q ∧ (∃ s ∈ S, Between s.1 Z0 s.2) ∧
       ∀ s ∈ S, ∀ Y : Point, OnRay Y X Q → Between s.1 Y s.2 → ¬ Between X Z0 Y := by
   obtain ⟨s, hs, Y, hY, hb⟩ := hc
-  have hne : crossPts X Q S ≠ [] := List.ne_nil_of_mem (crossPts_mem hX hQ hoff hs hY hb)
+  have hne : crossPts X Q S ≠ [] := List.ne_nil_of_mem (cross_pts_mem hX hQ hoff hs hY hb)
   obtain ⟨Z0, hZ0, hfar⟩ := farthest X _ hne
-  obtain ⟨hZ0r, hZ0s⟩ := mem_crossPts hZ0
-  exact ⟨Z0, hZ0r, hZ0s, fun t ht Y hY hb => hfar Y (crossPts_mem hX hQ hoff ht hY hb)⟩
+  obtain ⟨hZ0r, hZ0s⟩ := mem_cross_pts hZ0
+  exact ⟨Z0, hZ0r, hZ0s, fun t ht Y hY hb => hfar Y (cross_pts_mem hX hQ hoff ht hY hb)⟩
 
 /-- Beyond the last crossing, a ray from it crosses nothing. -/
 theorem beyond_last {X Q Z0 Q' : Point} {S : List (Point × Point)}
@@ -175,15 +178,15 @@ theorem beyond_last {X Q Z0 Q' : Point} {S : List (Point × Point)}
 
 /-- From a point that is none of finitely many points, some straight line through it passes
 through none of them, given some triangle to choose its direction in. -/
-theorem line_avoiding {X : Point} {vs : List Point} (hX : X ∉ vs) {a b c : Point}
-    (habc : Triangle a b c) :
-    ∃ Q : Point, ∃ ℓ : Line, X ≠ Q ∧ OnLine X ℓ ∧ OnLine Q ℓ ∧ ∀ V ∈ vs, ¬ OnLine V ℓ := by
+theorem line_avoiding {X : Point} {vs : List Point} (hX : X ∉ vs) {A' B' C' : Point}
+    (habc : Triangle A' B' C') :
+    ∃ Q : Point, ∃ L' : Line, X ≠ Q ∧ OnLine X L' ∧ OnLine Q L' ∧ ∀ V ∈ vs, ¬ OnLine V L' := by
   obtain ⟨K, hXK⟩ := exists_line_through X
   obtain ⟨Q, -, hQ⟩ := triangle_point_avoiding habc
     (K :: vs.map fun V => Classical.choose (collinear_of_two X V))
   have hXQ : X ≠ Q := fun e => hQ K List.mem_cons_self (e ▸ hXK)
-  obtain ⟨ℓ, hXℓ, hQℓ⟩ := Postulate1 X Q hXQ
-  exact ⟨Q, ℓ, hXQ, hXℓ, hQℓ,
+  obtain ⟨L', hXℓ, hQℓ⟩ := Postulate1 X Q hXQ
+  exact ⟨Q, L', hXQ, hXℓ, hQℓ,
     CoverFacts.joins_off (fun L hL => hQ L (List.mem_cons_of_mem _ hL)) hX hXℓ hQℓ⟩
 
 /-- A point off a loop's boundary is none of its corners. -/
@@ -203,8 +206,8 @@ section TwoLoops
 variable {A B : List Point}
 
 /-- The ends of the sides of two loops are their corners. -/
-theorem ends_off {ℓ : Line} (hoff : ∀ V ∈ A ++ B, ¬ OnLine V ℓ) :
-    ∀ s ∈ sides A ++ sides B, ¬ OnLine s.1 ℓ ∧ ¬ OnLine s.2 ℓ := by
+theorem ends_off {L' : Line} (hoff : ∀ V ∈ A ++ B, ¬ OnLine V L') :
+    ∀ s ∈ sides A ++ sides B, ¬ OnLine s.1 L' ∧ ¬ OnLine s.2 L' := by
   intro s hs
   rcases List.mem_append.mp hs with hs | hs
   · exact ⟨hoff _ (List.mem_append_left _ (LoopFacts.side_mem hs).1),
@@ -213,8 +216,8 @@ theorem ends_off {ℓ : Line} (hoff : ∀ V ∈ A ++ B, ¬ OnLine V ℓ) :
       hoff _ (List.mem_append_right _ (LoopFacts.side_mem hs).2)⟩
 
 /-- A crossing point of a ray through no corner, on a side of A, is off B's boundary. -/
-theorem hit_off {ℓ : Line} (hmeet : ∀ X, LoopBoundary A X → LoopBoundary B X → X ∈ A ∨ X ∈ B)
-    (hoff : ∀ V ∈ A ++ B, ¬ OnLine V ℓ) {Y : Point} (hYℓ : OnLine Y ℓ)
+theorem hit_off {L' : Line} (hmeet : ∀ X, LoopBoundary A X → LoopBoundary B X → X ∈ A ∨ X ∈ B)
+    (hoff : ∀ V ∈ A ++ B, ¬ OnLine V L') {Y : Point} (hYℓ : OnLine Y L')
     (hYA : LoopBoundary A Y) : ¬ LoopBoundary B Y := by
   intro hYB
   rcases hmeet Y hYA hYB with h | h
@@ -227,7 +230,7 @@ A, with the same status for A. -/
 theorem first_crossing (hA : SimpleLoop A) (hB : SimpleLoop B)
     (hmeet : ∀ X, LoopBoundary A X → LoopBoundary B X → X ∈ A ∨ X ∈ B)
     {X : Point} (hXA : ¬ LoopBoundary A X) (hXB : ¬ LoopBoundary B X) (hin : LoopInside A X)
-    {a b c : Point} (habc : Triangle a b c) :
+    {A' B' C' : Point} (habc : Triangle A' B' C') :
     (∃ Y, LoopBoundary A Y ∧ ¬ LoopBoundary B Y ∧ (LoopInside B X ↔ LoopInside B Y)) ∨
       (∃ Y, LoopBoundary B Y ∧ ¬ LoopBoundary A Y ∧ (LoopInside A X ↔ LoopInside A Y)) := by
   have hXv : X ∉ A ++ B := by
@@ -238,11 +241,11 @@ theorem first_crossing (hA : SimpleLoop A) (hB : SimpleLoop B)
   obtain ⟨Q, ℓ, hXQ, hXℓ, hQℓ, hoff⟩ := line_avoiding hXv habc
   have hgA : GoodRay A X Q :=
     OutlineFacts.good_of_line hXQ hXℓ hQℓ fun V hV => hoff V (List.mem_append_left _ hV)
-  have hodd := (loop_inside_iff hA hXA hgA).mp hin
+  have hodd := (OutlineFacts.inside_iff hA hXA hgA).mp hin
   have hcA : ∃ s ∈ sides A, RayCrosses X Q s := by
     refine Classical.byContradiction fun hno => ?_
     have h0 : crossingCount A X Q = 0 :=
-      LoopFacts.crossingCount_eq_zero fun s hs hc => hno ⟨s, hs, hc⟩
+      LoopFacts.crossing_count_eq_zero fun s hs hc => hno ⟨s, hs, hc⟩
     rw [h0] at hodd
     exact absurd hodd (by decide)
   obtain ⟨s, hs, hcs⟩ := hcA
@@ -326,11 +329,11 @@ theorem not_both_inside (hA : SimpleLoop A) (hB : SimpleLoop B)
   obtain ⟨Q, ℓ, hPQ, hPℓ, hQℓ, hoff⟩ := line_avoiding hPv habc
   have hgB : GoodRay B P Q :=
     OutlineFacts.good_of_line hPQ hPℓ hQℓ fun V hV => hoff V (List.mem_append_right _ hV)
-  have hodd := (loop_inside_iff hB hPB hgB).mp hPin
+  have hodd := (OutlineFacts.inside_iff hB hPB hgB).mp hPin
   have hcB : ∃ t ∈ sides B, RayCrosses P Q t := by
     refine Classical.byContradiction fun hno => ?_
     have h0 : crossingCount B P Q = 0 :=
-      LoopFacts.crossingCount_eq_zero fun t ht hc => hno ⟨t, ht, hc⟩
+      LoopFacts.crossing_count_eq_zero fun t ht hc => hno ⟨t, ht, hc⟩
     rw [h0] at hodd
     exact absurd hodd (by decide)
   obtain ⟨t, ht, hct⟩ := hcB
@@ -343,20 +346,20 @@ theorem not_both_inside (hA : SimpleLoop A) (hB : SimpleLoop B)
   have hnone := beyond_last hZ0r hlast hQ'
   have hzero : ∀ {L : List Point}, (∀ r ∈ sides L, r ∈ sides A ++ sides B) →
       crossingCount L Z0 Q' = 0 := fun hsub =>
-    LoopFacts.crossingCount_eq_zero fun r hr => hnone r (hsub r hr)
+    LoopFacts.crossing_count_eq_zero fun r hr => hnone r (hsub r hr)
   rcases List.mem_append.mp hu with hu | hu
   · have hZA := boundary_of_side hu hZ0u
     have hZB := hit_off hmeet hoff hZ0ℓ hZA
     have hgB' : GoodRay B Z0 Q' :=
       OutlineFacts.good_of_line hZQ' hZ0ℓ hQ'ℓ fun V hV => hoff V (List.mem_append_right _ hV)
-    have h := (loop_inside_iff hB hZB hgB').mp (hsA Z0 hZA hZB)
+    have h := (OutlineFacts.inside_iff hB hZB hgB').mp (hsA Z0 hZA hZB)
     rw [hzero fun r hr => List.mem_append_right _ hr] at h
     exact absurd h (by decide)
   · have hZB := boundary_of_side hu hZ0u
     have hZA : ¬ LoopBoundary A Z0 := fun hZA => hit_off hmeet hoff hZ0ℓ hZA hZB
     have hgA' : GoodRay A Z0 Q' :=
       OutlineFacts.good_of_line hZQ' hZ0ℓ hQ'ℓ fun V hV => hoff V (List.mem_append_left _ hV)
-    have h := (loop_inside_iff hA hZA hgA').mp (hsB Z0 hZB hZA)
+    have h := (OutlineFacts.inside_iff hA hZA hgA').mp (hsB Z0 hZB hZA)
     rw [hzero fun r hr => List.mem_append_left _ hr] at h
     exact absurd h (by decide)
 

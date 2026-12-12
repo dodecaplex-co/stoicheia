@@ -21,8 +21,8 @@ in Book Zero (`Figure/Regions.lean`).
   the straight line through the centre, and the other points are farther [I. 17, I. 19,
   I. 20].
 * **The order of rectilineal angles.** For two rectilineal angles with a common arm, on one
-  side of it, the comparison near the vertex is the order of the angles, and comparisons
-  chain.
+  side of it, the comparison near the vertex is the order of the angles; and a region
+  locally equal to a lesser one is less than the same region.
 * **Near the vertex, in a circle.** An angle between two straight lines in a circle lies
   within it near its vertex; and where one arm runs into a circle and the other stays
   without it, every circle about the vertex holds whole circles on either side of the
@@ -63,7 +63,8 @@ theorem InsideCircle.of_between
   exact BookIII.Prop2 hP hQ C hPCQ
 
 /-- **A straight line that has left the circle does not come back.** If C, not within the
-circle, lies between A, on or within it, and B, then B is without the circle: were B on or within it, C would be within. [III. 2] -/
+circle, lies between A, on or within it, and B, then B is without the circle: were B on or within
+it, C would be within. [III. 2] -/
 theorem OutsideCircle.of_between
     (hA : InsideCircle A α ∨ OnCircle A α) (hC : ¬ InsideCircle C α) (h : Between A C B) :
     OutsideCircle B α :=
@@ -84,7 +85,7 @@ theorem Triangle.of_onCircle_centre
 /-- **The angle of a segment, as Euclid draws it.** For a straight line AC in a circle, and a
 point S off AC, the angle of the segment on S's side is well formed: the ray AC passes
 within the circle, between A and C. [III. 2] -/
-theorem MixedAngle.wellFormed_ofSegment {S : Point}
+theorem MixedAngle.well_formed_of_segment {S : Point}
     (hA : OnCircle A α) (hC : OnCircle C α) (hAC : A ≠ C) (hS : ¬ Collinear A C S) :
     (MixedAngle.ofSegment A C α S).WellFormed := by
   obtain ⟨L, hA_L, hC_L⟩ := Postulate1 A C hAC
@@ -276,31 +277,7 @@ theorem WithinAngle.locallyLess_iff (hDC : SameSideOf D C A B) :
     exact hD ((WithinAngle.eq_of_angle_eq hDC h).2 hC)
   · exact (not_locallyWithin hL.1 (WithinAngle.locallyLess_of_lt hDC.symm h).2.nearVertex).elim
 
-/-- **Locally equal is equal.** For two rectilineal angles BAD, BAC with the common arm AB
-and D, C on the same side of it, the angles are locally equal exactly when they are equal as
-angles. [I. 12, I. 17, I. 19] -/
-theorem WithinAngle.locallyEqual_iff (hDC : SameSideOf D C A B) :
-    LocallyEqual A (WithinAngle B A D) (WithinAngle B A C) ↔ ∠ B A D = ∠ B A C := by
-  constructor
-  · intro hE
-    rcases lt_trichotomy (∠ B A D) (∠ B A C) with h | h | h
-    · exact (not_locallyWithin hE.2 (WithinAngle.locallyLess_of_lt hDC h).2.nearVertex).elim
-    · exact h
-    · exact (not_locallyWithin hE.1
-        (WithinAngle.locallyLess_of_lt hDC.symm h).2.nearVertex).elim
-  · intro h
-    obtain ⟨γ, hγ⟩ := exists_circle_about A
-    exact ⟨⟨γ, hγ, fun P _ hP => (WithinAngle.eq_of_angle_eq (P := P) hDC h).1 hP⟩,
-      ⟨γ, hγ, fun P _ hP => (WithinAngle.eq_of_angle_eq (P := P) hDC h).2 hP⟩⟩
 
-/-- **Less than a less is less.** Near A, R lies within S and S within T; the whole
-circles of T outside S, shrunk to the circle where R lies within S, are outside R.
-[I. 20] -/
-theorem LocallyLess.trans {R S T : Point → Prop} (h₁ : LocallyLess A R S)
-    (h₂ : LocallyLess A S T) : LocallyLess A R T := by
-  refine ⟨h₁.1.trans h₂.1, ?_⟩
-  obtain ⟨γ₁, hγ₁, f₁⟩ := h₁.1
-  exact h₂.2.mono_near hγ₁ fun Q hQ hT => ⟨hT.1, fun hR => hT.2 (f₁ Q hQ hR)⟩
 
 /-- **Equal angles compare alike, on the left.** If R and R' are locally equal, and R is
 locally less than S, so is R'. [I. 20] -/
@@ -310,13 +287,6 @@ theorem LocallyLess.congr_left {R R' S : Point → Prop} (hE : LocallyEqual A R 
   obtain ⟨γ₁, hγ₁, f₁⟩ := hE.2
   exact h.2.mono_near hγ₁ fun Q hQ hT => ⟨hT.1, fun hR' => hT.2 (f₁ Q hQ hR')⟩
 
-/-- **Equal angles compare alike, on the right.** If S and S' are locally equal, and R is
-locally less than S, it is locally less than S'. [I. 20] -/
-theorem LocallyLess.congr_right {R S S' : Point → Prop} (hE : LocallyEqual A S S')
-    (h : LocallyLess A R S) : LocallyLess A R S' := by
-  refine ⟨h.1.trans hE.1, ?_⟩
-  obtain ⟨γ₁, hγ₁, f₁⟩ := hE.1
-  exact h.2.mono_near hγ₁ fun Q hQ hT => ⟨f₁ Q hQ hT.1, hT.2⟩
 
 /-! ## Near the vertex, in a circle -/
 
@@ -422,6 +392,6 @@ theorem near_inside_of_onRay {K : Point} (hA : OnCircle A α)
     (hK : OnRay K A C) (hKα : InsideCircle K α ∨ OnCircle K α) :
     LocallyWithin A (fun P => OnRay P A C) (fun P => InsideCircle P α) := by
   obtain ⟨γ₀, hγ₀, hnear⟩ := near_inside_of_ray hA hKα hK.2.1.symm
-  exact ⟨γ₀, hγ₀, fun P hP hPC => hnear P hP (OnRay.of_sameRay hPC hK)⟩
+  exact ⟨γ₀, hγ₀, fun P hP hPC => hnear P hP (OnRay.of_same_ray hPC hK)⟩
 
 end Elements

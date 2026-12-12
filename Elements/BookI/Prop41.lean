@@ -25,12 +25,11 @@ theorem Prop41 {A B C D E : Point} (hABCD : Parallelogram A B C D) (hE : Colline
   have hpar : Parallel AE BC := (hABCD.2.parallel hB hC hD_AE hA_AE).symm
   -- I say that the parallelogram ABCD is double of the triangle BEC.
   -- For let AC be joined.
-  /- The area `quadArea A B C D` already measures ABCD by its diameter AC,
-     as the triangles ABC and ACD together. -/
+  /- AC is joined by Postulate 1 in `Prop37` and `Prop34.bisect` below. The area
+     `quadArea A B C D` measures ABCD by this diameter, as the triangles ABC and ACD together. -/
   -- Then the triangle ABC is equal to the triangle EBC;
   -- for it is on the same base BC with it and in the same parallels BC, AE. [I. 37]
-  have hEBC : Triangle E B C :=
-    (Triangle.of_line hB hC hABCD.2.1 (hpar.not_onLine hE_AE)).cab
+  have hEBC : Triangle E B C := (hpar.symm.triangle hB hC hABCD.2.1 hE_AE).cab
   have h37 : △ A B C = △ E B C :=
     Prop37 hABCD.triangle hEBC ⟨AE, BC, hpar, hA_AE, hE_AE, hB, hC⟩
   -- But the parallelogram ABCD is double of the triangle ABC;

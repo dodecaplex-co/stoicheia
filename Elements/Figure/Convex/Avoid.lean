@@ -11,12 +11,12 @@ the same side of finitely many straight lines as the point (`small_triangle`). T
 shortening uses finite constructions and plane separation, with the facts about a triangle
 that come first: a point between a corner and an inner point of the opposite side is inside
 it (`inside_triangle_of_between`), every triangle has an inner point, and every point is
-inside some triangle. The initial frame for `small_triangle` comes from `exists_off_line`,
-whose proof draws circles and compares lengths. No coordinates or limiting argument is used.
+inside some triangle. Points between others come from `exists_point_between`, and the frame
+of `small_triangle` from `exists_off_line`: both proofs draw circles. No coordinates or
+limiting argument is used.
 
-These constructions support the route through David Hilbert's theory of content,
-gratefully acknowledged in brief 0006. Nothing in Book Zero cites a proposition of the
-*Elements*.
+These constructions support the route through David Hilbert's theory of content, gratefully
+acknowledged in brief 0006. Nothing in Book Zero cites a proposition of the *Elements*.
 -/
 
 namespace Elements.Figures

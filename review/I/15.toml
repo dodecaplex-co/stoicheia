@@ -4,13 +4,23 @@ scope = "full"
 fingerprint = "sha256:d56d5fa0ea80b4db"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's proof (the \"Similarly\" step applies the same vertical-angle argument with A and B exchanged, including its two uses of I.13), with one citation omitted at the comparison of the sums. Under \"therefore the angles CEA, AED are equal to the angles AED, DEB. [Post. 4 and C. N. 1]\" the Lean leaves out Postulate 4 (`Postulate4`): I.13's statement already gives each pair of angles as `∟ + ∟`, so the right angles are already one magnitude and Common Notion 1 alone makes the step."
+
+[[route.citation_departures]]
+keys = ["missing:b257c92c1f4e:Postulate4"]
+reason = "Heath cites Postulate 4 and Common Notion 1 here. I.13's statement already gives each pair of angles as ∟ + ∟, so the right angles are already one magnitude, and the Lean has no use for Postulate 4 beneath this sentence. The statements are kept as they stand."
 
 [[passage]]
-at = "For let the straight lines AB, CD cut one another at the point E"
+at = "I say that the angle AEC is equal to the angle DEB"
 kind = "helper"
-helper = "Prop15.figure"
-note = "Euclid reads off the crossing lines that A is off CD and D is off AB. Beneath the setting-out, the Lean proves this with `Prop15.figure`, so that AE stands on CD and DE on AB for the two later applications of I.13."
+helper = "Triangle.of_between_extend"
+note = "Euclid reads off the crossing lines that A is off CD and D is off AB. Beneath the setting-out the Lean draws the point inequalities (`ne_of_between`), and here, inside the shared vertical-angle argument, it derives `Triangle C D A` and `Triangle A B D` directly via `Triangle.of_between_left`, `Triangle.of_between_beyond` and `Triangle.of_between_extend`, so that AE stands on CD and DE on AB for the two applications of I.13."
+
+[[passage]]
+at = "Similarly it can be proved that the angles CEB, DEA are also equal"
+kind = "grouped"
+note = "Euclid leaves the second pair to the reader. The Lean proves his vertical-angle argument once over any two crossing straight lines at E and applies it again here with A and B exchanged."
 
 [[passage]]
 at = "PORISM. From this it is manifest"
@@ -20,11 +30,20 @@ note = "Heath brackets the Porism, after J. L. Heiberg. It is proved as its own 
 
 [review]
 stage = "full"
-commit = "01e0fe54"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:eb3dee5d6e74fb41"
-run = "proof by Claude; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at 01e0fe54 (reader RT-x1)"
-text = "sha256:5a06b108f2fdca42"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:f657b25318a1d781"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:f657b25318a1d781"
+run = "Read whole by both families in the unit reads of 7 December 2026 and 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+text = "sha256:d2b8e8ac1352787a"
+page = "sha256:2c380c41c399f7f9"
+lemmas = "sha256:1aabff715be3794c"
+unread = []
+verdict = "sha256:c00c0ef2ba5870f5"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

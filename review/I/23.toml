@@ -5,8 +5,17 @@ note = "The angle FAG is built with G on the ray from A through B and F on the s
 fingerprint = "sha256:a0045621afc2f9d1"
 
 [route]
-kind = "euclid"
-note = "I.22 builds F and G, with I.20 for its condition on the three lengths, and I.8 gives the equal angle; the proof rests on superposition through I.8, and through I.20, which reaches I.4 by way of I.5 and I.19."
+kind = "modified"
+note = "Euclid's construction, with one step added and one changed. Euclid applies I.22 to three straight lines equal to the sides of the triangle DCE without checking its condition on the three lengths; the Lean first proves the condition by I.20 (`Prop20`), for which Heath gives no reference here. Under \"let DE be joined\" the Lean cites no Postulate 1 (`Postulate1`) itself, D and E being joined by Postulate 1 inside `Prop20`. Then I.22 builds F and G and I.8 gives the equal angle, as in Euclid. The proof rests on superposition through I.8, and through I.20, which reaches I.4 by way of I.5 and I.19."
+
+[[route.citation_departures]]
+keys = ["extra:6a6647fbeceb:Prop20"]
+reason = "Before building the triangle by I.22, the Lean proves by I.20 that any two of the three lengths are together greater than the third, the condition I.22 needs. Euclid applies I.22 without checking it, and Heath gives no reference here."
+
+[[route.citation_departures]]
+keys = ["missing:6a6647fbeceb:Postulate1"]
+passage = "let DE be joined"
+reason = "Euclid joins DE under this sentence. The Lean cites no Postulate 1 beneath it: D and E are joined by Postulate 1 inside `Prop20`, which the Lean applies beneath it to the triangle DCE."
 
 [[passage]]
 at = "thus it is required to construct on the given straight line AB"
@@ -19,23 +28,32 @@ kind = "given"
 note = "The statement names a point on each arm, D on CD and E on CE, and we take those; any others would serve, for an angle depends only on its two rays."
 
 [[passage]]
-at = "let DE be joined"
-kind = "given"
-note = "Our triangle DCE is named by its corners, so the Lean draws no straight line DE; its three sides are the three straight lines that I.22 takes."
-
-[[passage]]
 at = "and out of three straight lines which are equal to the three straight lines CD, DE, CE"
 kind = "helper"
 helper = "Prop20"
 note = "Euclid applies I.22 without checking its condition on the three lengths. The Lean first uses I.20 (`Prop20`) on DCE for all three inequalities, then uses I.22 to place AFG at A, along AB and on P's side."
 
+[[passage]]
+at = "let DE be joined"
+kind = "different"
+note = "Euclid joins DE. No Lean stands beneath these words: D and E are joined by Postulate 1 inside `Prop20`, which the Lean applies to the triangle DCE under the next words."
+
 [review]
 stage = "full"
-commit = "f800e27f1"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:5e33e5dc08ba06b4"
-run = "proof by Claude; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y3); read-through 03 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at ece9c2d71 (reader RT-s1x); #525, read-through 03's named editorial findings mended at main: re-read whole by GPT-6 Astra (Codex), the family that did not write the original proof (#478), independent reader RD-s4, at bfc4faab3; #525, read-through 03's editorial leftovers: re-read whole by GPT-6 Astra (Codex), the family that did not write the original proof (#478), independent reader RD-s6, at f800e27f1"
-text = "sha256:2e250f174cdd7957"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:9ef4ebea516b5c9a"
+gate = "claude 98 CLEAR (cut at 6b955ead); astra 98 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:9ef4ebea516b5c9a"
+run = "Read whole by both families in the unit reads of 7 December 2026 and 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 98 CLEAR; astra 98 CLEAR."
+text = "sha256:20c1bbcdaf2eb0ee"
+page = "sha256:317fad72d7225db5"
+lemmas = "sha256:18a4ed2c87927f59"
+unread = []
+verdict = "sha256:9c8fd745fba4af91"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

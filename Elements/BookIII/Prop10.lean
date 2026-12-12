@@ -6,8 +6,7 @@ import Elements.BookI.Prop13
 import Elements.BookI.Prop17
 import Elements.BookIII.Prop01
 import Elements.BookIII.Prop02
-import Elements.BookIII.Prop05
-import Elements.BookIII.Cutting
+import Elements.BookIII.Prop06
 
 /-!
 # Book III, Proposition 10
@@ -15,6 +14,12 @@ import Elements.BookIII.Cutting
 Euclid's text, in Heath's translation: [`heath/III/10.md`](../../heath/III/10.md).
 Below, each of Euclid's sentences is a `--` comment, followed by the Lean that
 carries it out.
+
+The statement is positive, and of circles that meet, as Heath reads the proof (vol. 2,
+p. 23): two circles with three distinct points in common have the same points
+(`SameCircle`). The proof is Euclid's as far as the one centre P. Its last step is not his:
+he ends by III.5, of circles that cut, and the Lean by the proposition into which Heath
+combines III.5 and III.6 (vol. 2, p. 12; `Prop6.combined`).
 -/
 
 namespace Elements.BookIII
@@ -25,13 +30,8 @@ open Tacit
 line KC, on either side of K. -/
 theorem Prop10.right_on_line {B K C X : Point} {N : Line} (hK : OnLine K N) (hC : OnLine C N)
     (hX : OnLine X N) (hKC : K ≠ C) (hXK : X ≠ K) (hB : ¬ OnLine B N) (hBKC : ∠ B K C = ∟) :
-    ∠ B K X = ∟ := by
-  have hBK : B ≠ K := fun e => hB (e ▸ hK)
-  by_cases hb : Between X K C
-  · have h := adjacent_eq_of_right hC hX (between_symm hb) hB
-      (by rw [angle_symm hKC.symm hBK]; exact hBKC)
-    rw [← h, angle_symm hKC.symm hBK]; exact hBKC
-  · rw [angle_onRay_right ⟨hKC, hXK, ⟨N, hK, hC, hX⟩, hb⟩ hBK]; exact hBKC
+    ∠ B K X = ∟ :=
+  right_of_onLine hK hC hX hKC hXK hB hBKC
 
 /-- The straight lines at right angles to BH at K and to BG at L have at most one
 common point. Euclid takes for granted that they are two straight lines; as in III.9
@@ -64,18 +64,16 @@ theorem Prop10.meet_once {B G H K L C O P Q : Point} (hBHG : Triangle B H G)
   have hB : ¬ OnLine B M₁ := fun hB =>
     hC ⟨BH, hB_BH, hH_BH,
       (line_unique (ne_of_between hBKH) hB hK₁ hB_BH hK_BH) ▸ hC₁⟩
-  have h₁ : ∠ B K L = ∟ := Prop10.right_on_line hK₁ hC₁ hL₃ hKC hKL.symm hB hBKC
-  have h₂ : ∠ B L K = ∟ := Prop10.right_on_line hL₃ hO₃ hK₁ hLO hKL hB hBLO
-  have h17 := (BookI.Prop17 (Triangle.of_line hK₁ hL₃ hKL hB).cab).1
-  rw [h₁, angle_symm hKL (fun e => hB (by rw [e]; exact hL₃)), h₂] at h17
-  exact lt_irrefl _ h17
+  exact not_two_perpendiculars hK₁ hL₃ hKL hB
+    (right_of_onLine hK₁ hC₁ hL₃ hKC hKL.symm hB hBKC)
+    (right_of_onLine hL₃ hO₃ hK₁ hLO hKL hB hBLO)
 
 /-- A circle does not cut a circle at more points than two. -/
 theorem Prop10 {B G H : Point} {ABC DEF : Circle}
     (hB₁ : OnCircle B ABC) (hB₂ : OnCircle B DEF)
     (hG₁ : OnCircle G ABC) (hG₂ : OnCircle G DEF) (hH₁ : OnCircle H ABC)
     (hH₂ : OnCircle H DEF) (hBG : B ≠ G) (hBH : B ≠ H) (hGH : G ≠ H) :
-    ABC = DEF := by
+    SameCircle ABC DEF := by
   -- For, if possible, let the circle ABC cut the circle DEF at more points than two, namely B,
   -- G, F, H;
   refine Classical.byContradiction fun hne => ?_
@@ -90,45 +88,15 @@ theorem Prop10 {B G H : Point} {ABC DEF : Circle}
   have hL_BG := on_line_of_between_ends hBLG hB_BG hG_BG
   -- and from K, L let KC, LM be drawn at right angles to BH, BG and carried through to the
   -- points A, E.
-  obtain ⟨X, hXG, hKX⟩ := BookI.Prop11 hBH ⟨BH, hB_BH, hH_BH, hK_BH⟩ hBHG
-  obtain ⟨Y, hYH, hLY⟩ := BookI.Prop11 hBG ⟨BG, hB_BG, hG_BG, hL_BG⟩ hBHG.acb
-  have hX_BH : ¬ OnLine X BH := hXG.triangle.off_line hB_BH hH_BH
-  have hY_BG : ¬ OnLine Y BG := hYH.triangle.off_line hB_BG hG_BG
-  have hKX_ne : K ≠ X := fun e => hX_BH (e ▸ hK_BH)
-  have hLY_ne : L ≠ Y := fun e => hY_BG (e ▸ hL_BG)
   /- The argument needs only a point of each perpendicular besides K and L, never where
-     the perpendicular meets the circle; so KX is produced to C and YL to O [Post. 2], and
-     A and E are not named. O is on the other side of BG from H, as in the figure. -/
-  obtain ⟨AC, hK_AC, hX_AC⟩ := Postulate1 K X hKX_ne
-  obtain ⟨C, hKXC⟩ := produce hKX_ne
-  have hC_AC := on_line_of_between hKXC hK_AC hX_AC
-  obtain ⟨NO, hL_NO, hY_NO⟩ := Postulate1 L Y hLY_ne
-  obtain ⟨O, hYLO⟩ := produce hLY_ne.symm
-  have hO_NO := on_line_of_between hYLO hY_NO hL_NO
-  have hBK_ne : B ≠ K := ne_of_between hBKH
-  have hBL_ne : B ≠ L := ne_of_between hBLG
-  have hBKC : ∠ B K C = ∟ := by
-    rw [angle_onRay_right (OnRay.of_beyond hKXC) hBK_ne]
-    exact hKX B ⟨BH, hB_BH, hH_BH, hB_BH⟩ hBK_ne
-  have hB_NO : ¬ OnLine B NO := fun h =>
-    hY_BG ((line_unique hBL_ne h hL_NO hB_BG hL_BG) ▸ hY_NO)
-  have hYLB : ∠ Y L B = ∟ := by
-    rw [angle_symm hLY_ne.symm hBL_ne]
-    exact hLY B ⟨BG, hB_BG, hG_BG, hB_BG⟩ hBL_ne
-  have hBLO : ∠ B L O = ∟ :=
-    (adjacent_eq_of_right hY_NO hO_NO hYLO hB_NO hYLB).symm.trans hYLB
-  have hKC : K ≠ C := ne_of_between_ends hKXC
-  have hLO : L ≠ O := (ne_of_between (between_symm hYLO)).symm
-  have hC_off : ¬ Collinear B H C := fun ⟨M, h1, h2, h3⟩ => hX_BH (by
-    have e₁ := line_unique hBH h1 h2 hB_BH hH_BH
-    have hK_M : OnLine K M := e₁ ▸ hK_BH
-    have e₂ := line_unique hKC hK_M h3 hK_AC hC_AC
-    exact e₁ ▸ e₂ ▸ hX_AC)
-  have hO_off : ¬ Collinear B G O := fun ⟨M, h1, h2, h3⟩ => hY_BG (by
-    have e₁ := line_unique hBG h1 h2 hB_BG hG_BG
-    have hL_M : OnLine L M := e₁ ▸ hL_BG
-    have e₂ := line_unique hLO hL_M h3 hL_NO hO_NO
-    exact e₁ ▸ e₂ ▸ hY_NO)
+     the perpendicular meets the circle; so C and O are the points I.11 gives, off BH and
+     off BG, and A and E are not named. -/
+  obtain ⟨C, hCG, hKC⟩ := BookI.Prop11.construction hBH ⟨BH, hB_BH, hH_BH, hK_BH⟩ hBHG
+  obtain ⟨O, hOH, hLO⟩ := BookI.Prop11.construction hBG ⟨BG, hB_BG, hG_BG, hL_BG⟩ hBHG.acb
+  have hBKC : ∠ B K C = ∟ := hKC B ⟨BH, hB_BH, hH_BH, hB_BH⟩ (ne_of_between hBKH)
+  have hBLO : ∠ B L O = ∟ := hLO B ⟨BG, hB_BG, hG_BG, hB_BG⟩ (ne_of_between hBLG)
+  have hC_off : ¬ Collinear B H C := hCG.triangle
+  have hO_off : ¬ Collinear B G O := hOH.triangle
   -- Then, since in the circle ABC a straight line AC cuts a straight line BH into two equal
   -- parts and at right angles,
   -- the centre of the circle ABC is on AC. [III. 1, Por.]
@@ -154,12 +122,14 @@ theorem Prop10 {B G H : Point} {ABC DEF : Circle}
   obtain rfl : P' = P := hmeet P' hP'_AC hP'_NO
   -- therefore the two circles ABC, DEF which cut one another have the same centre P: which is
   -- impossible. [III. 5]
-  /- Euclid's circles cut one another by his supposition; ours, as Heath reads the proof
-     (vol. 2, p. 23), are given only common points. That two different circles meeting at
-     two points cut one another, each passing within the other, is proved after III.8
-     (`CirclesCut.of_meet`), here for B and G. Then III.5 (`Prop5`) forbids their having
-     the one centre P. -/
-  exact Prop5 (CirclesCut.of_meet hne ⟨B, G, hBG, hB₁, hB₂, hG₁, hG₂⟩) ⟨hP, hP'⟩
+  /- Here the Lean is not Euclid's. His circles cut one another by his supposition, and he
+     ends by III.5. Ours, as Heath reads the proof (vol. 2, p. 23), are given only common
+     points, and are supposed not to have the same points. So the last step is the
+     proposition into which Heath combines III.5 and III.6, which Euclid does not state:
+     circumferences that meet at a point, unless the circles "coincide altogether", cannot
+     have the same centre (vol. 2, p. 12; `Prop6.combined`, proved after III.6 by the
+     argument of III.5). -/
+  exact Prop6.combined hne hB₁ hB₂ ⟨hP, hP'⟩
   -- Therefore etc.
   -- Q. E. D.
 

@@ -31,8 +31,8 @@ list or area; these theorems supply them.
   so its area as an outline is `quadArea`, the two triangles its diameter cuts it into
   (`Parallelogram.outline_area`).
 
-Through these, I.45 and II.14 take a figure by its outline (`Prop45.outline`,
-`Prop14.outline`, `Prop14.outline_side`). Nothing in Book Zero cites a proposition of the
+Through these, I.45 and II.14 take a figure by its outline (`Prop45`, I.45's main theorem,
+and `Prop14.outline`, `Prop14.outline_side`). Nothing in Book Zero cites a proposition of the
 *Elements*.
 -/
 

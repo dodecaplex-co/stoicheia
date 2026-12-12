@@ -7,19 +7,20 @@ import Elements.Figure.Rays
 /-!
 # Book Zero: areas
 
-From I.35 on, Euclid adds and takes away areas as freely as lengths and angles:
-"let DGE be subtracted from each", "let the triangle GBC be added to each". He
-never doubts that the triangle ABC is the triangle BCA, whichever corner it is
-named from; that a straight line from a corner cuts a triangle into two which make
-up the whole; that a triangle is something, and greater than a part of it; that
-on a ray from a corner only one point makes a triangle equal to a given one on the
-same base; or that the halves of equal things are equal. Nor does he say which
-diameter measures a four-sided figure: when its diameters cross, either will do.
-These are those facts, proved from System E's rules for areas (Avigad, Dean and
-Mumma, §3.5 and §3.6) and the laws of magnitudes.
+From I.35 on, Euclid adds and takes away areas as freely as lengths and angles: "let
+DGE be subtracted from each", "let the triangle GBC be added to each". He never doubts
+that the triangle ABC is the triangle BCA, whichever corner it is named from; that a
+straight line from a corner cuts a triangle into two which make up the whole; that a
+triangle is something, and greater than a part of it; that on a ray from a corner only
+one point makes a triangle equal to a given one on the same base; or that the halves of
+equal things are equal. Nor does he say which diameter measures a four-sided figure:
+when its diameters cross, either will do. These are those facts, proved from System E's
+rules for areas (Avigad, Dean and Mumma, §3.5 and §3.6) and the laws of magnitudes,
+with straight lines drawn by Postulate 1 and read with its diagram rules (§3.4).
 
 Lean's `ac_rfl` can put any sum of magnitudes in order once it knows that adding
-is associative and commutative, and the two instances below tell it so. A proof
+is associative and commutative; the instances below, `Magnitude.instAssociative` and
+`Magnitude.instCommutative`, tell it so. A proof
 that has cut a figure into triangles can then close with `ac_rfl`, instead of a
 long run of `add_comm` and `add_assoc`.
 -/
@@ -78,15 +79,6 @@ theorem area_cba (A B C : Point) : △ A B C = △ C B A :=
   (area_rotate A B C).trans (area_swap C A B)
 
 /-! ## Triangles that are nothing, and triangles that are something -/
-
-/-- Three points on one straight line make no triangle: its area is nothing.
-(System E, Metric 6 and Diagram-area 1) -/
-theorem area_eq_zero_of_collinear (h : Collinear A B C) : △ A B C = 0 := by
-  by_cases hAB : A = B
-  · subst hAB
-    exact area_degenerate A C
-  · obtain ⟨L, hA, hB, hC⟩ := h
-    exact area_eq_zero_of_on_line hA hB hAB hC
 
 /-- A triangle is something: its area is more than nothing. Were it nothing, its
 corners would lie on one straight line (System E, Diagram-area 1). -/
@@ -176,6 +168,29 @@ theorem quadArea_rotate_of_cross (hAXC : Between A X C) (hBXD : Between B X D) :
   have h₃ : △ B C D = △ C B X + △ C X D := (area_bac B C D).trans (area_cut hBXD).symm
   have h₄ : △ B D A = △ A B X + △ A X D := (area_cab B D A).trans (area_cut hBXD).symm
   rw [h₁, h₂, h₃, h₄, ← area_cab B X C, area_bac A B X, area_cab A X D, area_cba C X D]
+  ac_rfl
+
+/-- The figure ABCD read from C the other way round, as CBAD, has the same
+diameter AC and the same area. -/
+theorem quadArea_cbad (A B C D : Point) : quadArea C B A D = quadArea A B C D :=
+  (quadArea_reverse C B A D).symm.trans (quadArea_rotate₂ A B C D)
+
+/-- Cutting a triangle across two adjacent sides splits it into a trapezium
+(quadrilateral) and a corner triangle (`area_cut`, System E Diagram-area 2;
+Heath on I.35, vol. 1, p. 328). -/
+theorem area_cut_quad {E : Point} (hD : Between A D B) (hE : Between A E C) :
+    △ A B C = quadArea D E C B + △ A E D := by
+  unfold quadArea
+  rw [area_cab A B C, ← area_cut (A := C) hD, area_cba C A D, ← area_cut (A := D) hE,
+    area_bac C D B, area_bca D A E]
+  ac_rfl
+
+/-- Cutting one side AB of a quadrilateral ABCD at G splits it into the
+smaller quadrilateral AGCD and the corner triangle GBC (`area_cut`). -/
+theorem quadArea_eq_add_of_between {G : Point} (h : Between A G B) :
+    quadArea A B C D = quadArea A G C D + △ G B C := by
+  unfold quadArea
+  rw [area_cab A B C, ← area_cut (A := C) h, area_bca C A G, area_bca C G B]
   ac_rfl
 
 end Elements

@@ -10,8 +10,8 @@ import Elements.Figure.Cells.ExtHelpers
 Helpers for steps B5 and C1 of brief 0013's route (section 8): `fan_insert_between`,
 `boundary_fan_sum` and `convex_cut`, in `Cells.lean`. The fan identities: a fan splits at
 any corner of its chain (`cut_fan_split`), a repeated apex adds nothing
-(`cut_fan_repeat`), and removing an ear takes the same triangle from every fan on the first
-side (`cut_boundary_flip`). Two of them are the change of diagonal,
+(`cut_fan_repeat`), and removing an ear takes the same triangle from a fan at a point strictly
+within the first side (`cut_boundary_flip`). Two more are the change of diagonal,
 `area_diagonal_change`, in the forms the cut uses, and their docstrings say so:
 `cut_quad_flip` and `cut_vertex_flip`. The side facts keep the inside of a triangle strictly
 on one side of a straight line, and a convex region within a closed half-plane that holds
@@ -67,8 +67,8 @@ theorem cut_quad_flip {A B C D : Point}
   have heq := (quadArea_rotate_of_cross hAXC hBXD).symm
   simpa only [quadArea, area_cab B D A] using heq
 
-/-- Removing an ear subtracts the same triangle from every fan based on the
-first side, including a point strictly between its ends. -/
+/-- Removing an ear subtracts the same triangle from a fan based at a point strictly
+between the ends of the first side. -/
 theorem cut_boundary_flip {A B C D X : Point} {ps : List Point}
     (h : ConvexOutline (A :: B :: C :: D :: ps)) (hX : Between A X B) :
     △ X B C + △ X C D = △ B C D + △ X B D := by

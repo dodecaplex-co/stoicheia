@@ -5,9 +5,12 @@ import Elements
 
 Tag `book-III` declares `Elements.Triangle.of_onCircle`,
 `Elements.exists_onCircle_oppositeSidesOf` and `Elements.exists_onCircle_sameSideOf`, Book
-Zero lemmas of `Elements.Figure.OnCircles` that main later removed.
-`Elements/Deprecated.lean` declares them again, deprecated, each pointing to the corollary
-of III.2 that replaces it (docs/FORMALIZATION.md, section 2, "A released name stays, or is
+Zero lemmas of `Elements.Figure.OnCircles` that main later removed, and
+`Elements.area_eq_zero_of_collinear`, a Book Zero lemma of `Elements.Figure.Areas` that gave
+way on 14 November 2026 to the rule of the same name, `Elements.Tacit.area_eq_zero_of_collinear`.
+`Elements/Deprecated.lean` declares them again, deprecated: the three of
+`Elements.Figure.OnCircles` each pointing to the corollary of III.2 that replaces it, and
+`area_eq_zero_of_collinear` to the rule `Elements.Tacit.area_eq_zero_of_collinear` (docs/FORMALIZATION.md, section 2, "A released name stays, or is
 deprecated first"). They live in the module `Elements.Deprecated`, which `import Elements`
 brings in, as this file's import does, and no other module imports it, since Book Zero
 cannot import III.2. At the tag every proposition's module reached them through
@@ -50,6 +53,12 @@ info: Elements.exists_onCircle_sameSideOf {B C K : Point} {α : Circle} (hB : On
 #check Elements.exists_onCircle_sameSideOf
 
 /--
+info: Elements.area_eq_zero_of_collinear {A B C : Point} (h : Collinear A B C) : △A B C = 0
+-/
+#guard_msgs in
+#check Elements.area_eq_zero_of_collinear
+
+/--
 warning: `Elements.Triangle.of_onCircle` has been deprecated: Use `Elements.BookIII.Prop2.triangle` instead
 
 Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.of_onCircle` to `BookIII.Prop2.triangle x`).
@@ -87,5 +96,17 @@ Hint: Replace the deprecated name:
 example {B C K : Point} {α : Circle} (hB : OnCircle B α) (hC : OnCircle C α)
     (hK : Triangle B C K) : ∃ A : Point, OnCircle A α ∧ SameSideOf A K B C :=
   Elements.exists_onCircle_sameSideOf hB hC hK
+
+/--
+warning: `Elements.area_eq_zero_of_collinear` has been deprecated: Use `Elements.Tacit.area_eq_zero_of_collinear` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.area_eq_zero_of_collinear` to `Tacit.area_eq_zero_of_collinear x`).
+
+Hint: Replace the deprecated name:
+  E̵l̵e̵m̵e̵n̵t̵s̵.̵a̵r̵e̵a̵_̵e̵q̵_̵z̵e̵r̵o̵_̵o̵f̵_̵c̵o̵l̵l̵i̵n̵e̵a̵r̵T̲a̲c̲i̲t̲.̲a̲r̲e̲a̲_̲e̲q̲_̲z̲e̲r̲o̲_̲o̲f̲_̲c̲o̲l̲l̲i̲n̲e̲a̲r̲
+-/
+#guard_msgs in
+example {A B C : Point} (h : Collinear A B C) : △ A B C = 0 :=
+  Elements.area_eq_zero_of_collinear h
 
 end Audit

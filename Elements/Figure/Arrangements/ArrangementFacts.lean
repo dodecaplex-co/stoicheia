@@ -6,11 +6,11 @@ import Elements.Figure.Lists
 /-!
 # Book Zero: helpers for the enclosure and the arrangement
 
-Helper lemmas, in the namespace `Arrangement`, for `Arrangements.lean` (brief 0013, section
-8, "The arrangement and general division"; D2, D8 and the enclosure of D9); the diagonal
-route of `Arrangements/Diagonal.lean` uses the enclosure too (`enclose_list`). Nothing in
-Book Zero cites a proposition of the *Elements*, and nothing here uses Postulate 5 or
-superposition.
+Helper lemmas, in the namespace `Arrangement`, for
+`Arrangements.lean` (brief 0013, section 8, "The arrangement and
+general division"; D2, D8 and the enclosure of D9). Nothing in
+Book Zero cites a proposition of the *Elements*, and nothing here
+uses Postulate 5 or superposition.
 
 * **A point added to a convex outline.** A point outside a convex outline, and off every
   side's straight line, is strictly beyond some sides and strictly within others: were it
@@ -115,33 +115,34 @@ theorem junction {cs : List Point} (hnd : cs.Nodup) (p : Point × Point → Prop
 
 /-! ## A point beyond the sides of a convex outline -/
 
-/-- **Beyond two sides at a corner.** A point across ac from b and across cb from a is on c's
-side of ab. Produced through c, the straight line from the point enters the angle acb, and so
-meets ab between a and b (the crossbar); c lies between the point and that meeting point. -/
-theorem outer_two {P a c b : Point} (hacb : Triangle a c b)
-    (h₁ : OppositeSidesOf P b a c) (h₂ : OppositeSidesOf P a c b) :
-    SameSideOf P c a b := by
-  obtain ⟨M, haM, hcM⟩ := Postulate1 a c hacb.ne₁₂
-  obtain ⟨N, hcN, hbN⟩ := Postulate1 c b hacb.ne₂₃
-  obtain ⟨K, haK, hbK⟩ := Postulate1 a b hacb.ne₁₃
+/-- **Beyond two sides at a corner.** A point across A'C' from B' and across C'B' from A' is on
+the same side of A'B' as C'. Produced through C', the straight line from the point enters the
+angle A'C'B', and so meets A'B' between A' and B' (the crossbar); C' lies between the point and
+that meeting point. -/
+theorem outer_two {P A' C' B' : Point} (hacb : Triangle A' C' B')
+    (h₁ : OppositeSidesOf P B' A' C') (h₂ : OppositeSidesOf P A' C' B') :
+    SameSideOf P C' A' B' := by
+  obtain ⟨M, haM, hcM⟩ := Postulate1 A' C' hacb.ne₁₂
+  obtain ⟨N, hcN, hbN⟩ := Postulate1 C' B' hacb.ne₂₃
+  obtain ⟨K, haK, hbK⟩ := Postulate1 A' B' hacb.ne₁₃
   have hPM := h₁.oppositeSides haM hcM
   have hPN := h₂.oppositeSides hcN hbN
-  have hPc : P ≠ c := fun e => hPM.1 (e ▸ hcM)
+  have hPc : P ≠ C' := fun e => hPM.1 (e ▸ hcM)
   obtain ⟨W, hPcW⟩ := produce hPc
   have hWM : ¬ OnLine W M := fun hW =>
     hPM.1 (on_line_of_between (between_symm hPcW) hW hcM)
   have hWN : ¬ OnLine W N := fun hW =>
     hPN.1 (on_line_of_between (between_symm hPcW) hW hcN)
-  have hWb : SameSide W b M :=
+  have hWb : SameSide W B' M :=
     same_side_of_opposite_sides ⟨hPM.1, hWM, pasch3 hPcW hcM⟩ hPM
-  have hWa : SameSide W a N :=
+  have hWa : SameSide W A' N :=
     same_side_of_opposite_sides ⟨hPN.1, hWN, pasch3 hPcW hcN⟩ hPN
-  obtain ⟨E, haEb, hE⟩ := crossbar (A := c) (B := a) (C := b)
+  obtain ⟨E, haEb, hE⟩ := crossbar (A := C') (B := A') (C := B')
     (SameSideOf.of_line hacb.ne₁₂.symm hcM haM hWb)
     (SameSideOf.of_line hacb.ne₂₃ hcN hbN hWa)
-  have hPcE : Between P c E := hE.between hPcW
+  have hPcE : Between P C' E := hE.between hPcW
   have hEK : OnLine E K := on_line_of_between_ends haEb haK hbK
-  have hcK : ¬ OnLine c K := hacb.acb.off_line haK hbK
+  have hcK : ¬ OnLine C' K := hacb.acb.off_line haK hbK
   exact SameSideOf.of_line hacb.ne₁₃ haK hbK
     (same_side_symm (pasch2 (between_symm hPcE) hEK hcK))
 
@@ -149,43 +150,43 @@ theorem outer_two {P a c b : Point} (hacb : Triangle a c b)
 corner, a point is beyond the diagonal that cuts off that corner's ear (`outer_two`); so it is
 beyond every side of the smaller outline, down to a triangle, beyond all three of whose sides
 no point lies. -/
-theorem not_all_outer {P : Point} : ∀ (ds : List Point) {a b c : Point},
-    ConvexOutline (a :: b :: c :: ds) →
-    (∀ s ∈ sides (a :: b :: c :: ds), ∀ R ∈ a :: b :: c :: ds, R ≠ s.1 → R ≠ s.2 →
+theorem not_all_outer {P : Point} : ∀ (ds : List Point) {A' B' C' : Point},
+    ConvexOutline (A' :: B' :: C' :: ds) →
+    (∀ s ∈ sides (A' :: B' :: C' :: ds), ∀ R ∈ A' :: B' :: C' :: ds, R ≠ s.1 → R ≠ s.2 →
       OppositeSidesOf P R s.1 s.2) → False := by
   intro ds
   induction ds with
   | nil =>
-    intro a b c h hall
+    intro A' B' C' h hall
     have hn := h.2.1
     simp only [List.nodup_cons, List.mem_cons, not_or, List.not_mem_nil] at hn
-    have hab : OppositeSidesOf P c a b := hall (a, b) (by simp [sides, segments]) c
+    have hab : OppositeSidesOf P C' A' B' := hall (A', B') (by simp [sides, segments]) C'
       (by simp) (Ne.symm hn.1.2.1) (Ne.symm hn.2.1.1)
-    have hbc : OppositeSidesOf P a b c := hall (b, c) (by simp [sides, segments]) a
+    have hbc : OppositeSidesOf P A' B' C' := hall (B', C') (by simp [sides, segments]) A'
       (by simp) hn.1.1 hn.1.2.1
-    have hca : OppositeSidesOf P b c a := hall (c, a) (by simp [sides, segments]) b
+    have hca : OppositeSidesOf P B' C' A' := hall (C', A') (by simp [sides, segments]) B'
       (by simp) hn.2.1.1 (Ne.symm hn.1.1)
-    have htri : Triangle a b c := (h.2.2 (a, b) (by simp [sides, segments]) c (by simp) c
+    have htri : Triangle A' B' C' := (h.2.2 (A', B') (by simp [sides, segments]) C' (by simp) C'
       (by simp) (Ne.symm hn.1.2.1) (Ne.symm hn.2.1.1) (Ne.symm hn.1.2.1)
       (Ne.symm hn.2.1.1)).triangle
     exact not_same_opposite (outer_two htri hab hbc) hca.swap
   | cons d ds ih =>
-    intro a b c h hall
+    intro A' B' C' h hall
     have hn := h.2.1
     simp only [List.nodup_cons, List.mem_cons, not_or] at hn
-    have hab : OppositeSidesOf P c a b := hall (a, b) (by simp [sides, segments]) c
+    have hab : OppositeSidesOf P C' A' B' := hall (A', B') (by simp [sides, segments]) C'
       (by simp) (Ne.symm hn.1.2.1) (Ne.symm hn.2.1.1)
-    have hbc : OppositeSidesOf P a b c := hall (b, c) (by simp [sides, segments]) a
+    have hbc : OppositeSidesOf P A' B' C' := hall (B', C') (by simp [sides, segments]) A'
       (by simp) hn.1.1 hn.1.2.1
-    have htri : Triangle a b c := (h.2.2 (a, b) (by simp [sides, segments]) c (by simp) c
+    have htri : Triangle A' B' C' := (h.2.2 (A', B') (by simp [sides, segments]) C' (by simp) C'
       (by simp) (Ne.symm hn.1.2.1) (Ne.symm hn.2.1.1) (Ne.symm hn.1.2.1)
       (Ne.symm hn.2.1.1)).triangle
     have hPb := outer_two htri hab hbc
     have hcut := cut_convex h (List.cons_ne_nil d ds)
     apply ih hcut
     intro s hs R hR hR₁ hR₂
-    change s ∈ (a, c) :: segments (c :: d :: ds ++ [a]) at hs
-    have hRm : R ∈ a :: b :: c :: d :: ds := by
+    change s ∈ (A', C') :: segments (C' :: d :: ds ++ [A']) at hs
+    have hRm : R ∈ A' :: B' :: C' :: d :: ds := by
       simp only [List.mem_cons] at hR ⊢
       rcases hR with h | h | h | h
       · exact Or.inl h
@@ -308,7 +309,7 @@ region (but X, and but Y) on one side of XV and of YV, makes with that run a con
 outline, whose region holds every corner of the old one. -/
 theorem cone_outline {cs : List Point} (h : ConvexOutline cs) {V X Y : Point}
     {M : List Point} (hV : ¬ ConvexRegion cs V)
-    (hnd : (X :: (M ++ [Y])).Nodup) (hmem : ∀ c ∈ X :: (M ++ [Y]), c ∈ cs)
+    (hnd : (X :: (M ++ [Y])).Nodup) (hmem : ∀ C' ∈ X :: (M ++ [Y]), C' ∈ cs)
     (hsides : ∀ s ∈ segments (X :: (M ++ [Y])), s ∈ sides cs)
     (hinv : ∀ s ∈ segments (X :: (M ++ [Y])), ∀ R ∈ cs, R ≠ s.1 → R ≠ s.2 →
       SameSideOf V R s.1 s.2)
@@ -317,10 +318,10 @@ theorem cone_outline {cs : List Point} (h : ConvexOutline cs) {V X Y : Point}
     (htY : ∀ Z₁ Z₂ : Point, ConvexRegion cs Z₁ → ConvexRegion cs Z₂ → Z₁ ≠ Y → Z₂ ≠ Y →
       SameSideOf Z₁ Z₂ Y V) :
     ConvexOutline (V :: X :: (M ++ [Y])) ∧
-      ∀ c ∈ cs, ConvexRegion (V :: X :: (M ++ [Y])) c := by
+      ∀ C'' ∈ cs, ConvexRegion (V :: X :: (M ++ [Y])) C'' := by
   have hVc : V ∉ X :: (M ++ [Y]) := fun hm => hV (Extreme.corner_region h (hmem V hm))
-  have hreg {c : Point} (hc : c ∈ X :: (M ++ [Y])) : ConvexRegion cs c :=
-    Extreme.corner_region h (hmem c hc)
+  have hreg {C' : Point} (hc : C' ∈ X :: (M ++ [Y])) : ConvexRegion cs C' :=
+    Extreme.corner_region h (hmem C' hc)
   have hcases {P : Point} (hP : P ∈ V :: X :: (M ++ [Y])) :
       P = V ∨ P ∈ X :: (M ++ [Y]) := List.mem_cons.mp hP
   have hVV {s : Point × Point} (hs : s ∈ segments (X :: (M ++ [Y]))) :
@@ -343,27 +344,27 @@ theorem cone_outline {cs : List Point} (h : ConvexOutline cs) {V X Y : Point}
       · exact h.2.2 s (hsides s hs') P (hmem P hP') Q (hmem Q hQ') hP₁ hP₂ hQ₁ hQ₂
     · exact htY P Q (hreg ((hcases hP).resolve_left hP₂)) (hreg ((hcases hQ).resolve_left hQ₂))
         hP₁ hQ₁
-  · intro c hc s hs P hP hP₁ hP₂
+  · intro C'' hc s hs P hP hP₁ hP₂
     have hcr := Extreme.corner_region h hc
     rcases mem_sides_cone.mp hs with rfl | hs' | rfl
-    · by_cases hcX : c = X
+    · by_cases hcX : C'' = X
       · obtain ⟨L, h₁, h₂⟩ := collinear_of_two V X
         exact Or.inl ⟨L, h₁, h₂, hcX ▸ h₂⟩
-      · exact Or.inr (htX c P hcr (hreg ((hcases hP).resolve_left hP₁)) hcX hP₂).swap
+      · exact Or.inr (htX C'' P hcr (hreg ((hcases hP).resolve_left hP₁)) hcX hP₂).swap
     · rcases hcases hP with hPV | hP'
-      · by_cases hc₁ : c = s.1
+      · by_cases hc₁ : C'' = s.1
         · obtain ⟨L, h₁, h₂⟩ := collinear_of_two s.1 s.2
           exact Or.inl ⟨L, h₁, h₂, hc₁ ▸ h₁⟩
-        by_cases hc₂ : c = s.2
+        by_cases hc₂ : C'' = s.2
         · obtain ⟨L, h₁, h₂⟩ := collinear_of_two s.1 s.2
           exact Or.inl ⟨L, h₁, h₂, hc₂ ▸ h₂⟩
         rw [hPV]
-        exact Or.inr (hinv s hs' c hc hc₁ hc₂).symm
+        exact Or.inr (hinv s hs' C'' hc hc₁ hc₂).symm
       · exact hcr s (hsides s hs') P (hmem P hP') hP₁ hP₂
-    · by_cases hcY : c = Y
+    · by_cases hcY : C'' = Y
       · obtain ⟨L, h₁, h₂⟩ := collinear_of_two Y V
         exact Or.inl ⟨L, h₁, h₂, hcY ▸ h₁⟩
-      · exact Or.inr (htY c P hcr (hreg ((hcases hP).resolve_left hP₂)) hcY hP₁)
+      · exact Or.inr (htY C'' P hcr (hreg ((hcases hP).resolve_left hP₂)) hcY hP₁)
 
 /-- **One point added to a convex outline.** For any point V there is a convex outline whose
 region holds the old region and V. If V is outside, take V' beyond V from a point O
@@ -515,7 +516,7 @@ theorem enclose_list : ∀ (qs : List Point) {cs : List Point}, ConvexOutline cs
 /-- When every corner of a convex outline is inside a cell, so is its whole region, which is
 made of triangles on its corners (`fan_covers`). -/
 theorem region_in_core {cs : List Point} (h : ConvexOutline cs) {Q : ConvexCell}
-    (hc : ∀ c ∈ cs, Q.Core c) {Z : Point} (hZ : ConvexRegion cs Z) : Q.Core Z := by
+    (hc : ∀ C' ∈ cs, Q.Core C') {Z : Point} (hZ : ConvexRegion cs Z) : Q.Core Z := by
   obtain ⟨t, ht, hZt⟩ := (fan_covers h Z).mpr hZ
   obtain ⟨h₁, h₂, h₃⟩ := Extreme.fan_mem ht
   intro s hs A hA hA₁ hA₂
@@ -526,6 +527,17 @@ theorem region_in_core {cs : List Point} (h : ConvexOutline cs) {Q : ConvexCell}
     ((hc _ h₂ s hs A hA hA₁ hA₂).sameSide hL₁ hL₂)
     ((hc _ h₃ s hs A hA hA₁ hA₂).sameSide hL₁ hL₂) hZt)
 
+/-- A point inside a convex cell lies off its boundary: strictly on the inward side of
+every side's straight line. -/
+theorem core_off_boundary {P : ConvexCell} {X : Point} (hX : P.Core X) :
+    ¬ LoopBoundary P.corners X := by
+  rintro ⟨s, hs, hXs⟩
+  obtain ⟨R, hR, h₁, h₂⟩ := convex_third P.convex s
+  have hss := hX s hs R hR h₁ h₂
+  obtain ⟨L, hL₁, hL₂⟩ := Postulate1 s.1 s.2 hss.1
+  exact not_on_line_of_same_side (hss.sameSide hL₁ hL₂)
+    (LoopFacts.onFiniteLine_onLine hXs hL₁ hL₂)
+
 /-- **An enclosure with room to spare.** For any cell there is a cell whose inside holds the
 first's whole region: produce the straight line from a point inside through each corner, and
 add the points beyond the corners (`enclose_list`). The point inside stays inside, and each
@@ -534,13 +546,9 @@ theorem strict_enclosure (P : ConvexCell) :
     ∃ Q : ConvexCell, ∀ X : Point, P.Region X → Q.Core X := by
   classical
   obtain ⟨O, -, hO⟩ := CellFacts.core_point_avoiding P.convex []
-  have hOc : ∀ c ∈ P.corners, O ≠ c := by
-    intro c hc hOc
-    obtain ⟨E, hE⟩ := outgoing_side hc
-    obtain ⟨R, hR, h₁, h₂⟩ := convex_third P.convex (c, E)
-    have hs := hO (c, E) hE R hR h₁ h₂
-    obtain ⟨L, hL₁, hL₂⟩ := Postulate1 c E hs.1
-    exact not_on_line_of_same_side (hs.sameSide hL₁ hL₂) (hOc ▸ hL₁)
+  have hOc : ∀ c ∈ P.corners, O ≠ c := fun c hc e =>
+    let ⟨E, hE⟩ := outgoing_side hc
+    core_off_boundary (P := P) hO ⟨(c, E), hE, Or.inl e⟩
   let push (c : Point) : Point := if hc : O ≠ c then Classical.choose (produce hc) else c
   have hpush : ∀ c ∈ P.corners, Between O c (push c) := by
     intro c hc
@@ -618,7 +626,7 @@ theorem outside_ray {ps cs : List Point} (hc : ConvexOutline cs)
     have hKl : K = line V := line_unique (hVX V hV).symm hXK hVK (hline V).1 (hline V).2
     rw [hKJ] at hKl
     exact hZa (line V) (List.mem_map_of_mem hV) (hKl ▸ hZJ)
-  · apply LoopFacts.crossingCount_eq_zero
+  · apply LoopFacts.crossing_count_eq_zero
     rintro t ht ⟨Y, hY, hb⟩
     have hm := LoopFacts.side_mem ht
     rcases half_between (hhalf (hin _ hm.1)) (hhalf (hin _ hm.2)) hb with hy | hy

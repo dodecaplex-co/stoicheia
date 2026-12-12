@@ -3,11 +3,13 @@ import Elements.Foundations.Postulates
 /-!
 # Phrases
 
-Euclid's statements use a handful of phrases he never defines, such as "on the
-same side of AB", "AB is parallel to CD", "within the triangle", "the
-parallelogram ABCD". Here they are spelled out once, in terms of the
-undefined words, so that each proposition can be stated in Euclid's own
-manner: with points named by letters, as in Heath's figures.
+Euclid's statements use a handful of phrases, such as "on the same side of AB",
+"within the triangle" and "the parallelogram ABCD", which he never defines, and
+"AB is parallel to CD", said of straight lines named by their points, where his
+Definition I.23 defines parallel straight lines. Here they are spelled out once,
+in terms of the undefined words and that definition, so that each proposition can
+be stated in Euclid's own manner: with points named by letters, as in Heath's
+figures.
 
 The last of them say "any number". II.1 cuts a straight line "into any number of
 segments whatever": its points of section are a list, in order along it (`InOrder`),
@@ -108,9 +110,9 @@ exactly their region (`apart_has_outline`). Two divisions of one figure give one
 proved, for his measure of area, and which Book I's gap catalogue tells under I.45. So the
 sum of the triangles a figure is given with is its area, the same for every division
 (`Outline.area`, `area_eq`), and "equal to the given rectilineal figure", in I.45 and II.14,
-means equal to that area. The companions that take the figure by its outline,
-`Prop45.outline`, `Prop14.outline` and `Prop14.outline_side`, state the propositions in
-general.
+means equal to that area. I.45's main theorem, `Prop45`, and II.14's companions that take
+the figure by its outline, `Prop14.outline` and `Prop14.outline_side`, state the propositions
+in general.
 
 **A figure with a hole, or in pieces.** Euclid defines a figure as "that which is contained
 by any boundary or boundaries" (Definition I.14), so a square with a smaller square cut from
@@ -187,7 +189,9 @@ differently. A figure with a hole cannot be cut so as to be glued. Any division 
 figure, with a hole or without, is taken given with triangles that lie apart (`Apart`), and
 a fitted figure's triangles lie apart too. -/
 inductive Fitted : List (Point × Point × Point) → Prop
+  /-- A single triangle forms a fitted collection of pieces. -/
   | single {A B C : Point} (h : Triangle A B C) : Fitted [(A, B, C)]
+  /-- Glue a triangle along a side, across from the existing piece. -/
   | glue {ps : List (Point × Point × Point)} {t : Point × Point × Point} {P Q R X : Point}
       (hps : Fitted ps) (ht : t ∈ ps) (hside : Corners t P Q R)
       (hX : OppositeSidesOf X R P Q)

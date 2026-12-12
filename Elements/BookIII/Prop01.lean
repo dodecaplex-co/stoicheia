@@ -6,6 +6,7 @@ import Elements.BookI.Prop08
 import Elements.BookI.Prop10
 import Elements.BookI.Prop11
 import Elements.BookI.Prop13
+import Elements.BookI.Prop14
 import Elements.BookI.Prop16
 import Elements.BookI.Prop19
 
@@ -25,11 +26,9 @@ open Tacit
 identifies the centre on CE with its middle point F. -/
 theorem Prop1.middle {A B D G : Point} (hADB : Between A D B) (hAD : ‖A D‖ = ‖D B‖)
     (hAGB : Between A G B) (hAG : ‖A G‖ = ‖G B‖) : G = D := by
-  have e₁ := len_add_of_between hAGB
-  have e₂ := len_add_of_between hADB
-  rw [← hAG] at e₁
-  rw [← hAD] at e₂
-  have hlen : ‖A G‖ = ‖A D‖ := Magnitude.eq_of_add_self_eq (e₁.trans e₂.symm)
+  have hlen : ‖A G‖ = ‖A D‖ := Magnitude.eq_of_add_self_eq (by
+    simpa only [← hAG, ← hAD] using
+      (len_add_of_between hAGB).trans (len_add_of_between hADB).symm)
   obtain ⟨L, hA_L, hB_L⟩ := Postulate1 A B (ne_of_between_ends hADB)
   have hray : OnRay G A D := ⟨ne_of_between hADB, (ne_of_between hAGB).symm,
     ⟨L, hA_L, on_line_of_between_ends hADB hA_L hB_L, on_line_of_between_ends hAGB hA_L hB_L⟩,
@@ -47,8 +46,7 @@ theorem Prop1.within {A B D G : Point} {ABC : Circle} (hG : Centre G ABC) (hA : 
     (hB : OnCircle B ABC) (hADB : Between A D B) (hAD : ‖A D‖ = ‖D B‖) :
     InsideCircle D ABC := by
   have hAB : A ≠ B := ne_of_between_ends hADB
-  obtain ⟨L, hA_L, hB_L⟩ := Postulate1 A B hAB
-  have hD_L := on_line_of_between_ends hADB hA_L hB_L
+  obtain ⟨L, hA_L, hD_L, hB_L⟩ := collinear_of_between hADB
   by_cases hG_L : OnLine G L
   · obtain rfl : G = D := Prop1.middle hADB hAD
       (between_of_centre_chord hG_L hA_L hB_L hG hA hB hAB)
@@ -70,36 +68,21 @@ theorem Prop1.within {A B D G : Point} {ABC : Circle} (hG : Centre G ABC) (hA : 
   exact inside_of_len_lt hG hB h19
 
 /-- At a point A of the straight line AD, only one straight line is at right
-angles to it. Euclid takes this for granted in "the greater to the less". With E
-and F on one side of AD, the equal right angles put F on AE; on opposite
-sides, EA produced beyond A makes a right angle on F's side, since the two angles at
-A with AD, one of them right, together make two right angles [I. 13]. -/
+angles to it. Euclid takes this for granted in "the greater to the less". On one
+side of AD, equal angles give the same ray; on opposite sides, the two right
+angles put E, A and F on one straight line [I. 14]. -/
 theorem Prop1.perpendicular {A D E F : Point} (hE : Triangle D A E) (hF : Triangle D A F)
     (hDAE : ∠ D A E = ∟) (hDAF : ∠ D A F = ∟) : Collinear A E F := by
-  have hAD : A ≠ D := hE.ne₁₂.symm
-  obtain ⟨L, hA_L, hD_L⟩ := Postulate1 A D hAD
-  have hE_L : ¬ OnLine E L := hE.bac.off_line hA_L hD_L
-  have hF_L : ¬ OnLine F L := hF.bac.off_line hA_L hD_L
+  obtain ⟨L, hD_L, hA_L⟩ := Postulate1 D A hE.ne₁₂
   by_cases hs : SameSide F E L
-  · exact (onRay_of_angle_eq (SameSideOf.of_line hAD hA_L hD_L hs) (hDAF.trans hDAE.symm)).2.2.1
-  · obtain ⟨M, hE_M, hA_M⟩ := Postulate1 E A hE.ne₂₃.symm
-    obtain ⟨E', hE'_M, hEAE', -⟩ := Postulate2 hE_M hA_M hE.ne₂₃.symm []
-    have hD_M : ¬ OnLine D M := fun hD => hE ⟨M, hD, hA_M, hE_M⟩
-    have hEAD : ∠ E A D = ∟ := by rw [angle_symm hE.ne₂₃.symm hE.ne₁₂]; exact hDAE
-    /- The angles EAD, DAE' together make two right angles [I. 13]; EAD is right, so
-       taking it away leaves DAE' right [C.N. 3]. -/
-    have h13 : ∠ E A D + ∠ D A E' = ∟ + ∟ :=
-      BookI.Prop13 hEAE' (Triangle.of_line hE_M hE'_M (ne_of_between_ends hEAE') hD_M)
-    rw [hEAD, add_comm ∟] at h13
-    have hDAE' : ∠ D A E' = ∟ := CommonNotion3 h13 rfl
-    have hE'_L : ¬ OnLine E' L := fun h => hE_L (on_line_of_between (between_symm hEAE') h hA_L)
-    have hFE' : SameSide F E' L := same_side_of_opposite_sides
-      ⟨hE_L, hF_L, fun h => hs (same_side_symm h)⟩ ⟨hE_L, hE'_L, pasch3 hEAE' hA_L⟩
-    obtain ⟨-, -, ⟨N, hA_N, hE'_N, hF_N⟩, -⟩ :=
-      onRay_of_angle_eq (SameSideOf.of_line hAD hA_L hD_L hFE') (hDAF.trans hDAE'.symm)
-    have hNM : N = M := line_unique (ne_of_between (between_symm hEAE')).symm hA_N hE'_N hA_M hE'_M
-    subst hNM
-    exact ⟨N, hA_N, hE_M, hF_N⟩
+  · exact (onRay_of_angle_eq (SameSideOf.of_line hE.ne₁₂.symm hA_L hD_L hs)
+      (hDAF.trans hDAE.symm)).2.2.1
+  · have hop : OppositeSidesOf E F D A := OppositeSidesOf.of_line hE.ne₁₂ hD_L hA_L
+      ⟨hE.off_line hD_L hA_L, hF.off_line hD_L hA_L,
+        fun h => hs (same_side_symm h)⟩
+    obtain ⟨M, hE_M, hA_M, hF_M⟩ :=
+      collinear_of_between (BookI.Prop14 hop (by rw [hDAE, hDAF]))
+    exact ⟨M, hA_M, hE_M, hF_M⟩
 
 /-- With DA equal to DB and GA equal to GB, the triangles DAG and DBG have equal sides,
 DG being common. I.8 makes the angles ADG and GDB equal, the comparison used in III.1 and
@@ -110,12 +93,12 @@ theorem Prop1.equal_adjacent {A B D G : Point} (hDAG : Triangle D A G)
   (BookI.Prop8 hDAG hDBG hDA_DB rfl (by rw [len_symm A G, len_symm B G, hGA_GB])).trans
     (angle_symm hDBG.ne₁₂.symm hDBG.ne₁₃.symm)
 
-/-- D must be within the circle before the perpendicular through it can be produced to
-the circumference. Euclid takes it from his figure; III.2 cannot supply it, since III.2
-takes its centre from III.1. We take it by `Prop1.within` from the centre that a circle
-has by Definitions I.15 and I.16 (`exists_centre`), which Euclid's reductio presupposes
-too. That centre is used for this step only and is not the point the construction
-finds. -/
+/-- The perpendicular through D must meet the circle on both sides of D, and the rule that
+finds those points (System E, Intersections 5) asks that D be within the circle. Euclid
+takes it from his figure; III.2 cannot supply it, since III.2 takes its centre from III.1.
+We take it by `Prop1.within` from the centre that a circle has by Definitions I.15 and
+I.16 (`exists_centre`), which Euclid's reductio presupposes too. That centre is used for
+this step only and is not the point the construction finds. -/
 theorem Prop1.midpoint_inside {A B D : Point} {ABC : Circle} (hA : OnCircle A ABC)
     (hB : OnCircle B ABC) (hADB : Between A D B) (hAD : ‖A D‖ = ‖D B‖) :
     InsideCircle D ABC := by
@@ -123,40 +106,32 @@ theorem Prop1.midpoint_inside {A B D : Point} {ABC : Circle} (hA : OnCircle A AB
   exact Prop1.within hG hA hB hADB hAD
 
 /-- From a point D between A and B and within the circle, draw DC at right angles to AB
-[I. 11] and produce it through to E: Intersections 5 finds C, and then E. That D is within
-the circle is given (in III.1, by `Prop1.midpoint_inside`); this step takes no centre and
-does not bisect CE. -/
+[I. 11] and produce it through to E: Intersections 5 finds where the straight line meets
+the circle on each side of D, E beyond D and then C on the side the perpendicular was
+drawn. That D is within the circle is given (in III.1, by `Prop1.midpoint_inside`); this
+step takes no centre and does not bisect CE. -/
 theorem Prop1.perpendicular_chord {A B D : Point} {ABC : Circle}
     (hADB : Between A D B) (hD_in : InsideCircle D ABC) :
     ∃ C E : Point, OnCircle C ABC ∧ OnCircle E ABC ∧ Between C D E ∧
       ∠ A D C = ∟ ∧ ∠ B D C = ∟ ∧ ¬ Collinear A B C := by
   have hAB : A ≠ B := ne_of_between_ends hADB
-  obtain ⟨L, hA_L, hB_L⟩ := Postulate1 A B hAB
-  have hD_L := on_line_of_between_ends hADB hA_L hB_L
+  obtain ⟨L, hA_L, hD_L, hB_L⟩ := collinear_of_between hADB
   obtain ⟨Q, hQ, -⟩ := exists_off_line hAB []
-  obtain ⟨X, hXQ, hX⟩ := BookI.Prop11 hAB ⟨L, hA_L, hB_L, hD_L⟩ hQ
+  obtain ⟨X, hXQ, hX⟩ := BookI.Prop11.construction hAB ⟨L, hA_L, hB_L, hD_L⟩ hQ
   have hX_L : ¬ OnLine X L := hXQ.triangle.off_line hA_L hB_L
   have hDX : D ≠ X := fun e => hX_L (e ▸ hD_L)
   obtain ⟨N, hD_N, hX_N⟩ := Postulate1 D X hDX
-  /- Produce XD beyond D so Intersections 5 finds C on the ray DX first. Then
-     produce CD beyond D to meet the circle at E. -/
-  obtain ⟨Y, hY_N, hXDY, -⟩ := Postulate2 hX_N hD_N hDX.symm []
-  obtain ⟨C, hC, hC_N, hCDY⟩ :=
-    line_circle_beyond hD_in hD_N hY_N (ne_of_between (between_symm hXDY))
-  have hCray : OnRay C D X :=
-    OnRay.of_between_between (between_symm hXDY) (between_symm hCDY)
-  have hDA : D ≠ A := (ne_of_between hADB).symm
-  have hDB : D ≠ B := (ne_of_between (between_symm hADB)).symm
-  have hADC : ∠ A D C = ∟ := by
-    rw [angle_onRay_right hCray hDA.symm]
-    exact hX A ⟨L, hA_L, hB_L, hA_L⟩ hDA.symm
-  have hBDC : ∠ B D C = ∟ := by
-    rw [angle_onRay_right hCray hDB.symm]
-    exact hX B ⟨L, hA_L, hB_L, hB_L⟩ hDB.symm
-  obtain ⟨E, hE, -, hEDC⟩ := line_circle_beyond hD_in hD_N hC_N (ne_of_between hCDY)
-  have hCDE : Between C D E := between_symm hEDC
-  have hCD : C ≠ D := ne_of_between hCDE
-  have hC_L : ¬ OnLine C L := fun h => hX_L ((line_unique hCD hC_N hD_N h hD_L) ▸ hX_N)
+  /- The perpendicular DX, produced beyond D, meets the circle at E; ED, produced beyond D,
+     meets it at C, which is on the ray DX, so DC makes the right angles that DX makes. -/
+  obtain ⟨E, hE, hE_N, hEDX⟩ := line_circle_beyond hD_in hD_N hX_N hDX.symm
+  obtain ⟨C, hC, hC_N, hCDE⟩ := line_circle_beyond hD_in hD_N hE_N (ne_of_between hEDX)
+  have hCray : OnRay C D X := OnRay.of_between_between hEDX (between_symm hCDE)
+  have hC_L : ¬ OnLine C L := fun h =>
+    hX_L ((line_unique (ne_of_between hCDE) hC_N hD_N h hD_L) ▸ hX_N)
+  have hADC : ∠ A D C = ∟ := (angle_onRay_right hCray (ne_of_between hADB)).trans
+    (hX A ⟨L, hA_L, hB_L, hA_L⟩ (ne_of_between hADB))
+  have hBDC : ∠ B D C = ∟ := (angle_onRay_right hCray (ne_of_between (between_symm hADB))).trans
+    (hX B ⟨L, hA_L, hB_L, hB_L⟩ (ne_of_between (between_symm hADB)))
   exact ⟨C, E, hC, hE, hCDE, hADC, hBDC, Triangle.of_line hA_L hB_L hAB hC_L⟩
 
 /-- Euclid's construction for III.1 receives a circle and two points A, B of it.
@@ -190,24 +165,19 @@ theorem Prop1 {A B : Point} {ABC : Circle} (hA : OnCircle A ABC)
     Prop1.perpendicular_chord hADB (Prop1.midpoint_inside hA hB hADB hAD)
   -- let CE be bisected at F;
   obtain ⟨F, hCFE, hCF⟩ := BookI.Prop10 (ne_of_between_ends hCDE)
-  obtain ⟨L, hA_L, hB_L⟩ := Postulate1 A B hAB
-  have hD_L := on_line_of_between_ends hADB hA_L hB_L
-  have hCD : C ≠ D := ne_of_between hCDE
-  obtain ⟨N, hC_N, hD_N⟩ := Postulate1 C D hCD
-  have hE_N : OnLine E N := on_line_of_between hCDE hC_N hD_N
+  obtain ⟨L, hA_L, hD_L, hB_L⟩ := collinear_of_between hADB
+  obtain ⟨N, hC_N, hD_N, hE_N⟩ := collinear_of_between hCDE
   have hDA : D ≠ A := (ne_of_between hADB).symm
   have hDB : D ≠ B := (ne_of_between (between_symm hADB)).symm
   have hC_L : ¬ OnLine C L := (show Triangle A B C from hC_AB).off_line hA_L hB_L
   -- I say that F is the centre of the circle ABC.
   have hF : Centre F ABC := by
     -- For suppose it is not, but, if possible, let G be the centre,
-    apply Classical.byContradiction
-    intro hF
+    refine Classical.byContradiction fun hF => ?_
     /- Definitions I.15 and I.16 presuppose a centre of the given circle. Under the
        supposition that F is not it, that centre G differs from F. This supplies the
        reductio's witness, not the point returned by the construction. -/
     obtain ⟨G, hG⟩ := exists_centre ABC
-    have hGF : G ≠ F := fun e => hF (e ▸ hG)
     have hG_N : OnLine G N := by
       refine Classical.byContradiction fun hG_N => ?_
       -- and let GA, GD, GB be joined.
@@ -236,17 +206,16 @@ theorem Prop1 {A B : Point} {ABC : Circle} (hA : OnCircle A ABC)
       -- therefore the angle GDB is right.
       have hGDB : ∠ G D B = ∟ := h8 ▸ hADG
       -- But the angle FDB is also right;
-      /- If AB passes through the centre, F is D and there is no angle FDB. We take in its
-         place the angle CDB, right by construction. -/
-      have hCDB : ∠ C D B = ∟ :=
-        (angle_symm hCD hDB.symm).trans hBDC
+      /- Nothing yet says that F, the middle point of CE, is not D itself, as it is whenever
+         AB passes through the centre; there is then no angle FDB. We take in its place the
+         angle CDB, read as BDC, right by construction. -/
+      have hCDB : ∠ B D C = ∟ := hBDC
       -- therefore the angle FDB is equal to the angle GDB, the greater to the less: which is
       -- impossible.
       have hDBC : Triangle D B C := Triangle.of_line hD_L hB_L hDB hC_L
-      obtain ⟨M, hD_M, hC_M, hG_M⟩ := Prop1.perpendicular hDBC.bac hDBG.bac
-        ((angle_symm hDB.symm hCD).trans hCDB)
+      obtain ⟨M, hD_M, hC_M, hG_M⟩ := Prop1.perpendicular hDBC.bac hDBG.bac hCDB
         ((angle_symm hDBG.ne₁₂.symm hDBG.ne₁₃.symm).trans hGDB)
-      exact hG_N ((line_unique hCD hC_M hD_M hC_N hD_N) ▸ hG_M)
+      exact hG_N ((line_unique (ne_of_between hCDE) hC_M hD_M hC_N hD_N) ▸ hG_M)
     -- Therefore G is not the centre of the circle ABC.
     /- The centre lies between C and E, since either other order would make one of its
        radii a part of the other (`between_of_centre_chord`). Its equal radii
@@ -257,7 +226,7 @@ theorem Prop1 {A B : Point} {ABC : Circle} (hA : OnCircle A ABC)
       Prop1.middle hCFE hCF hCGE (by rw [len_symm C G, Definition15 hG hC hE])
     -- Similarly we can prove that neither is any other point except F.
     /- Nothing in this contradiction restricted the centre G supplied by the definition. -/
-    exact hGF hmiddle
+    exact hF (hmiddle ▸ hG)
   -- Therefore the point F is the centre of the circle ABC.
   exact ⟨F, C, D, E, hF, hADB, hAD, hC, hE, hCDE, hADC, hCFE, hCF⟩
   -- PORISM. From this it is manifest that, if in a circle a straight line cut a straight line

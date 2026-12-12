@@ -16,14 +16,14 @@ first and the sum of the second; and, of three or more points in order, the seco
 between the first and the last, which II.1's companion for any number of segments uses to
 cut off one segment at a time.
 
-The last section is step A1 of brief 0013's route (section 8), for its content theorem: a
-sum does not depend on the order of its terms, a sum of sums may be taken all at once, terms
-that are nothing may be left out, terms that are all nothing sum to nothing, and a table of
-magnitudes has one total, by rows or by columns (`sum_exchange`, which the content theorem
-uses). With them is one fact of order that the enclosing triangle of brief 0013 uses: a
-magnitude less than a second, which is not greater than a third, is less than the third. They
-use only the laws of magnitudes. Facts about lists alone, and sums of natural numbers, are
-in `Lists.lean`.
+The last section is step A1 of brief 0013's route (section 8),
+for its content theorem: summing two terms at each place gives
+the sum of the two totals (`sum_map_add`), terms that are all
+nothing sum to nothing (`sum_eq_zero`), and a table of magnitudes
+has one total, by rows or by columns (`sum_exchange`, which the
+content theorem uses). They use only the laws of magnitudes.
+Facts about lists alone, and sums of natural numbers, are in
+`Lists.lean`.
 
 Nothing in Book Zero cites a proposition of the *Elements*.
 -/
@@ -75,37 +75,18 @@ theorem InOrder.between_end {B P : Point} {ps : List Point} (h : InOrder (B :: P
 
 end Elements
 
-/-! ## Sums in any order
+/-! ## Sums term by term, and a table's one total
 
-For brief 0013's content theorem (step A1 of its route): a sum does not depend on the order
-of its terms, a sum of sums may be taken all at once, and a table of magnitudes has one
-total, by rows or by columns. They use only the laws of `Tacit/Magnitudes.lean`, as does the
-fact of order at the end, for brief 0013's enclosing triangle. -/
+For brief 0013's content theorem (step A1 of its route): summing two
+terms at each place, terms that are all nothing, and a table of
+magnitudes, which has one total, by rows or by columns. They use
+only the laws of `Tacit/Magnitudes.lean`. -/
 
 namespace Elements.Figures
 
 open Tacit
 
-/-- A sum does not depend on the order of its terms. -/
-theorem sum_perm {k : Kind} {xs ys : List (Magnitude k)} (h : xs.Perm ys) :
-    Magnitude.sum xs = Magnitude.sum ys := by
-  induction h with
-  | nil => rfl
-  | cons a _ ih => exact congrArg (fun s => a + s) ih
-  | swap a b xs =>
-      change b + (a + Magnitude.sum xs) = a + (b + Magnitude.sum xs)
-      rw [← add_assoc, add_comm b a, add_assoc]
-  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
-/-- The sum of a list of lists, taken all at once, is the sum of their sums. -/
-theorem sum_flatMap {α : Type} {k : Kind} (xs : List α) (f : α → List (Magnitude k)) :
-    Magnitude.sum (xs.flatMap f) = Magnitude.sum (xs.map fun x => Magnitude.sum (f x)) := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-      change Magnitude.sum (f x ++ xs.flatMap f) =
-        Magnitude.sum (f x) + Magnitude.sum (xs.map fun x => Magnitude.sum (f x))
-      rw [Magnitude.sum_append, ih]
 
 /-- Adding two terms at each place and then summing gives the sum of the two totals. -/
 theorem sum_map_add {α : Type} {k : Kind} (xs : List α)
@@ -139,24 +120,6 @@ theorem sum_exchange {α β : Type} {k : Kind} (xs : List α) (ys : List β)
         Magnitude.sum (ys.map fun y => f x y + Magnitude.sum (xs.map fun x => f x y))
       rw [sum_map_add, ih]
 
-/-- Terms that are nothing may be left out of a sum. -/
-theorem sum_filter_ne_zero {α : Type} {k : Kind} (xs : List α) (f : α → Magnitude k)
-    (p : α → Bool) (h : ∀ x ∈ xs, p x = false → f x = 0) :
-    Magnitude.sum ((xs.filter p).map f) = Magnitude.sum (xs.map f) := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-      have ht : ∀ y ∈ xs, p y = false → f y = 0 :=
-        fun y hy => h y (List.mem_cons_of_mem x hy)
-      cases hp : p x with
-      | false =>
-          have hx : f x = 0 := h x (List.mem_cons_self) hp
-          simp only [List.filter_cons, hp, List.map_cons, Bool.false_eq_true, ↓reduceIte]
-          change Magnitude.sum ((xs.filter p).map f) = f x + Magnitude.sum (xs.map f)
-          rw [ih ht, hx, add_comm 0, add_zero]
-      | true =>
-          simp only [List.filter_cons, hp, List.map_cons, ↓reduceIte]
-          exact congrArg (fun s => f x + s) (ih ht)
 
 /-- A sum whose terms are all nothing is nothing. -/
 theorem sum_eq_zero {α : Type} {k : Kind} (l : List α) (f : α → Magnitude k)
@@ -167,14 +130,7 @@ theorem sum_eq_zero {α : Type} {k : Kind} (l : List α) (f : α → Magnitude k
     change f a + Magnitude.sum (l.map f) = 0
     rw [h a List.mem_cons_self, ih (fun b hb => h b (List.mem_cons_of_mem a hb)), add_zero]
 
-/-! ## Less, then not greater -/
 
-/-- Less, then not greater: less. -/
-theorem mag_lt_of_lt_of_le {k : Kind} {a b c : Magnitude k} (h₁ : a < b) (h₂ : b ≤ c) :
-    a < c := by
-  rcases Tacit.lt_trichotomy a c with h | rfl | h
-  · exact h
-  · exact absurd h₁ h₂
-  · exact absurd (Tacit.lt_trans h h₁) h₂
+
 
 end Elements.Figures

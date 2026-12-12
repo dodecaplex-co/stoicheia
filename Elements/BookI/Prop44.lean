@@ -30,21 +30,21 @@ namespace Elements.BookI
 open Tacit
 
 /-- "Let it be placed so that BE is in a straight line with AB." Euclid moves the
-parallelogram made by I.42 into place without a word, as if picking it up; we
+parallelogram made by I.42 into place as if picking it up, and gives no means for the moving; we
 build an equal parallelogram where Euclid puts his. Given the parallelogram PQRS,
-with its angle RQP, and a straight line AB: produce AB to E, making BE equal to
-QR [I. 2]; at B on BE construct the angle EBG equal
-to the angle RQP, on the side of X [I. 23], with BG equal to QP [I. 2];
+with its angle RQP, and a straight line AB: produce AB to E, and cut off BE equal to QR as
+I.3 does, QR placed at B [I. 2] and a circle about B [Post. 3]; at B on BE construct the angle
+EBG equal to the angle RQP, on the side of X [I. 23], with BG equal to QP, cut off the same way;
 through G and E draw parallels to BE and BG [I. 31], meeting at F
-(`Prop30.meet`). Then BEFG is a parallelogram, and it is equal to PQRS, for each
-is double a triangle [I. 34], and the triangles GBE and PQR are equal [I. 4]. -/
+(`Prop30.meet`). Then BEFG is a parallelogram, and, measured by its diameter GE, it is
+equal to PQRS, for each is double a triangle [I. 34], and the triangles GBE and PQR
+are equal [I. 4]. -/
 theorem Prop44.place {A B X P Q R S : Point} (hAB : A ≠ B) (hX : ¬ Collinear A B X)
     (h : Parallelogram P Q R S) :
     ∃ E F G : Point, Between A B E ∧ SameSideOf G X A B ∧ Parallelogram B E F G ∧
-      ∠ E B G = ∠ R Q P ∧ quadArea B E F G = quadArea P Q R S := by
+      ∠ E B G = ∠ R Q P ∧ quadArea G B E F = quadArea P Q R S := by
   have hPQR : Triangle P Q R := h.triangle
   obtain ⟨AB, hA_AB, hB_AB⟩ := Postulate1 A B hAB
-  have hX_AB : ¬ OnLine X AB := fun hX' => hX ⟨AB, hA_AB, hB_AB, hX'⟩
   /- We produce AB to E, with BE equal to QR. -/
   obtain ⟨E₁, hABE₁⟩ := produce hAB
   obtain ⟨K₁, hBK₁⟩ := Prop2 B Q R hPQR.ne₂₃
@@ -56,8 +56,7 @@ theorem Prop44.place {A B X P Q R S : Point} (hAB : A ≠ B) (hX : ¬ Collinear 
   have hBE_ne : B ≠ E := (ne_of_between (between_symm hABE)).symm
   /- At B on BE, the angle EBG equal to the angle RQP, on X's side, with BG
      equal to QP. -/
-  have hX' : ¬ Collinear B E X := fun ⟨K, hB_K, hE_K, hX_K⟩ =>
-    hX_AB ((line_unique hBE_ne hB_K hE_K hB_AB hE_AB) ▸ hX_K)
+  have hX' : ¬ Collinear B E X := Triangle.of_between_beyond hX hABE
   obtain ⟨G₁, E₂, hE₂, hG₁, hang⟩ := Prop23 hBE_ne hPQR.cba hX'
   obtain ⟨K₂, hBK₂⟩ := Prop2 B Q P hPQR.ne₁₂.symm
   obtain ⟨G, hG, hBG⟩ :=
@@ -77,8 +76,7 @@ theorem Prop44.place {A B X P Q R S : Point} (hAB : A ≠ B) (hX : ¬ Collinear 
   have htri : △ B G E = △ Q P R := (Prop4 hBEG.acb hPQR.bac hBG_QP hBE_QR hGBE).2.1
   refine ⟨E, F, G, hABE, ?_, hBEFG, hEBG, ?_⟩
   · exact SameSideOf.of_line hAB hA_AB hB_AB (hGX.sameSide hB_AB hE_AB)
-  · rw [← hBEFG.quadArea_rotate, ← quadArea_rotate₂ E F G B,
-      Prop34.bisect hBEFG.rotate.rotate.rotate, Prop34.bisect h, area_bac G B E, htri,
+  · rw [Prop34.bisect hBEFG.rotate.rotate.rotate, Prop34.bisect h, area_bac G B E, htri,
       ← area_bac P Q R]
 
 /-- To a given straight line to apply, in a given rectilineal angle, a parallelogram equal to a
@@ -101,21 +99,42 @@ theorem Prop44 {A B C₁ C₂ C₃ D₁ D D₂ P : Point} (hAB : A ≠ B) (hC : 
   have hE_AB : OnLine E AB := on_line_of_between hABE hA_AB hB_AB
   have hBE : B ≠ E := (ne_of_between (between_symm hABE)).symm
   have hBG : B ≠ G := hBEFG.2.2.1.symm
-  obtain ⟨BG, hB_BG, hG_BG⟩ := Postulate1 B G hBG
-  obtain ⟨EF, hE_EF, hF_EF⟩ := Postulate1 E F hBEFG.2.1
-  obtain ⟨FG, hF_FG, hG_FG⟩ := Postulate1 F G hBEFG.1.2.1
+  obtain ⟨BG, hB_BG, hG_BG, -⟩ := hBEFG.rotate.rotate.rotate.triangle.bac.side_line
+  obtain ⟨EF, hE_EF, hF_EF, -⟩ := hBEFG.rotate.triangle.side_line
+  obtain ⟨FG, hF_FG, hG_FG, -⟩ := hBEFG.rotate.rotate.triangle.side_line
   have hAB_FG : Parallel AB FG := hBEFG.1.parallel hB_AB hE_AB hF_FG hG_FG
   have hEF_BG : Parallel EF BG := hBEFG.2.parallel hE_EF hF_EF hG_BG hB_BG
   have hG_AB : ¬ OnLine G AB := hAB_FG.symm.not_onLine hG_FG
+  have produced_between : ∀ {L₁ L L₃ N : Line} {A B C A' B' C' C₁ : Point},
+      Parallel L₁ L → Parallel L₃ L → OnLine A L₁ → OnLine B L → OnLine C L₃ →
+      Between A B C → OnLine A' L₁ → OnLine B' L → OnLine C' L₃ →
+      OnLine B' N → OnLine C' N → OnLine C₁ N → Between A' B' C₁ →
+      Between A' B' C' := by
+    intro L₁ L L₃ N A B C A' B' C' C₁ h₁ h₃ hA hB hC hABC hA' hB' hC' hB'N hC'N hC₁N hprod
+    have hA'L : ¬ OnLine A' L := h₁.not_onLine hA'
+    have hC'L : ¬ OnLine C' L := h₃.not_onLine hC'
+    have hC₁L : ¬ OnLine C₁ L := fun h => hA'L (on_line_of_between (between_symm hprod) h hB')
+    have hA'C' : ¬ SameSide A' C' L := fun hs =>
+      pasch3 hABC hB (same_side_trans (same_side_symm (same_side_trans (h₁.sameSide hA' hA) hs))
+        (h₃.sameSide hC' hC))
+    have hCC₁ : SameSide C' C₁ L :=
+      same_side_of_opposite_sides ⟨hA'L, hC'L, hA'C'⟩ ⟨hA'L, hC₁L, pasch3 hprod hB'⟩
+    have hray : OnRay C' B' C₁ :=
+      ⟨fun e => hC₁L (e ▸ hB'), fun e => hC'L (e ▸ hB'), ⟨N, hB'N, hC₁N, hC'N⟩,
+        fun hb => pasch3 hb hB' hCC₁⟩
+    exact hray.between hprod
   -- let FG be drawn through to H, and let AH be drawn through A parallel to either BG or EF.
   -- [I. 31]
+  /- Postulate 2 produces FG beyond G; H is taken below where it meets AH, and the
+     produced point names the ray on which H lies (`OnRay.between`). -/
+  obtain ⟨H₁, hH₁_FG, hFGH₁, -⟩ := Postulate2 hF_FG hG_FG hBEFG.1.2.1 []
   have hA_BG : ¬ OnLine A BG := fun h =>
     hG_AB ((line_unique hAB.symm hB_BG h hB_AB hA_AB) ▸ hG_BG)
   obtain ⟨AH, hA_AH, hAH_BG⟩ := Prop31.line hA_BG
   have hFG_BG : FG ≠ BG := fun e => hAB_FG.not_onLine hB_AB (e ▸ hB_BG)
   obtain ⟨H, hH_FG, hH_AH⟩ := Prop30.meet hAH_BG hG_BG hG_FG hFG_BG
-  have hHGF : Between H G F := hABE.of_sameSide hB_BG (hAH_BG.sameSide hH_AH hA_AH)
-    (hEF_BG.sameSide hF_EF hE_EF) hG_BG ⟨FG, hH_FG, hG_FG, hF_FG⟩
+  have hHGF : Between H G F := between_symm (produced_between hEF_BG hAH_BG
+    hE_EF hB_BG hA_AH (between_symm hABE) hF_EF hG_BG hH_AH hG_FG hH_FG hH₁_FG hFGH₁)
   have hAE : A ≠ E := ne_of_between_ends hABE
   have hAH_EF_ne : AH ≠ EF := fun e =>
     hAB_FG.not_onLine ((line_unique hAE hA_AB hE_AB (e ▸ hA_AH) hE_EF) ▸ hF_EF) hF_FG
@@ -133,17 +152,10 @@ theorem Prop44 {A B C₁ C₂ C₃ D₁ D D₂ P : Point} (hAB : A ≠ B) (hC : 
   have h29 : ∠ A H F + ∠ H F E = ∟ + ∟ :=
     Prop29.interior hAHFE (SameSideOf.of_line hHF hH_FG hF_FG hAE_FG)
   -- Therefore the angles BHG, GFE are less than two right angles;
-  have hBE_AH : SameSide B E AH := pasch2 hABE hA_AH (fun h => hAH_BG.not_onLine h hB_BG)
-  have hEF_AH : SameSide E F AH := hAH_EF.symm.sameSide hE_EF hF_EF
-  have hBF_HA : SameSideOf B F H A :=
-    SameSideOf.of_line hAH.symm hH_AH hA_AH (same_side_trans (same_side_symm hBE_AH) hEF_AH)
-  have hBA_HF : SameSideOf B A H F :=
-    SameSideOf.of_line hHF hH_FG hF_FG (hAB_FG.sameSide hB_AB hA_AB)
-  have hAHF : ∠ A H F = ∠ A H B + ∠ B H F := angle_add_of_within hBF_HA hBA_HF
+  have hHAEF : Parallelogram H A E F :=
+    Parallelogram.of_lines hAH_EF hAB_FG hH_AH hA_AH hE_EF hF_EF hA_AB hE_AB hF_FG hH_FG
   have hlt : ∠ B H F + ∠ H F E < ∟ + ∟ :=
-    calc ∠ B H F + ∠ H F E < (∠ B H F + ∠ H F E) + ∠ A H B :=
-          CommonNotion5 hBF_HA.triangle.bac.angle_pos
-      _ = ∟ + ∟ := by rw [← h29, hAHF]; ac_rfl
+    h29 ▸ add_lt_add_right (∠ H F E) (hHAEF.angle_lt_of_between hABE)
   have hBHG : ∠ B H G = ∠ B H F := angle_onRay_right (OnRay.of_between hHGF) hHB.symm
   have hGFE : ∠ G F E = ∠ H F E := angle_onRay_left (OnRay.of_between (between_symm hHGF)) hBEFG.2.1
   have hlt' : ∠ B H G + ∠ G F E < ∟ + ∟ := by rw [hBHG, hGFE]; exact hlt
@@ -153,81 +165,70 @@ theorem Prop44 {A B C₁ C₂ C₃ D₁ D D₂ P : Point} (hAB : A ≠ B) (hC : 
     Postulate5 hB_HB hH_HB hH_FG hF_FG hF_EF hE_EF hHF
       (hAB_FG.sameSide hB_AB hE_AB) (by rw [← hBHG, ← hGFE]; exact hlt')
   -- Let them be produced and meet at K;
+  /- Postulate 2 produces HB beyond B and FE beyond E; K is the point Postulate 5
+     gives, and the produced points name the rays on which K lies. -/
+  obtain ⟨K₁, hK₁_HB, hHBK₁, -⟩ := Postulate2 hH_HB hB_HB hHB []
+  obtain ⟨K₂, hK₂_EF, hFEK₂, -⟩ := Postulate2 hF_EF hE_EF hBEFG.2.1.symm []
   obtain ⟨K, hK_HB, hK_EF, hKB⟩ := hmeet
   have hH_AB : ¬ OnLine H AB := hAB_FG.symm.not_onLine hH_FG
-  have hH_BG : ¬ OnLine H BG := hAH_BG.not_onLine hH_AH
   have hK_BG : ¬ OnLine K BG := hEF_BG.not_onLine hK_EF
   have hK_FG : ¬ OnLine K FG := not_on_line_of_same_side hKB
-  have hK_AB : ¬ OnLine K AB := fun hK => by
-    by_cases hKE : K = E
-    · subst hKE
-      exact hH_AB ((line_unique hBE hB_HB hK_HB hB_AB hK) ▸ hH_HB)
-    · exact hAB_FG.not_onLine ((line_unique hKE hK_EF hE_EF hK hE_AB) ▸ hF_EF) hF_FG
+  have hK_AB : ¬ OnLine K AB := fun hK =>
+    hH_AB ((line_unique (fun e : B = K => hK_BG (e ▸ hB_BG)) hB_HB hK_HB hB_AB hK) ▸ hH_HB)
   -- through the point K let KL be drawn parallel to either EA or FH, [I. 31]
   obtain ⟨KL, hK_KL, hKL_FG⟩ := Prop31.line hK_FG
   have hKL_AB : Parallel KL AB :=
     Prop30.parallel hKL_FG hAB_FG (fun e => hK_AB (e ▸ hK_KL))
   -- and let HA, GB be produced to the points L, M.
+  /- Postulate 2 produces HA beyond A and GB beyond B; L and M are taken where they
+     meet KL (`Prop30.meet`), on the rays named by the produced points. -/
+  obtain ⟨L₁, hL₁_AH, hHAL₁, -⟩ := Postulate2 hH_AH hA_AH hAH.symm []
+  obtain ⟨M₁, hM₁_BG, hGBM₁, -⟩ := Postulate2 hG_BG hB_BG hBG.symm []
   have hAH_FG : AH ≠ FG := fun e => hAH_BG.not_onLine (e ▸ hG_FG) hG_BG
   obtain ⟨L, hL_AH, hL_KL⟩ := Prop30.meet hKL_FG hH_FG hH_AH hAH_FG
   obtain ⟨M, hM_BG, hM_KL⟩ := Prop30.meet hKL_FG hG_FG hG_BG hFG_BG.symm
-  /- The parallels carry the order A, B, E to every crossing straight line. -/
-  have hHBK : Between H B K := hHGF.of_sameSide hG_BG (same_side_refl hH_BG)
-    (hEF_BG.sameSide hK_EF hF_EF) hB_BG ⟨HB, hH_HB, hB_HB, hK_HB⟩
-  have hFEK : Between F E K := hHBK.of_sameSide hB_AB (hAB_FG.symm.sameSide hF_FG hH_FG)
-    (same_side_refl hK_AB) hE_AB ⟨EF, hF_EF, hE_EF, hK_EF⟩
-  have hKML : Between K M L := (between_symm hHBK).of_sameSide hB_BG (same_side_refl hK_BG)
-    (hAH_BG.sameSide hL_AH hH_AH) hM_BG ⟨KL, hK_KL, hM_KL, hL_KL⟩
-  have hLAH : Between L A H := (between_symm hHBK).of_sameSide hB_AB
-    (hKL_AB.sameSide hL_KL hK_KL) (same_side_refl hH_AB) hA_AB ⟨AH, hL_AH, hA_AH, hH_AH⟩
-  have hGBM : Between G B M := hHBK.of_sameSide hB_AB (hAB_FG.symm.sameSide hG_FG hH_FG)
-    (hKL_AB.sameSide hM_KL hK_KL) hB_AB ⟨BG, hG_BG, hB_BG, hM_BG⟩
+  have hHBK : Between H B K := produced_between hAH_BG hEF_BG hA_AH hB_BG hE_EF hABE
+    hH_AH hB_BG hK_EF hB_HB hK_HB hK₁_HB hHBK₁
+  have hFEK : Between F E K := produced_between hAB_FG.symm hKL_AB hH_FG hB_AB hK_KL hHBK
+    hF_FG hE_AB hK_KL hE_EF hK_EF hK₂_EF hFEK₂
+  have hKML : Between K M L := Parallel.between hEF_BG hAH_BG hE_EF hB_BG hA_AH
+    (between_symm hABE) hK_EF hM_BG hL_AH ⟨KL, hK_KL, hM_KL, hL_KL⟩
+  have hLAH : Between L A H := between_symm (produced_between hAB_FG.symm hKL_AB
+    hH_FG hB_AB hK_KL hHBK hH_FG hA_AB hL_KL hA_AH hL_AH hL₁_AH hHAL₁)
+  have hGBM : Between G B M := produced_between hAB_FG.symm hKL_AB hH_FG hB_AB hK_KL hHBK
+    hG_FG hB_AB hM_KL hB_BG hM_BG hM₁_BG hGBM₁
   -- Then HLKF is a parallelogram, HK is its diameter, and AG, ME are parallelograms, and LB,
   -- BF the so-called complements, about HK;
-  have hKL : K ≠ L := fun e => hAH_EF.not_onLine (e ▸ hL_AH) hK_EF
-  have hLH : L ≠ H := fun e => hKL_FG.not_onLine hL_KL (e ▸ hH_FG)
-  have hHG : H ≠ G := fun e => hAH_BG.not_onLine hH_AH (e ▸ hG_BG)
-  have hKM : K ≠ M := fun e => hK_BG (e ▸ hM_BG)
-  have hMB : M ≠ B := fun e => hKL_AB.not_onLine hM_KL (e ▸ hB_AB)
-  have hML : M ≠ L := fun e => hAH_BG.not_onLine (e ▸ hL_AH) hM_BG
-  have hLA' : L ≠ A := fun e => hKL_AB.not_onLine hL_KL (e ▸ hA_AB)
   have hHLKF : Parallelogram H L K F :=
-    ⟨AreParallel.of_parallel hLH.symm (ne_of_between_ends hFEK).symm
-        hH_AH hL_AH hK_EF hF_EF hAH_EF,
-      AreParallel.of_parallel hKL.symm hHF.symm hL_KL hK_KL hF_FG hH_FG hKL_FG⟩
+    Parallelogram.of_lines hAH_EF hKL_FG hH_AH hL_AH hK_EF hF_EF hL_KL hK_KL hF_FG hH_FG
   have hHABG : Parallelogram H A B G :=
-    ⟨AreParallel.of_parallel hAH.symm hBG hH_AH hA_AH hB_BG hG_BG hAH_BG,
-      AreParallel.of_parallel hAB hHG.symm hA_AB hB_AB hG_FG hH_FG hAB_FG⟩
+    Parallelogram.of_lines hAH_BG hAB_FG hH_AH hA_AH hB_BG hG_BG hA_AB hB_AB hG_FG hH_FG
   have hBMKE : Parallelogram B M K E :=
-    ⟨AreParallel.of_parallel hMB.symm (ne_of_between (between_symm hFEK))
-        hB_BG hM_BG hK_EF hE_EF hEF_BG.symm,
-      AreParallel.of_parallel hKM.symm hBE.symm hM_KL hK_KL hE_AB hB_AB hKL_AB⟩
+    Parallelogram.of_lines hEF_BG.symm hKL_AB hB_BG hM_BG hK_EF hE_EF hM_KL hK_KL hE_AB hB_AB
   have hABML : Parallelogram A B M L :=
-    ⟨AreParallel.of_parallel hAB hML hA_AB hB_AB hM_KL hL_KL hKL_AB.symm,
-      AreParallel.of_parallel hMB.symm hLA' hB_BG hM_BG hL_AH hA_AH hAH_BG.symm⟩
+    Parallelogram.of_lines hKL_AB.symm hAH_BG.symm hA_AB hB_AB hM_KL hL_KL hB_BG hM_BG hL_AH hA_AH
   -- therefore LB is equal to BF. [I. 43]
   have h43 : quadArea A L M B = quadArea G B E F :=
-    Prop43 hHLKF hHBK (between_symm hLAH) (between_symm hKML) (between_symm hFEK)
+    Prop43.special hHLKF hHBK (between_symm hLAH) (between_symm hKML) (between_symm hFEK)
       (between_symm hHGF) hHABG hBMKE
-  have hLB_BF : quadArea A B M L = quadArea B E F G := by
-    rw [← quadArea_reverse A B M L, h43, quadArea_rotate₂ E F G B, hBEFG.quadArea_rotate]
+  have hLB_BF : quadArea A B M L = quadArea G B E F := (quadArea_reverse A B M L).symm.trans h43
   -- But BF is equal to the triangle C;
-  have hBF_C : quadArea B E F G = △ C₁ C₂ C₃ := harea.trans harea42
-  -- therefore LB is also equal to C. [C.N. 1]
+  have hBF_C : quadArea G B E F = △ C₁ C₂ C₃ := harea.trans harea42
+  -- therefore LB is also equal to C. [C. N. 1]
   have hLB_C : quadArea A B M L = △ C₁ C₂ C₃ := CommonNotion1 hLB_BF hBF_C.symm
   -- And, since the angle GBE is equal to the angle ABM, [I. 15]
-  have hGBE_ABM : ∠ G B E = ∠ A B M := (Prop15 hABE hGBM fun ⟨ℓ, hA_ℓ, hE_ℓ, hG_ℓ⟩ =>
-    hG_AB ((line_unique hAE hA_ℓ hE_ℓ hA_AB hE_AB) ▸ hG_ℓ)).2
+  have hGBE_ABM : ∠ G B E = ∠ A B M :=
+    (Prop15 hABE hGBM ((hAB_FG.triangle hA_AB hB_AB hAB hG_FG).of_between_extend hABE)).2
   -- while the angle GBE is equal to D,
   have hGBE_D : ∠ G B E = ∠ D₁ D D₂ := by
     rw [angle_symm hBG.symm hBE.symm, hEBG, hang42]
   -- the angle ABM is also equal to the angle D.
-  have hABM_D : ∠ A B M = ∠ D₁ D D₂ := hGBE_ABM.symm.trans hGBE_D
+  have hABM_D : ∠ A B M = ∠ D₁ D D₂ := CommonNotion1 hGBE_ABM.symm hGBE_D.symm
   -- Therefore the parallelogram LB equal to the given triangle C has been applied to the given
   -- straight line AB, in the angle ABM which is equal to D.
   have hGP : OppositeSidesOf G P A B := hGX.trans_opposite hXP
   have hGM : OppositeSidesOf G M A B :=
-    OppositeSidesOf.of_between (Triangle.of_line hA_AB hB_AB hAB hG_AB) hGBM
+    OppositeSidesOf.of_between (hAB_FG.triangle hA_AB hB_AB hAB hG_FG) hGBM
   exact ⟨L, M, OppositeSidesOf.sameSideOf hGM hGP, hABML, hABM_D, hLB_C⟩
   -- Q. E. F.
 

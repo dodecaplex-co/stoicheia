@@ -1,16 +1,16 @@
 # review/I/06.toml
 [statement]
 scope = "full"
+note = "In the triangle ABC, with the angle ABC equal to the angle ACB, the side AB is equal to the side AC."
 fingerprint = "sha256:c1797ee9c0db3d8e"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument, with one step changed: under \"let DC be joined\" (Heath, vol. 1, p. 255) the Lean cites no Postulate 1 (`Postulate1`) itself, DC being joined by Postulate 1 later, inside `Prop6.less`, under \"the less to the greater\", where the straight line CD cuts the triangle ACB into DBC and ADC; and the triangle DBC that I.4 needs is named by its corners."
 
-[[passage]]
-at = "For, if AB is unequal to AC"
-kind = "helper"
-helper = "Tacit.lt_trichotomy"
-note = "Euclid takes for granted that one of two unequal lengths is greater; the Lean uses `Tacit.lt_trichotomy`, a tacit rule of magnitude, which we assume (System E §3.5)."
+[[route.citation_departures]]
+keys = ["missing:3a161a3a8f84:Postulate1"]
+reason = "Euclid joins DC under this sentence. The Lean cites no Postulate 1 beneath it: DC is joined by Postulate 1 inside `Prop6.less`, under \"the less to the greater\"."
 
 [[passage]]
 at = "Let AB be greater"
@@ -21,25 +21,26 @@ note = "Euclid supposes AB greater; the Lean also rules out AC greater by applyi
 at = "and from AB the greater let DB be cut off"
 kind = "helper"
 helper = "Prop3"
-note = "Euclid cuts DB from the end B of AB; the Lean uses I.3 (`Prop3`), for which Heath gives no reference here."
-
-[[passage]]
-at = "let DC be joined"
-kind = "given"
-note = "Our triangle DBC is named by its corners, so no straight line DC is drawn: the proof uses only the points D and C."
+note = "Euclid cuts DB from the end B of AB; the Lean uses I.3 (`Prop3`). Heath gives no reference here. At the same words in I.5 he gives I.3 (vol. 1, p. 251), and in I.9 he gives it at other words, \"let AE be cut off from AC equal to AD\" (vol. 1, p. 264): it is Euclid's means."
 
 [[passage]]
 at = "therefore the base DC is equal to the base AB"
 kind = "grouped"
 helper = "Prop4"
-note = "Euclid obtains the equal base and the equal triangle from the two sides and their included angle. The Lean first shows that DBC is a triangle by `Prop6.figure`, then applies I.4 (`Prop4`), for which Heath gives no reference here, once for both conclusions. Neither his proof nor ours uses the equal base DC and AB again: the absurdity comes from the equal triangles alone."
+note = "Euclid obtains the equal base and the equal triangle from the two sides and their included angle. Beneath \"let DC be joined\", `Triangle.of_between_left` shows that DBC is a triangle, D lying between B and A and C off AB, and the Lean applies I.4 (`Prop4`), for which Heath gives no reference here, once for both conclusions. Neither his proof nor ours uses the equal base DC and AB again: the absurdity comes from the equal triangles alone."
 unused = ["hDC_AB"]
 
 [[passage]]
 at = "the less to the greater"
 kind = "helper"
 helper = "Prop6.less"
-note = "Euclid takes for granted that DBC is less than ACB; the Lean proves it with areas, the whole triangle being greater than its part."
+note = "Euclid writes that DBC is the less and ACB the greater, reading DBC off his figure as a part of ACB: \"Euclid assumes that, because D is between A and B, the triangle DBC is less than the triangle ABC. Some postulate is necessary to justify this tacit assumption\" (Heath, vol. 1, p. 256). His reason is the whole greater than the part, Common Notion 5, and the Lean gives it, with the postulates Heath asks for: `Prop6.less` is Book Zero's `area_lt_of_cut` read for these letters: by `Tacit.area_add_of_between`, a rule we assume (System E, Diagram-area 2), CD cuts ACB into DBC and ADC; the part ADC is something, by `Tacit.on_line_of_area_eq_zero`, a second rule we assume (Diagram-area 1); and Common Notion 5 makes the whole greater than its part."
+
+[[passage]]
+at = "Therefore AB is not unequal to AC"
+kind = "helper"
+helper = "Magnitude.lt_or_gt_of_ne"
+note = "Euclid takes for granted, at \"For, if AB is unequal to AC\", that one of two unequal lengths is greater. The Lean uses `Magnitude.lt_or_gt_of_ne` here, where it refutes both cases. That lemma rests on `Tacit.lt_trichotomy`, a tacit rule of magnitude, which we assume (System E §3.5)."
 
 [figure]
 case = "DB cut off from AB, for the supposition that AB is greater than AC, as in Heath's figure"
@@ -47,11 +48,20 @@ note = "Like Heath's, this figure is drawn for Euclid's impossible supposition, 
 
 [review]
 stage = "full"
-commit = "f800e27f1"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-run = "proof by Claude; read-through 02 (#34): re-read whole after the read-through's mends, by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), independent re-read at b7b41f51 (reader RT-y1); issue #32, the sweep's findings in Books I and II, merged with read-through 02: re-read whole by GPT-6 Astra (Codex), a reader of the family that did not write the original proof (#220), ship TT, reader TT-swI-r4; card #482 (idle bindings), staging, read in full, by GPT-6 Astra (Codex), reader G2-r482a, at 2e30aceba; #525, read-through 03's editorial leftovers: re-read whole by GPT-6 Astra (Codex), the family that did not write the original proof (#478), independent reader RD-s6, at f800e27f1"
-lean = "sha256:9aa67a9826d651eb"
-text = "sha256:aa0abdfa54f93bb5"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:286bd25bafc3595b"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+run = "Read whole by both families in the unit reads of 7 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+lean = "sha256:286bd25bafc3595b"
+text = "sha256:6650141ef70ba156"
+page = "sha256:8a7ea810d2cd7896"
+lemmas = "sha256:a2ffec3d5bc1f945"
+unread = []
+verdict = "sha256:13041d1ce55a84fc"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

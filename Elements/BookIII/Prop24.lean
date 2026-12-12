@@ -9,6 +9,7 @@ import Elements.BookI.Prop26
 import Elements.BookI.Prop32
 import Elements.BookIII.Prop02
 import Elements.BookIII.Prop10
+import Elements.BookIII.CircleIdentity
 import Elements.BookIII.Prop20
 import Elements.BookIII.Prop22
 import Elements.BookIII.Prop23
@@ -27,18 +28,23 @@ segment and the circumference on the circumference, keeping every distance betwe
 points. No magnitude of a segment is defined. The proof keeps Euclid's application of one
 segment to the other (`placement`: A on C, AB on CD, B on D), and his reductio. The applied
 segment is a segment of a circle through C and D, the moved circle: the application carries
-the circle AEB onto it, each point keeping its distance from the centre, which has a place
-of its own (`Prop24.moved`, with `Prop24.across` for a centre across AB from E). Suppose
-the moved circle is not CFD. Euclid refutes a segment falling within the other, or outside
-it, by a tacit reference to III.23, as Heath notes (vol. 2, p. 54): the Lean takes the image
-of E, at which CD subtends the angle at F, so that it is neither within CFD nor outside it,
-by III.23's companion `Prop23.point`. It is then on CFD, a third point common to the two
-circles with C and D, and by III.10 they are one circle, as Euclid refutes a segment falling
-awry. So the moved circle is CFD, and the segments coincide.
+onto it the part of the circle AEB on E's side of AB, with A and B, each point keeping its
+distance from the centre, which has a place of its own (`Prop24.moved`, with
+`Prop24.across` for a centre across AB from E). Suppose the moved circle and CFD do not
+have the same points. Euclid refutes a segment falling within the other, or outside it, by
+a tacit reference to III.23, as Heath notes (vol. 2, p. 54). Here the Lean argues another
+way: it takes the image of E, at which CD subtends the angle at F [I. 8], so that it is
+neither within CFD nor outside it, by III.23's companion `Prop23.point`, which is proved by
+I.21 and III.21 and does not cite III.23. It is then on CFD, a third point common to the
+two circles with C and D, and by III.10 they have the same points (`SameCircle`), as Euclid
+refutes a segment falling awry. So the moved circle has the points of CFD, and the points
+within it too (`SameCircle.inside`, by III.9's companion `Prop9.general`, in
+`CircleIdentity.lean`), and the segments coincide.
 
-The lemma before the theorem, `Prop24.chord_cases`, says where the points of a straight line
-through two points of a circle lie: on the circle exactly at the two, and within it exactly
-between them, by III.2. `Prop24.image` uses it, after the theorem.
+Three lemmas stand before the theorem. `Prop24.across` and `Prop24.moved` serve it.
+`Prop24.chord_cases` does not: it says where the points of a straight line through two
+points of a circle lie, on the circle exactly at the two, and within it exactly between
+them, by III.2, and `Prop24.image` uses it, after the theorem.
 
 After it come its companions: `Prop24.equalCircles`, that the circles are equal and the
 circumferences equal in measure, proved by the radii, an alternative to Euclid's argument;
@@ -186,9 +192,10 @@ theorem Prop24.across {A B C D E F M : Point} {f : Point → Point}
 
 /-- **The applied segment is a segment of a circle.** When the segment AEB is applied to CD,
 A on C and B on D, as the application does (`placement`), there is a circle through C and D,
-the moved circle, onto which it carries the circle AEB: a point on E's side of AB, or on AB,
-is on the circle AEB, or within it, exactly when its image is on the moved circle, or within
-it. Euclid takes this for granted when he says that the applied segment, if it does not
+the moved circle, onto which it carries the part of the circle AEB on E's side of AB, with A
+and B: a point on E's side of AB, or on AB, is on the circle AEB, or within it, exactly
+when its image is on the moved circle, or within it. Euclid takes this for granted when he says that
+the applied segment, if it does not
 coincide with CFD, falls within it, outside it, or awry: the applied figure is still a
 segment of a circle on CD.
 
@@ -261,9 +268,9 @@ theorem Prop24 {A B C D E F : Point} {AEB CFD : Circle} (hA : OnCircle A AEB)
     Prop24.moved hA hB hE_AB hF_CD hAB hAC hBD ⟨hinto, honto, hdist⟩ hf
   -- For, if the straight line AB coincide with CD but the segment AEB do not coincide with
   -- CFD,
-  /- The segment AEB fails to coincide with CFD when the moved circle is not CFD: suppose
-     so. -/
-  have hΓ : Γ = CFD := by
+  /- The segment AEB fails to coincide with CFD when the moved circle and CFD do not have
+     the same points: suppose so. -/
+  have hΓ : SameCircle Γ CFD := by
     refine Classical.byContradiction fun hne => ?_
     -- it will either fall within it, or outside it;
     /- Euclid leaves these two cases to a tacit reference to III.23 (Heath, vol. 2, p. 54).
@@ -287,16 +294,22 @@ theorem Prop24 {A B C D E F : Point} {AEB CFD : Circle} (hA : OnCircle A AEB)
     -- or it will fall awry, as CGD, and a circle cuts a circle at more points than two: which is
     -- impossible. [III. 10]
     /- So the image of E is on CFD, and it is on the moved circle, as E is on AEB. With C and
-       D it is a third point common to two circles supposed different, which III.10 forbids:
-       three common points make them one circle. -/
+       D it is a third point common to two circles supposed not to have the same points, which
+       III.10 forbids. -/
     have hon : OnCircle (f E) CFD := Classical.byContradiction fun h => houtside ⟨hwithin, h⟩
     have hEΓ : OnCircle (f E) Γ := (hmove E (Or.inl hEE)).1.mp hE
     exact hne (Prop10 hCΓ hC hDΓ hD hEΓ hon hC_D hE'F.triangle.ne₁₃ hE'F.triangle.ne₂₃)
   -- Therefore, if the straight line AB be applied to CD, the segment AEB will not fail to
   -- coincide with CFD also;
-  /- The moved circle is CFD: every point of E's side of AB, or of AB, is on the circle AEB,
-     or within it, exactly when its image is on CFD, or within it. -/
-  rw [hΓ] at hmove
+  /- The moved circle has the points of CFD, and the same points within (`SameCircle.inside`):
+     every point of E's side of AB, or of AB, is on the circle AEB, or within it, exactly
+     when its image is on CFD, or within it. -/
+  have hmove' : ∀ P : Point, OnSideOrLine P E A B →
+      (OnCircle P AEB ↔ OnCircle (f P) CFD) ∧ (InsideCircle P AEB ↔ InsideCircle (f P) CFD) := by
+    intro P hP
+    exact ⟨(hmove P hP).1.trans (hΓ (f P)),
+      (hmove P hP).2.trans ⟨hΓ.inside, hΓ.symm.inside⟩⟩
+  have hmove := hmove'
   -- therefore it will coincide with it and will be equal to it.
   /- One map puts A on C and B on D, the segment AEB on the segment CFD and the arc on the
      arc, keeping every distance between their points: the segments coincide, and are equal
@@ -367,10 +380,8 @@ theorem Prop24.isosceles {A B G C D H : Point} (hABG : Triangle A B G) (hCDH : T
     (hang : ∠ A G B = ∠ C H D) : ‖G A‖ = ‖H C‖ := by
   have b₁ : ∠ G A B = ∠ G B A := BookI.Prop5.base hABG.cab hG
   have b₂ : ∠ H C D = ∠ H D C := BookI.Prop5.base hCDH.cab hH
-  obtain ⟨P, hBGP⟩ := produce hABG.ne₂₃
-  obtain ⟨-, s₁⟩ := BookI.Prop32 hABG hBGP
-  obtain ⟨Q, hDHQ⟩ := produce hCDH.ne₂₃
-  obtain ⟨-, s₂⟩ := BookI.Prop32 hCDH hDHQ
+  obtain ⟨-, s₁⟩ := BookI.Prop32 hABG
+  obtain ⟨-, s₂⟩ := BookI.Prop32 hCDH
   have t₁ : ∠ G A B + ∠ G A B + ∠ A G B = ∟ + ∟ := by
     rw [← s₁, angle_symm hABG.ne₁₂ hABG.ne₂₃.symm, ← b₁, angle_symm hABG.ne₂₃ hABG.ne₁₃]
     ac_rfl
@@ -387,8 +398,7 @@ theorem Prop24.isosceles {A B G C D H : Point} (hABG : Triangle A B G) (hCDH : T
 Similar segments on equal straight lines lie in equal circles, and their circumferences are
 equal in measure. This is the proof by the radii (the angles at the centres, III.20 and
 III.22, and isosceles triangles on the equal bases, `Prop24.isosceles`), an alternative to
-Euclid's application of one segment to the other, and labelled so on the page, with
-Euclid's text in full under the main proof. The measures follow from the equal angles
+Euclid's application of one segment to the other. The measures follow from the equal angles
 alone; the equal bases are needed for the circles. `Arc.congruent_iff` cites it for the
 equal circles. -/
 theorem Prop24.equalCircles {A B C D E F : Point} {AEB CFD : Circle} (hA : OnCircle A AEB)
@@ -411,7 +421,7 @@ theorem Prop24.equalCircles {A B C D E F : Point} {AEB CFD : Circle} (hA : OnCir
       SameSideOf N Q C D → ∠ A P B = ∠ C Q D → ‖M A‖ = ‖N C‖ := by
     intro P Q hP hQ hMP hNQ hPQ
     exact Prop24.isosceles hMP.triangle hNQ.triangle hMA hNC hAB (by
-      rw [Prop20.special hM hP hA hB hMP, Prop20.special hN hQ hC hD hNQ, hPQ])
+      rw [Prop20 hM hP hA hB hMP, Prop20 hN hQ hC hD hNQ, hPQ])
   have diam : Between A M B → Between C N D → ‖M A‖ = ‖N C‖ := by
     intro hAMB hCND
     have d₁ : ‖A B‖ = ‖M A‖ + ‖M A‖ := by

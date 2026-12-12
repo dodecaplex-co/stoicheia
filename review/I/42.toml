@@ -1,33 +1,40 @@
 # review/I/42.toml
 [statement]
 scope = "full"
+note = "The parallelogram stands with E between B and C and F on the side of BC where A lies: more than Euclid asks; I.44 and I.45, citing I.42, use neither."
 fingerprint = "sha256:141737cc26d36b0f"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's construction and proof (Postulate 1 for BC stands under the setting-out), with citations that Heath does not print: (1) under \"through A let AG be drawn parallel to EC, and [I. 31]\" the Lean cites I.30 (`Prop30.meet_onRay`) to prove that the parallel AG meets the ray EF at F; (2) under \"through C let CG be drawn parallel to EF.\" it cites I.30 (`Prop30.meet`) to prove that the parallel CG meets AG at G. Euclid reads both meetings off his figure, and Heath gives no reference to I.30 here."
+
+[[route.citation_departures]]
+keys = ["extra:7fbe478d4199:Prop30"]
+reason = "The Lean proves by I.30 that the parallel AG meets EF at F, and that the parallel CG meets AG at G. Euclid reads these meetings off his figure, and Heath gives no reference to I.30 here."
 
 [[passage]]
 at = "Let BC be bisected at E"
 kind = "helper"
 helper = "Prop10"
-note = "Euclid bisects BC at E without a reference in Heath's text. The Lean uses I.10, which puts E between B and C and makes BE equal to EC."
+note = "Euclid bisects BC at E without a reference in Heath's text; at the same words in I.12 and I.16 Heath gives I.10 (vol. 1, pp. 271, 279): it is Euclid's means. The Lean uses I.10, which puts E between B and C and makes BE equal to EC."
 
 [[passage]]
-at = "and let AE be joined"
-kind = "given"
-note = "Our triangles ABE and AEC are named by their corners, so no straight line AE is drawn."
+at = "on the straight line EC, and at the point E on it"
+kind = "helper"
+helper = "Tacit.line_unique"
+note = "Beneath \"and let AE be joined\", the Lean joins AE by Postulate 1, as Euclid does, A being off BC and E on it; its incidences put C off AE here by line uniqueness, and B off AE under \"And, since BE is equal to EC\", giving the triangles used in I.23 and I.38."
 
 [[passage]]
 at = "through A let AG be drawn parallel to EC"
 kind = "helper"
-helper = "Prop30.meet"
-note = "Euclid draws the parallel through A and takes F where it meets the arm of the angle at E. The Lean draws the parallel by I.31 and finds F with `Prop30.meet`, using I.30, for which Heath gives no reference here."
+helper = "Prop30.meet_onRay"
+note = "Euclid takes for granted that the parallel through A meets the arm of the angle at E, at F. The parallel itself is drawn by I.31 (`Prop31.line`), Heath's reference, and `Prop30.meet_onRay` proves that it meets the ray at F using I.30 (unreferenced in Heath)."
 
 [[passage]]
 at = "through C let CG be drawn parallel to EF"
 kind = "helper"
-helper = "Prop31.parallelogram"
-note = "Euclid takes G where the parallel through C meets AG. `Prop31.parallelogram` draws that parallel by I.31, finds G with `Prop30.meet` (I.30), and proves that FECG is a parallelogram."
+helper = "Prop30.meet"
+note = "Euclid takes G where the parallel through C meets AG. The Lean unpacks EF with `Triangle.side_line`, draws CG parallel to EF by `Prop31.line` (I.31), finds G explicitly with `Prop30.meet` (I.30, unreferenced in Heath), and forms parallelogram FECG with `Parallelogram.of_lines`."
 
 [[passage]]
 at = "therefore the triangle ABC is double of the triangle AEC"
@@ -39,18 +46,27 @@ note = "Euclid takes ABC as ABE and AEC together. `area_cut` proves that divisio
 at = "And it has the angle CEF equal to the given angle D"
 kind = "helper"
 helper = "angle_eq_of_onRay"
-note = "Euclid identifies CEF with the angle constructed by I.23. Beneath the construction of AG, the Lean uses `Parallel.sameSide` and `OnRay.of_sameSideOf` to put F on the constructed arm from E; `angle_eq_of_onRay` then gives the angle here."
+note = "Euclid identifies CEF with the angle constructed by I.23. Beneath the construction of AG, `Prop30.meet_onRay` puts F on the constructed arm from E; `angle_eq_of_onRay` then gives the angle here."
 
 [figure]
 case = "A on FG produced beyond F, as in Heath's figure"
 
 [review]
 stage = "full"
-commit = "54901a33e"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:69828f783bc4393e"
-run = "card 326, cross-family sign-off: main Prop42 proof by OpenAI Codex (gpt-6-astra, sailor b), e6106396a, retaining the first mate's T42 at 54a08e61:docs/reports/crew/scratch-04/T38.lean: the BC and midpoint setup, I.23 construction, hEF_BC and the Prop30.meet chain through hFA, hFE and hFray, the angle transfer, hABE and hAEC, h38, h41 and the returned placements, with local renaming and simplification. That commit names the first mate; first-mate-04.md describes T42 and voyage-04.md identifies the first mates as Claude. Codex put these steps under Heath's sentences, replaced the collinearity arguments with Triangle.of_line, reused hECA, moved the angle conclusion and separated the two doubles and CommonNotion1. The statement survives from 2480e78a4. Later proof changes: ab0c30c53, the Lean bosun (Claude by README's crew account), replaced the parallel through A and the completion at G by Prop31.line and Prop31.parallelogram; b35f0216f reversed I.23's returned points and added angle_symm. The intervening 3ee7996b9 changed only a Lean remark. The record's statement and route are from dc680430c (record: Claude (classifier)); its AE passage from 2e1d5c1a0; the other passages and figure case from Codex at 02151a4e3; 307eb24fb revised the I.30 reference wording. Surviving mishnah wording comes from e6106396a, 406e32ace (the Claude first mate), c5c53f45e (the Claude captain), 6611f4550, 1be783e28 and 307eb24fb. The reading keeps Richeson's work and wording from 134b60576 and Boltyanskii's from 3ee7996b9, with wording from 1be783e28 and fe30d3f3c. The read-through 02 report identifies the menders of 307eb24fb and fe30d3f3c as Claude Opus 5.5. Euclid's figure is Codex's at e6106396a, recentred by the Claude first mate at 406e32ace; the idea figure is the seven artists' and art director's at 73505a357, with its parallelogram moved onto EC and its letters and caption revised by the artists at 9c410c02a, of Claude's crew by README's account. 2dee939bf made both figures' letters upright. Commits 2480e78a4, b35f0216f, 3ee7996b9, 2e1d5c1a0, 6611f4550, 1be783e28, 134b60576, 307eb24fb, fe30d3f3c and 2dee939bf each name no writer beyond its Claude Opus 5.5 co-author line. Earlier readings: Claude (classifier) at 22e50b8 in dc680430c, recorded as Claude Opus 5.5 by af30f18e3 and stamped at dcb1767 in 88b633baa; an independent reading at 2e1d5c1 in 24b0bcefa; Claude Opus 5.5, records review, at 40d340d in 66680343f; Claude Opus 5.5, independent reader, independent re-read of the mends at 206e3080 in 4a7bc9523; read-through 02 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, independent re-read at a91d97b4 (reader RT-y9), recorded in 969d83822; read by GPT-6 Astra (Codex); ship XS, reader XS-r326-I42, independent re-read at bedbba23e; cards #763 to #769, ship AC: read-through 02's items mended, written by Claude, read in full by Claude Opus 5.5, an independent reader who wrote none of it, reader AC-rdI-r1, at 6552a1440; card #767, ship PR767: helpers named as the declaration under each passage (the checker's finding), written by Claude, read in full by GPT-6 Astra (Codex), reader PR767-r3, at 54901a33e"
-text = "sha256:8e099f9b50599b20"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:2249aab9b3af7412"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:2249aab9b3af7412"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+text = "sha256:12d6a7ed3675624b"
+page = "sha256:1fc174d5f95338c2"
+lemmas = "sha256:936781c2ec4860e8"
+unread = []
+verdict = "sha256:c445b30ed01115d8"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

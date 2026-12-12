@@ -44,10 +44,14 @@ theorem Prop22 {A B C D : Point} {ABCD : Circle}
     intro A B C D X hA hB hC hD hAXC hBXD hABC hBCD hACD
     -- Then, since in any triangle the three angles are equal to two right angles, [I. 32]
     -- the three angles CAB, ABC, BCA of the triangle ABC are equal to two right angles.
-    obtain ⟨E, hBCE⟩ := produce hABC.ne₂₃
-    have h32 : ∠ A B C + ∠ B C A + ∠ C A B = ∟ + ∟ := (BookI.Prop32 hABC hBCE).2
+    /- Only I.32's second conclusion, the three angles, is used; it needs the
+       triangle ABC alone, with no side produced. -/
+    have h32 : ∠ A B C + ∠ B C A + ∠ C A B = ∟ + ∟ := (BookI.Prop32 hABC).2
     -- But the angle CAB is equal to the angle BDC, for they are in the same segment
     -- BADC; [III. 21]
+    /- "In the same segment": A and D are on one side of BC, and (below) C and D on one side
+       of AB. Euclid reads both off the figure; here the crossing X gives them
+       (`SameSideOf.of_cross`). -/
     have h₁ : ∠ C A B = ∠ B D C := by
       rw [angle_symm hABC.ne₁₃.symm hABC.ne₁₂.symm]
       exact Prop21 hA hB hC hD (SameSideOf.of_cross hBXD (between_symm hAXC) hBCD).symm

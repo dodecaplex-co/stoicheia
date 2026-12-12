@@ -36,7 +36,9 @@ the circle at two points (Definition III.2), so its point of contact has no poin
 circle between it and D and none beyond it. That step follows from Definition III.2, and is
 not stated in Lean; the comparisons say nothing of the point of contact. The last clause
 does: every point of the circle off DA, a point of contact included, has one partner on the
-other side as far from D, and no third.
+other side as far from D and equally inclined to DA, and no third. The equal angle is
+Euclid's own: the I.4 step that makes DB equal to DK makes the angles at D equal too (Heath,
+vol. 2, p. 17, "equally inclined").
 
 That no third straight line from D is equal to DK is proved by Euclid's own step, "which was
 proved impossible". On DA, a third point N would be A or G, and DA is the greatest and DG the
@@ -51,7 +53,8 @@ of contact, which is on neither and ends both orders: no point of the circle on 
 a greater angle with DA (`Prop8.contact_last`), so it is never the nearer.
 
 `Prop8.partner` is the step the companion needs: the partner on the other side makes the
-same angle with DA, and is in the same class. Equal distance alone does not carry a
+same angle with DA, as the last clause gives, and is in the same class. Equal distance alone does
+not carry a
 comparison across DA: the comparison on one side asks for the angle and the class, and the
 step proves both of the partner.
 -/
@@ -161,7 +164,7 @@ theorem Prop8 {A D G : Point} {ABC : Circle}
       (∃ F : Point, OnCircle F ABC ∧ Between D L F) →
       SameSideOf K L D A → ∠ A D K < ∠ A D L → ‖D K‖ < ‖D L‖) ∧
     (∀ K : Point, OnCircle K ABC → ¬ Collinear D A K → ∃ B : Point, OnCircle B ABC ∧
-      OppositeSidesOf B K D A ∧ ‖D B‖ = ‖D K‖ ∧
+      OppositeSidesOf B K D A ∧ ‖D B‖ = ‖D K‖ ∧ ∠ A D B = ∠ A D K ∧
       ∀ N : Point, OnCircle N ABC → ‖D N‖ = ‖D K‖ → N = K ∨ N = B) := by
   -- Let ABC be a circle, and let a point D be taken outside ABC; let there be drawn through
   -- from it straight lines DA, DE, DF, DC, and let DA be through the centre;
@@ -288,7 +291,7 @@ theorem Prop8 {A D G : Point} {ABC : Circle}
   -- one on each side of the least DG.
   have two_equal : ∀ K : Point, OnCircle K ABC → ¬ Collinear D A K →
       ∃ B : Point, OnCircle B ABC ∧ OppositeSidesOf B K D A ∧ ‖D B‖ = ‖D K‖ ∧
-      ∀ N : Point, OnCircle N ABC → ‖D N‖ = ‖D K‖ → N = K ∨ N = B := by
+      ∠ A D B = ∠ A D K ∧ ∀ N : Point, OnCircle N ABC → ‖D N‖ = ‖D K‖ → N = K ∨ N = B := by
     intro K hK hKcol
     have hK_Ld : ¬ OnLine K Ld := fun h => hKcol ⟨Ld, hD_Ld, hA_Ld, h⟩
     have hMKD : Triangle M K D := tri K hK_Ld
@@ -320,12 +323,16 @@ theorem Prop8 {A D G : Point} {ABC : Circle}
     have hKMD : ∠ K M D = ∠ B M D :=
       hDMB.symm.trans (angle_symm hDM (ne_of_centre_of_on hM hB))
     -- therefore the base DK is equal to the base DB. [I. 4]
-    have hKD : ‖K D‖ = ‖B D‖ :=
-      (BookI.Prop4 hMKD (tri B hB_Ld) hsides.1 hsides.2 hKMD).1
-    have hDB : ‖D B‖ = ‖D K‖ := by rw [len_symm D B, len_symm D K, hKD]
+    have h4 := BookI.Prop4 hMKD (tri B hB_Ld) hsides.1 hsides.2 hKMD
+    have hDB : ‖D B‖ = ‖D K‖ := by rw [len_symm D B, len_symm D K, h4.1]
+    /- The same step of I.4 makes the angles MDK and MDB equal: DB and DK are equally
+       inclined to DA, on either side of it (Heath, vol. 2, p. 17). -/
+    have hADB : ∠ A D B = ∠ A D K := by
+      rw [ang B (hDP B hB), ang K (hDP K hK)]
+      exact h4.2.2.2.symm
     -- I say that no other straight line equal to the straight line DK will fall on the circle
     -- from the point D.
-    refine ⟨B, hB, hBK', hDB, ?_⟩
+    refine ⟨B, hB, hBK', hDB, hADB, ?_⟩
     -- For, if possible, let a straight line so fall, and let it be DN.
     intro N hN hDN
     -- Then, since DK is equal to DN,
@@ -402,10 +409,11 @@ meeting the circle first at G and again at A. If K and B are points of the circl
 opposite sides of DA, and DB is equal to DK, then the angles ADB and ADK are equal; B is on
 the convex circumference exactly when K is (the straight line from D meets the circle again
 beyond it); and B is on the concave circumference exactly when K is (it meets the circle
-before reaching it). Euclid's construction of B, the angle DMB made equal to KMD at the
-centre M (I.23), gives the equal angles at D by I.4, and `Prop8`'s last clause, that no
-third point of the circle is as far from D, shows that no other point is B; the class
-follows from the equal angles: a point of the circle beyond K on the straight line DK has
+before reaching it). `Prop8`'s last clause gives K one partner on the other side, equally
+inclined to DA by Euclid's own step (the angle DMB made equal to KMD at the centre M, I.23,
+then I.4), and no third point of the circle as far from D: B, which is not K, is that
+partner. The class follows from the equal angles: a point of the circle beyond K on the straight
+line DK has
 its partner on the ray DB beyond B, and a point of the circle between D and K has its
 partner between D and B. -/
 theorem Prop8.partner {A D G K B : Point} {ABC : Circle}
@@ -419,60 +427,20 @@ theorem Prop8.partner {A D G K B : Point} {ABC : Circle}
     ((∃ H : Point, OnCircle H ABC ∧ Between D H B) ↔
       (∃ H : Point, OnCircle H ABC ∧ Between D H K)) := by
   have hpartner := (Prop8 hD hA hG hDGA hGA).2.2.2.2
-  /- The centre M is found by III.1's construction, as in `Prop8` (`Prop1.of_circle`). -/
-  obtain ⟨-, -, M, -, -, -, -, -, hM, -⟩ := Prop1.of_circle ABC
-  have hDMA : Between D M A :=
-    between_symm (between_of_between_left (between_symm hDGA)
-      (between_symm (hGA M hM)))
-  have hDM : D ≠ M := ne_of_between hDMA
   have hDA : D ≠ A := ne_of_between_ends hDGA
   obtain ⟨Ld, hD_Ld, hA_Ld⟩ := Postulate1 D A hDA
-  have hM_Ld : OnLine M Ld := on_line_of_between_ends hDMA hD_Ld hA_Ld
-  /- The equal angles, for any two partners K, B: Euclid's I.4 step at M. -/
+  /- The equal angles, for any two partners K, B: `Prop8`'s last clause gives K one partner
+     J on the other side, equally inclined to DA by Euclid's I.4 step at the centre, and no
+     third point as far from D; B, which is not K, is J. -/
   have hangle : ∀ K B : Point, OnCircle K ABC → OnCircle B ABC →
       OppositeSidesOf B K D A → ‖D B‖ = ‖D K‖ → ∠ A D B = ∠ A D K := by
     intro K B hK hB hBK hDB
-    have hK_Ld : ¬ OnLine K Ld := (hBK.oppositeSides hD_Ld hA_Ld).2.1
-    have hMKD : Triangle M K D :=
-      (Triangle.of_line hM_Ld hD_Ld hDM.symm hK_Ld).acb
-    /- Make DMB' equal to KMD on the other side of MD from K. -/
-    obtain ⟨Q, hQK, -⟩ := exists_oppositeSidesOf hMKD.acb []
-    obtain ⟨X, F', hF', hXQ, hang⟩ := BookI.Prop23 hDM.symm hMKD.bac hQK.triangle
-    obtain ⟨B', hB'_ray, hMB'⟩ :=
-      OnRay.exists_len_eq (ne_of_centre_of_on hM hK).symm hXQ.triangle.ne₁₃
-    have hB' : OnCircle B' ABC := on_circle_of_len_eq hM hK hMB'
-    have hDMB' : ∠ D M B' = ∠ K M D :=
-      (angle_eq_of_onRay hF'.symm hB'_ray).trans
-        ((angle_symm hF'.2.1 hXQ.triangle.ne₁₃.symm).trans hang)
-    have hB'K_MD : OppositeSidesOf B' K M D :=
-      (SameSideOf.of_onRay hB'_ray hXQ).trans_opposite hQK
-    have hB'K : OppositeSidesOf B' K D A :=
-      OppositeSidesOf.of_line hDA hD_Ld hA_Ld (hB'K_MD.oppositeSides hM_Ld hD_Ld)
-    have hMB'D : Triangle M B' D := hB'K_MD.triangle.acb
-    have hKMD : ∠ K M D = ∠ B' M D :=
-      hDMB'.symm.trans (angle_symm hDM (ne_of_centre_of_on hM hB'))
-    /- I.4 gives DB' equal to DK and MDB' equal to MDK. -/
-    have h4 := BookI.Prop4 hMKD hMB'D hMB'.symm rfl hKMD
-    have hDB' : ‖D B'‖ = ‖D K‖ := by
-      rw [len_symm D B', len_symm D K]
-      exact h4.1.symm
-    have hang' : ∠ A D B' = ∠ A D K := by
-      rw [← angle_onRay_left (OnRay.of_between hDMA) hMB'D.ne₂₃,
-        ← angle_onRay_left (OnRay.of_between hDMA) hMKD.ne₂₃]
-      exact h4.2.2.2.symm
-    /- B and B' are both the unique partner of K on the other side of DA. -/
-    obtain ⟨J, -, -, -, hunique⟩ := hpartner K hK hBK.symm.triangle
-    have hBK_ne : B ≠ K := by
-      intro e
-      have hs := hBK.oppositeSides hD_Ld hA_Ld
-      exact hs.2.2 (e ▸ same_side_refl hs.1)
-    have hB'K_ne : B' ≠ K := by
-      intro e
-      have hs := hB'K.oppositeSides hD_Ld hA_Ld
-      exact hs.2.2 (e ▸ same_side_refl hs.1)
-    have hBJ : B = J := (hunique B hB hDB).resolve_left hBK_ne
-    have hB'J : B' = J := (hunique B' hB' hDB').resolve_left hB'K_ne
-    exact (hBJ.trans hB'J.symm) ▸ hang'
+    obtain ⟨J, -, -, -, hJ, hunique⟩ := hpartner K hK hBK.symm.triangle
+    have hs := hBK.oppositeSides hD_Ld hA_Ld
+    rcases hunique B hB hDB with e | e
+    · exact (hs.2.2 (e ▸ same_side_refl hs.1)).elim
+    · rw [e]
+      exact hJ
   /- If C is beyond K, its partner C' is beyond B on the ray DB. -/
   have hconvex : ∀ K B : Point, OnCircle K ABC → OnCircle B ABC →
       OppositeSidesOf B K D A → ‖D B‖ = ‖D K‖ →
@@ -481,11 +449,11 @@ theorem Prop8.partner {A D G K B : Point} {ABC : Circle}
     intro K B hK hB hBK hDB ⟨C, hC, hDKC⟩
     have hCK : SameSideOf C K D A :=
       SameSideOf.of_onRay (OnRay.of_beyond hDKC) (OppositeSidesOf.sameSideOf hBK hBK)
-    obtain ⟨C', hC', hC'C, hDC', -⟩ := hpartner C hC hCK.triangle
+    obtain ⟨C', hC', hC'C, hDC', hC'ang, -⟩ := hpartner C hC hCK.triangle
     have hC'B : SameSideOf C' B D A :=
       OppositeSidesOf.sameSideOf hC'C.symm (hCK.trans_opposite hBK.symm)
     have hang : ∠ A D C' = ∠ A D B :=
-      (hangle C C' hC hC' hC'C hDC').trans
+      hC'ang.trans
         ((angle_onRay_right (OnRay.of_beyond hDKC) hDA.symm).trans
           (hangle K B hK hB hBK hDB).symm)
     have hC'_ray : OnRay C' D B := onRay_of_angle_eq hC'B hang
@@ -501,11 +469,11 @@ theorem Prop8.partner {A D G K B : Point} {ABC : Circle}
     intro K B hK hB hBK hDB ⟨H, hH, hDHK⟩
     have hHK : SameSideOf H K D A :=
       SameSideOf.of_onRay (OnRay.of_between hDHK) (OppositeSidesOf.sameSideOf hBK hBK)
-    obtain ⟨H', hH', hH'H, hDH', -⟩ := hpartner H hH hHK.triangle
+    obtain ⟨H', hH', hH'H, hDH', hH'ang, -⟩ := hpartner H hH hHK.triangle
     have hH'B : SameSideOf H' B D A :=
       OppositeSidesOf.sameSideOf hH'H.symm (hHK.trans_opposite hBK.symm)
     have hang : ∠ A D H' = ∠ A D B :=
-      (hangle H H' hH hH' hH'H hDH').trans
+      hH'ang.trans
         ((angle_onRay_right (OnRay.of_between hDHK) hDA.symm).trans
           (hangle K B hK hB hBK hDB).symm)
     have hH'_ray : OnRay H' D B := onRay_of_angle_eq hH'B hang
@@ -530,7 +498,8 @@ through", a point where a straight line from D touches the circle is on neither
 circumference; the comparisons speak only of points with a point of the circle before them
 or beyond them, and that a point of contact has neither, which follows from Definition III.2,
 is not stated here. Each point K of the circle off DA has one partner B on the other side
-with DB equal to DK, and no third point of the circle is as far from D. -/
+with DB equal to DK and the angles ADB, ADK equal, and no third point of the circle is as far
+from D. -/
 theorem Prop8.general {A D G : Point} {ABC : Circle}
     (hD : OutsideCircle D ABC) (hA : OnCircle A ABC) (hG : OnCircle G ABC)
     (hDGA : Between D G A) (hGA : ∀ M : Point, Centre M ABC → Between G M A) :
@@ -545,7 +514,7 @@ theorem Prop8.general {A D G : Point} {ABC : Circle}
       (∃ F : Point, OnCircle F ABC ∧ Between D L F) →
       ¬ Collinear D A K → ¬ Collinear D A L → ∠ A D K < ∠ A D L → ‖D K‖ < ‖D L‖) ∧
     (∀ K : Point, OnCircle K ABC → ¬ Collinear D A K → ∃ B : Point, OnCircle B ABC ∧
-      OppositeSidesOf B K D A ∧ ‖D B‖ = ‖D K‖ ∧
+      OppositeSidesOf B K D A ∧ ‖D B‖ = ‖D K‖ ∧ ∠ A D B = ∠ A D K ∧
       ∀ N : Point, OnCircle N ABC → ‖D N‖ = ‖D K‖ → N = K ∨ N = B) := by
   obtain ⟨hgreatest, hconcave, hleast, hconvex, hpartner⟩ := Prop8 hD hA hG hDGA hGA
   have hDA : D ≠ A := ne_of_between_ends hDGA
@@ -564,7 +533,7 @@ theorem Prop8.general {A D G : Point} {ABC : Circle}
     · exact hconcave E F hE hF hHE hLF hEF hlt
     /- F's partner B is on E's side and remains on the concave circumference. -/
     have hEF' := hopposite E F hE_DA hF_DA hEF
-    obtain ⟨B, hB, hBF, hDB, -⟩ := hpartner F hF hF_DA
+    obtain ⟨B, hB, hBF, hDB, -, -⟩ := hpartner F hF hF_DA
     have hEB : SameSideOf E B D A := OppositeSidesOf.sameSideOf hEF'.symm hBF.symm
     obtain ⟨hang, -, hclass⟩ := Prop8.partner hD hA hG hDGA hGA hF hB hBF hDB
     have hlt' : ∠ A D E < ∠ A D B := by rw [hang]; exact hlt
@@ -575,7 +544,7 @@ theorem Prop8.general {A D G : Point} {ABC : Circle}
     · exact hconvex K L hK hL hKC hLF hKL hlt
     /- L's partner B is on K's side and remains on the convex circumference. -/
     have hKL' := hopposite K L hK_DA hL_DA hKL
-    obtain ⟨B, hB, hBL, hDB, -⟩ := hpartner L hL hL_DA
+    obtain ⟨B, hB, hBL, hDB, -, -⟩ := hpartner L hL hL_DA
     have hKB : SameSideOf K B D A := OppositeSidesOf.sameSideOf hKL'.symm hBL.symm
     obtain ⟨hang, hclass, -⟩ := Prop8.partner hD hA hG hDGA hGA hL hB hBL hDB
     have hlt' : ∠ A D K < ∠ A D B := by rw [hang]; exact hlt

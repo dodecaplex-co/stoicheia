@@ -1,0 +1,6669 @@
+{
+ "schema": "stoicheia.unit-graph/3",
+ "pattern_language": {
+  "exact": "a path with no * matches itself only",
+  "*": "matches inside one path segment; never crosses /",
+  "**": "matches across segments",
+  "!": "an exclusion; within one unit the first matching pattern decides",
+  "across_units": "a file must be claimed by exactly one unit; two claims is an error"
+ },
+ "views": [
+  {
+   "regex": "^book/I/(\\d\\d)\\.md$",
+   "unit": "release/edition/book-I/I.{n}"
+  },
+  {
+   "regex": "^book/I/(?:index|front)\\.md$",
+   "unit": "release/edition/book-I"
+  },
+  {
+   "regex": "^book/(II|III)/(\\d\\d)\\.md$",
+   "unit": "release/edition/book-{b}/{b}.{n}"
+  },
+  {
+   "regex": "^(?:book/names\\.md|CERTIFICATE\\.md|GRAPH\\.md|facts\\.json)$",
+   "unit": "release/edition/views"
+  }
+ ],
+ "proof_kinds": [
+  "proposition",
+  "common",
+  "foundations",
+  "front",
+  "views",
+  "line",
+  "engine"
+ ],
+ "units": [
+  {
+   "id": "release",
+   "short": "release",
+   "parent": null,
+   "kind": "root",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition",
+   "short": "edition",
+   "parent": "release",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/book-I",
+   "short": "book-I",
+   "parent": "release/edition",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.1",
+   "short": "I.1",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop01.lean",
+     "heath/I/01.md",
+     "mishnah/I/01.md",
+     "reading/I/01.md",
+     "review/I/01.toml",
+     "figures/I/01.svg",
+     "figures/I/01-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.2",
+   "short": "I.2",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop02.lean",
+     "heath/I/02.md",
+     "mishnah/I/02.md",
+     "reading/I/02.md",
+     "review/I/02.toml",
+     "figures/I/02.svg",
+     "figures/I/02-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.3",
+   "short": "I.3",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop03.lean",
+     "heath/I/03.md",
+     "mishnah/I/03.md",
+     "reading/I/03.md",
+     "review/I/03.toml",
+     "figures/I/03.svg",
+     "figures/I/03-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.4",
+   "short": "I.4",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop04.lean",
+     "heath/I/04.md",
+     "mishnah/I/04.md",
+     "reading/I/04.md",
+     "review/I/04.toml",
+     "figures/I/04.svg",
+     "figures/I/04-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.5",
+   "short": "I.5",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop05.lean",
+     "heath/I/05.md",
+     "mishnah/I/05.md",
+     "reading/I/05.md",
+     "review/I/05.toml",
+     "figures/I/05.svg",
+     "figures/I/05-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.6",
+   "short": "I.6",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop06.lean",
+     "heath/I/06.md",
+     "mishnah/I/06.md",
+     "reading/I/06.md",
+     "review/I/06.toml",
+     "figures/I/06.svg",
+     "figures/I/06-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.7",
+   "short": "I.7",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop07.lean",
+     "heath/I/07.md",
+     "mishnah/I/07.md",
+     "reading/I/07.md",
+     "review/I/07.toml",
+     "figures/I/07.svg",
+     "figures/I/07-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.8",
+   "short": "I.8",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop08.lean",
+     "heath/I/08.md",
+     "mishnah/I/08.md",
+     "reading/I/08.md",
+     "review/I/08.toml",
+     "figures/I/08.svg",
+     "figures/I/08-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.9",
+   "short": "I.9",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop09.lean",
+     "heath/I/09.md",
+     "mishnah/I/09.md",
+     "reading/I/09.md",
+     "review/I/09.toml",
+     "figures/I/09.svg",
+     "figures/I/09-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.10",
+   "short": "I.10",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop10.lean",
+     "heath/I/10.md",
+     "mishnah/I/10.md",
+     "reading/I/10.md",
+     "review/I/10.toml",
+     "figures/I/10.svg",
+     "figures/I/10-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.9",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.11",
+   "short": "I.11",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop11.lean",
+     "heath/I/11.md",
+     "mishnah/I/11.md",
+     "reading/I/11.md",
+     "review/I/11.toml",
+     "figures/I/11.svg",
+     "figures/I/11-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.12",
+   "short": "I.12",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop12.lean",
+     "heath/I/12.md",
+     "mishnah/I/12.md",
+     "reading/I/12.md",
+     "review/I/12.toml",
+     "figures/I/12.svg",
+     "figures/I/12-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.13",
+   "short": "I.13",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop13.lean",
+     "heath/I/13.md",
+     "mishnah/I/13.md",
+     "reading/I/13.md",
+     "review/I/13.toml",
+     "figures/I/13.svg",
+     "figures/I/13-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.14",
+   "short": "I.14",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop14.lean",
+     "heath/I/14.md",
+     "mishnah/I/14.md",
+     "reading/I/14.md",
+     "review/I/14.toml",
+     "figures/I/14.svg",
+     "figures/I/14-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.15",
+   "short": "I.15",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop15.lean",
+     "heath/I/15.md",
+     "mishnah/I/15.md",
+     "reading/I/15.md",
+     "review/I/15.toml",
+     "figures/I/15.svg",
+     "figures/I/15-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.16",
+   "short": "I.16",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop16.lean",
+     "heath/I/16.md",
+     "mishnah/I/16.md",
+     "reading/I/16.md",
+     "review/I/16.toml",
+     "figures/I/16.svg",
+     "figures/I/16-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.15",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.17",
+   "short": "I.17",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop17.lean",
+     "heath/I/17.md",
+     "mishnah/I/17.md",
+     "reading/I/17.md",
+     "review/I/17.toml",
+     "figures/I/17.svg",
+     "figures/I/17-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.18",
+   "short": "I.18",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop18.lean",
+     "heath/I/18.md",
+     "mishnah/I/18.md",
+     "reading/I/18.md",
+     "review/I/18.toml",
+     "figures/I/18.svg",
+     "figures/I/18-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.19",
+   "short": "I.19",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop19.lean",
+     "heath/I/19.md",
+     "mishnah/I/19.md",
+     "reading/I/19.md",
+     "review/I/19.toml",
+     "figures/I/19.svg",
+     "figures/I/19-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.18",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.20",
+   "short": "I.20",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop20.lean",
+     "heath/I/20.md",
+     "mishnah/I/20.md",
+     "reading/I/20.md",
+     "review/I/20.toml",
+     "figures/I/20.svg",
+     "figures/I/20-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.21",
+   "short": "I.21",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop21.lean",
+     "heath/I/21.md",
+     "mishnah/I/21.md",
+     "reading/I/21.md",
+     "review/I/21.toml",
+     "figures/I/21.svg",
+     "figures/I/21-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.22",
+   "short": "I.22",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop22.lean",
+     "heath/I/22.md",
+     "mishnah/I/22.md",
+     "reading/I/22.md",
+     "review/I/22.toml",
+     "figures/I/22.svg",
+     "figures/I/22-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.23",
+   "short": "I.23",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop23.lean",
+     "heath/I/23.md",
+     "mishnah/I/23.md",
+     "reading/I/23.md",
+     "review/I/23.toml",
+     "figures/I/23.svg",
+     "figures/I/23-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.22",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.24",
+   "short": "I.24",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop24.lean",
+     "heath/I/24.md",
+     "mishnah/I/24.md",
+     "reading/I/24.md",
+     "review/I/24.toml",
+     "figures/I/24.svg",
+     "figures/I/24-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.18",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.25",
+   "short": "I.25",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop25.lean",
+     "heath/I/25.md",
+     "mishnah/I/25.md",
+     "reading/I/25.md",
+     "review/I/25.toml",
+     "figures/I/25.svg",
+     "figures/I/25-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.26",
+   "short": "I.26",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop26.lean",
+     "heath/I/26.md",
+     "mishnah/I/26.md",
+     "reading/I/26.md",
+     "review/I/26.toml",
+     "figures/I/26.svg",
+     "figures/I/26-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.27",
+   "short": "I.27",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop27.lean",
+     "heath/I/27.md",
+     "mishnah/I/27.md",
+     "reading/I/27.md",
+     "review/I/27.toml",
+     "figures/I/27.svg",
+     "figures/I/27-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.28",
+   "short": "I.28",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop28.lean",
+     "heath/I/28.md",
+     "mishnah/I/28.md",
+     "reading/I/28.md",
+     "review/I/28.toml",
+     "figures/I/28.svg",
+     "figures/I/28-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.15",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.27",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.29",
+   "short": "I.29",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop29.lean",
+     "heath/I/29.md",
+     "mishnah/I/29.md",
+     "reading/I/29.md",
+     "review/I/29.toml",
+     "figures/I/29.svg",
+     "figures/I/29-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.15",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.30",
+   "short": "I.30",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop30.lean",
+     "heath/I/30.md",
+     "mishnah/I/30.md",
+     "reading/I/30.md",
+     "review/I/30.toml",
+     "figures/I/30.svg",
+     "figures/I/30-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.27",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.31",
+   "short": "I.31",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop31.lean",
+     "heath/I/31.md",
+     "mishnah/I/31.md",
+     "reading/I/31.md",
+     "review/I/31.toml",
+     "figures/I/31.svg",
+     "figures/I/31-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.27",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.32",
+   "short": "I.32",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop32.lean",
+     "heath/I/32.md",
+     "mishnah/I/32.md",
+     "reading/I/32.md",
+     "review/I/32.toml",
+     "figures/I/32.svg",
+     "figures/I/32-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.33",
+   "short": "I.33",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop33.lean",
+     "heath/I/33.md",
+     "mishnah/I/33.md",
+     "reading/I/33.md",
+     "review/I/33.toml",
+     "figures/I/33.svg",
+     "figures/I/33-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.27",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.34",
+   "short": "I.34",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop34.lean",
+     "heath/I/34.md",
+     "mishnah/I/34.md",
+     "reading/I/34.md",
+     "review/I/34.toml",
+     "figures/I/34.svg",
+     "figures/I/34-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.26",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.35",
+   "short": "I.35",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop35.lean",
+     "heath/I/35.md",
+     "mishnah/I/35.md",
+     "reading/I/35.md",
+     "review/I/35.toml",
+     "figures/I/35.svg",
+     "figures/I/35-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.36",
+   "short": "I.36",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop36.lean",
+     "heath/I/36.md",
+     "mishnah/I/36.md",
+     "reading/I/36.md",
+     "review/I/36.toml",
+     "figures/I/36.svg",
+     "figures/I/36-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.33",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.35",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.37",
+   "short": "I.37",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop37.lean",
+     "heath/I/37.md",
+     "mishnah/I/37.md",
+     "reading/I/37.md",
+     "review/I/37.toml",
+     "figures/I/37.svg",
+     "figures/I/37-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.35",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.38",
+   "short": "I.38",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop38.lean",
+     "heath/I/38.md",
+     "mishnah/I/38.md",
+     "reading/I/38.md",
+     "review/I/38.toml",
+     "figures/I/38.svg",
+     "figures/I/38-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.36",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.39",
+   "short": "I.39",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop39.lean",
+     "heath/I/39.md",
+     "mishnah/I/39.md",
+     "reading/I/39.md",
+     "review/I/39.toml",
+     "figures/I/39.svg",
+     "figures/I/39-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.37",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.40",
+   "short": "I.40",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop40.lean",
+     "heath/I/40.md",
+     "mishnah/I/40.md",
+     "reading/I/40.md",
+     "review/I/40.toml",
+     "figures/I/40.svg",
+     "figures/I/40-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.38",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.41",
+   "short": "I.41",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop41.lean",
+     "heath/I/41.md",
+     "mishnah/I/41.md",
+     "reading/I/41.md",
+     "review/I/41.toml",
+     "figures/I/41.svg",
+     "figures/I/41-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.37",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.42",
+   "short": "I.42",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop42.lean",
+     "heath/I/42.md",
+     "mishnah/I/42.md",
+     "reading/I/42.md",
+     "review/I/42.toml",
+     "figures/I/42.svg",
+     "figures/I/42-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.38",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.41",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.43",
+   "short": "I.43",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop43.lean",
+     "heath/I/43.md",
+     "mishnah/I/43.md",
+     "reading/I/43.md",
+     "review/I/43.toml",
+     "figures/I/43.svg",
+     "figures/I/43-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersComplements",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.44",
+   "short": "I.44",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop44.lean",
+     "heath/I/44.md",
+     "mishnah/I/44.md",
+     "reading/I/44.md",
+     "review/I/44.toml",
+     "figures/I/44.svg",
+     "figures/I/44-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.15",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.42",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.43",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.45",
+   "short": "I.45",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop45.lean",
+     "heath/I/45.md",
+     "mishnah/I/45.md",
+     "reading/I/45.md",
+     "review/I/45.toml",
+     "figures/I/45.svg",
+     "figures/I/45-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.14",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.33",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.42",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.44",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.46",
+   "short": "I.46",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop46.lean",
+     "heath/I/46.md",
+     "mishnah/I/46.md",
+     "reading/I/46.md",
+     "review/I/46.toml",
+     "figures/I/46.svg",
+     "figures/I/46-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.47",
+   "short": "I.47",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop47.lean",
+     "heath/I/47.md",
+     "mishnah/I/47.md",
+     "reading/I/47.md",
+     "review/I/47.toml",
+     "figures/I/47.svg",
+     "figures/I/47-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.14",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.41",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/I.48",
+   "short": "I.48",
+   "parent": "release/edition/book-I",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Prop48.lean",
+     "heath/I/48.md",
+     "mishnah/I/48.md",
+     "reading/I/48.md",
+     "review/I/48.toml",
+     "figures/I/48.svg",
+     "figures/I/48-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/common",
+   "short": "I-common",
+   "parent": "release/edition/book-I",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/book-I/common/Helpers",
+   "short": "I-Helpers",
+   "parent": "release/edition/book-I/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Helpers.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/common/HelpersParallels",
+   "short": "I-HelpersParallels",
+   "parent": "release/edition/book-I/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookI/HelpersParallels.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/common/HelpersTriangles",
+   "short": "I-HelpersTriangles",
+   "parent": "release/edition/book-I/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookI/HelpersTriangles.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/common/Squares",
+   "short": "I-Squares",
+   "parent": "release/edition/book-I/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookI/Squares.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/common/HelpersRules",
+   "short": "I-HelpersRules",
+   "parent": "release/edition/book-I/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookI/HelpersRules.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/common/HelpersComplements",
+   "short": "I-HelpersComplements",
+   "parent": "release/edition/book-I/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookI/HelpersComplements.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/common/HelpersFan",
+   "short": "I-HelpersFan",
+   "parent": "release/edition/book-I/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookI/HelpersFan.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.42",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.44",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.45",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-I/common/HelpersSquares",
+   "short": "I-HelpersSquares",
+   "parent": "release/edition/book-I/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookI/HelpersSquares.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II",
+   "short": "book-II",
+   "parent": "release/edition",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.1",
+   "short": "II.1",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop01.lean",
+     "heath/II/01.md",
+     "mishnah/II/01.md",
+     "reading/II/01.md",
+     "review/II/01.toml",
+     "figures/II/01.svg",
+     "figures/II/01-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.2",
+   "short": "II.2",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop02.lean",
+     "heath/II/02.md",
+     "mishnah/II/02.md",
+     "reading/II/02.md",
+     "review/II/02.toml",
+     "figures/II/02.svg",
+     "figures/II/02-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.3",
+   "short": "II.3",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop03.lean",
+     "heath/II/03.md",
+     "mishnah/II/03.md",
+     "reading/II/03.md",
+     "review/II/03.toml",
+     "figures/II/03.svg",
+     "figures/II/03-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.4",
+   "short": "II.4",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop04.lean",
+     "heath/II/04.md",
+     "mishnah/II/04.md",
+     "reading/II/04.md",
+     "review/II/04.toml",
+     "figures/II/04.svg",
+     "figures/II/04-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.43",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.5",
+   "short": "II.5",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop05.lean",
+     "heath/II/05.md",
+     "mishnah/II/05.md",
+     "reading/II/05.md",
+     "review/II/05.toml",
+     "figures/II/05.svg",
+     "figures/II/05-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.36",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.43",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.6",
+   "short": "II.6",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop06.lean",
+     "heath/II/06.md",
+     "mishnah/II/06.md",
+     "reading/II/06.md",
+     "review/II/06.toml",
+     "figures/II/06.svg",
+     "figures/II/06-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.36",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.43",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.7",
+   "short": "II.7",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop07.lean",
+     "heath/II/07.md",
+     "mishnah/II/07.md",
+     "reading/II/07.md",
+     "review/II/07.toml",
+     "figures/II/07.svg",
+     "figures/II/07-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.43",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.8",
+   "short": "II.8",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop08.lean",
+     "heath/II/08.md",
+     "mishnah/II/08.md",
+     "reading/II/08.md",
+     "review/II/08.toml",
+     "figures/II/08.svg",
+     "figures/II/08-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.36",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.43",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.9",
+   "short": "II.9",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop09.lean",
+     "heath/II/09.md",
+     "mishnah/II/09.md",
+     "reading/II/09.md",
+     "review/II/09.toml",
+     "figures/II/09.svg",
+     "figures/II/09-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.10",
+   "short": "II.10",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop10.lean",
+     "heath/II/10.md",
+     "mishnah/II/10.md",
+     "reading/II/10.md",
+     "review/II/10.toml",
+     "figures/II/10.svg",
+     "figures/II/10-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.15",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.11",
+   "short": "II.11",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop11.lean",
+     "heath/II/11.md",
+     "mishnah/II/11.md",
+     "reading/II/11.md",
+     "review/II/11.toml",
+     "figures/II/11.svg",
+     "figures/II/11-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.12",
+   "short": "II.12",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop12.lean",
+     "heath/II/12.md",
+     "mishnah/II/12.md",
+     "reading/II/12.md",
+     "review/II/12.toml",
+     "figures/II/12.svg",
+     "figures/II/12-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.13",
+   "short": "II.13",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop13.lean",
+     "heath/II/13.md",
+     "mishnah/II/13.md",
+     "reading/II/13.md",
+     "review/II/13.toml",
+     "figures/II/13.svg",
+     "figures/II/13-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/II.14",
+   "short": "II.14",
+   "parent": "release/edition/book-II",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Prop14.lean",
+     "heath/II/14.md",
+     "mishnah/II/14.md",
+     "reading/II/14.md",
+     "review/II/14.toml",
+     "figures/II/14.svg",
+     "figures/II/14-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.45",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-II/common",
+   "short": "II-common",
+   "parent": "release/edition/book-II",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/book-II/common/Rectangles",
+   "short": "II-Rectangles",
+   "parent": "release/edition/book-II/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookII/Rectangles.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III",
+   "short": "book-III",
+   "parent": "release/edition",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.1",
+   "short": "III.1",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop01.lean",
+     "heath/III/01.md",
+     "mishnah/III/01.md",
+     "reading/III/01.md",
+     "review/III/01.toml",
+     "figures/III/01.svg",
+     "figures/III/01-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.14",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.2",
+   "short": "III.2",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop02.lean",
+     "heath/III/02.md",
+     "mishnah/III/02.md",
+     "reading/III/02.md",
+     "review/III/02.toml",
+     "figures/III/02.svg",
+     "figures/III/02-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.3",
+   "short": "III.3",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop03.lean",
+     "heath/III/03.md",
+     "mishnah/III/03.md",
+     "reading/III/03.md",
+     "review/III/03.toml",
+     "figures/III/03.svg",
+     "figures/III/03-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.26",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.4",
+   "short": "III.4",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop04.lean",
+     "heath/III/04.md",
+     "mishnah/III/04.md",
+     "reading/III/04.md",
+     "review/III/04.toml",
+     "figures/III/04.svg",
+     "figures/III/04-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-III/III.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.5",
+   "short": "III.5",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop05.lean",
+     "heath/III/05.md",
+     "mishnah/III/05.md",
+     "reading/III/05.md",
+     "review/III/05.toml",
+     "figures/III/05.svg",
+     "figures/III/05-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.6",
+   "short": "III.6",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop06.lean",
+     "heath/III/06.md",
+     "mishnah/III/06.md",
+     "reading/III/06.md",
+     "review/III/06.toml",
+     "figures/III/06.svg",
+     "figures/III/06-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-III/III.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.7",
+   "short": "III.7",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop07.lean",
+     "heath/III/07.md",
+     "mishnah/III/07.md",
+     "reading/III/07.md",
+     "review/III/07.toml",
+     "figures/III/07.svg",
+     "figures/III/07-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.8",
+   "short": "III.8",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop08.lean",
+     "heath/III/08.md",
+     "mishnah/III/08.md",
+     "reading/III/08.md",
+     "review/III/08.toml",
+     "figures/III/08.svg",
+     "figures/III/08-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.21",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.9",
+   "short": "III.9",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop09.lean",
+     "heath/III/09.md",
+     "mishnah/III/09.md",
+     "reading/III/09.md",
+     "review/III/09.toml",
+     "figures/III/09.svg",
+     "figures/III/09-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersTriangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.10",
+   "short": "III.10",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop10.lean",
+     "heath/III/10.md",
+     "mishnah/III/10.md",
+     "reading/III/10.md",
+     "review/III/10.toml",
+     "figures/III/10.svg",
+     "figures/III/10-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.11",
+   "short": "III.11",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop11.lean",
+     "heath/III/11.md",
+     "mishnah/III/11.md",
+     "reading/III/11.md",
+     "review/III/11.toml",
+     "figures/III/11.svg",
+     "figures/III/11-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Touching",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.12",
+   "short": "III.12",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop12.lean",
+     "heath/III/12.md",
+     "mishnah/III/12.md",
+     "reading/III/12.md",
+     "review/III/12.toml",
+     "figures/III/12.svg",
+     "figures/III/12-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Touching",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.13",
+   "short": "III.13",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop13.lean",
+     "heath/III/13.md",
+     "mishnah/III/13.md",
+     "reading/III/13.md",
+     "review/III/13.toml",
+     "figures/III/13.svg",
+     "figures/III/13-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.12",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Touching",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.14",
+   "short": "III.14",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop14.lean",
+     "heath/III/14.md",
+     "mishnah/III/14.md",
+     "reading/III/14.md",
+     "review/III/14.toml",
+     "figures/III/14.svg",
+     "figures/III/14-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Feet",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.15",
+   "short": "III.15",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop15.lean",
+     "heath/III/15.md",
+     "mishnah/III/15.md",
+     "reading/III/15.md",
+     "review/III/15.toml",
+     "figures/III/15.svg",
+     "figures/III/15-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.14",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Feet",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.16",
+   "short": "III.16",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop16.lean",
+     "heath/III/16.md",
+     "mishnah/III/16.md",
+     "reading/III/16.md",
+     "review/III/16.toml",
+     "figures/III/16.svg",
+     "figures/III/16-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.12",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/MixedAngles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.17",
+   "short": "III.17",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop17.lean",
+     "heath/III/17.md",
+     "mishnah/III/17.md",
+     "reading/III/17.md",
+     "review/III/17.toml",
+     "figures/III/17.svg",
+     "figures/III/17-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.18",
+   "short": "III.18",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop18.lean",
+     "heath/III/18.md",
+     "mishnah/III/18.md",
+     "reading/III/18.md",
+     "review/III/18.toml",
+     "figures/III/18.svg",
+     "figures/III/18-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.12",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/MixedAngles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.19",
+   "short": "III.19",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop19.lean",
+     "heath/III/19.md",
+     "mishnah/III/19.md",
+     "reading/III/19.md",
+     "review/III/19.toml",
+     "figures/III/19.svg",
+     "figures/III/19-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.14",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.18",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.20",
+   "short": "III.20",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop20.lean",
+     "heath/III/20.md",
+     "mishnah/III/20.md",
+     "reading/III/20.md",
+     "review/III/20.toml",
+     "figures/III/20.svg",
+     "figures/III/20-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.21",
+   "short": "III.21",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop21.lean",
+     "heath/III/21.md",
+     "mishnah/III/21.md",
+     "reading/III/21.md",
+     "review/III/21.toml",
+     "figures/III/21.svg",
+     "figures/III/21-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.22",
+   "short": "III.22",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop22.lean",
+     "heath/III/22.md",
+     "mishnah/III/22.md",
+     "reading/III/22.md",
+     "review/III/22.toml",
+     "figures/III/22.svg",
+     "figures/III/22-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.21",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.23",
+   "short": "III.23",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop23.lean",
+     "heath/III/23.md",
+     "mishnah/III/23.md",
+     "reading/III/23.md",
+     "review/III/23.toml",
+     "figures/III/23.svg",
+     "figures/III/23-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.21",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.21",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.24",
+   "short": "III.24",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop24.lean",
+     "heath/III/24.md",
+     "mishnah/III/24.md",
+     "reading/III/24.md",
+     "review/III/24.toml",
+     "figures/III/24.svg",
+     "figures/III/24-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.14",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.26",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.22",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/CircleIdentity",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.25",
+   "short": "III.25",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop25.lean",
+     "heath/III/25.md",
+     "mishnah/III/25.md",
+     "reading/III/25.md",
+     "review/III/25.toml",
+     "figures/III/25.svg",
+     "figures/III/25-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.9",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/CircleIdentity",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.26",
+   "short": "III.26",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop26.lean",
+     "heath/III/26.md",
+     "mishnah/III/26.md",
+     "reading/III/26.md",
+     "review/III/26.toml",
+     "figures/III/26.svg",
+     "figures/III/26-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersTriangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.22",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.9",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/CentreAngles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/MixedAngles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.27",
+   "short": "III.27",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop27.lean",
+     "heath/III/27.md",
+     "mishnah/III/27.md",
+     "reading/III/27.md",
+     "review/III/27.toml",
+     "figures/III/27.svg",
+     "figures/III/27-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.26",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/CentreAngles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.28",
+   "short": "III.28",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop28.lean",
+     "heath/III/28.md",
+     "mishnah/III/28.md",
+     "reading/III/28.md",
+     "review/III/28.toml",
+     "figures/III/28.svg",
+     "figures/III/28-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.26",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.29",
+   "short": "III.29",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop29.lean",
+     "heath/III/29.md",
+     "mishnah/III/29.md",
+     "reading/III/29.md",
+     "review/III/29.toml",
+     "figures/III/29.svg",
+     "figures/III/29-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.27",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.30",
+   "short": "III.30",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop30.lean",
+     "heath/III/30.md",
+     "mishnah/III/30.md",
+     "reading/III/30.md",
+     "review/III/30.toml",
+     "figures/III/30.svg",
+     "figures/III/30-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.21",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.22",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.31",
+   "short": "III.31",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop31.lean",
+     "heath/III/31.md",
+     "mishnah/III/31.md",
+     "reading/III/31.md",
+     "review/III/31.toml",
+     "figures/III/31.svg",
+     "figures/III/31-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.22",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/MixedAngles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.32",
+   "short": "III.32",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop32.lean",
+     "heath/III/32.md",
+     "mishnah/III/32.md",
+     "reading/III/32.md",
+     "review/III/32.toml",
+     "figures/III/32.svg",
+     "figures/III/32-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.21",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.22",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.33",
+   "short": "III.33",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop33.lean",
+     "heath/III/33.md",
+     "mishnah/III/33.md",
+     "reading/III/33.md",
+     "review/III/33.toml",
+     "figures/III/33.svg",
+     "figures/III/33-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.34",
+   "short": "III.34",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop34.lean",
+     "heath/III/34.md",
+     "mishnah/III/34.md",
+     "reading/III/34.md",
+     "review/III/34.toml",
+     "figures/III/34.svg",
+     "figures/III/34-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.35",
+   "short": "III.35",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop35.lean",
+     "heath/III/35.md",
+     "mishnah/III/35.md",
+     "reading/III/35.md",
+     "review/III/35.toml",
+     "figures/III/35.svg",
+     "figures/III/35-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.12",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Feet",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.36",
+   "short": "III.36",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop36.lean",
+     "heath/III/36.md",
+     "mishnah/III/36.md",
+     "reading/III/36.md",
+     "review/III/36.toml",
+     "figures/III/36.svg",
+     "figures/III/36-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.12",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.18",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Feet",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/III.37",
+   "short": "III.37",
+   "parent": "release/edition/book-III",
+   "kind": "proposition",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Prop37.lean",
+     "heath/III/37.md",
+     "mishnah/III/37.md",
+     "reading/III/37.md",
+     "review/III/37.toml",
+     "figures/III/37.svg",
+     "figures/III/37-*.svg"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.18",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.36",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common",
+   "short": "III-common",
+   "parent": "release/edition/book-III",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Arcs",
+   "short": "III-Arcs",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Arcs.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/CentreAngles",
+   "short": "III-CentreAngles",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/CentreAngles.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.21",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/CircleIdentity",
+   "short": "III-CircleIdentity",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/CircleIdentity.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-III/III.9",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Circumferences",
+   "short": "III-Circumferences",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Circumferences.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.21",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.22",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Cutting",
+   "short": "III-Cutting",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Cutting.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Feet",
+   "short": "III-Feet",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Feet.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/MixedAngles",
+   "short": "III-MixedAngles",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/MixedAngles.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.12",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Placement",
+   "short": "III-Placement",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Placement.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/common/HelpersTriangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement-Exists",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement-Mixed",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement-OnLine",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement-Strict",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement-Unique",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Placement-Exists",
+   "short": "III-Placement-Exists",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Placement/Exists.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.22",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Placement-Mixed",
+   "short": "III-Placement-Mixed",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Placement/Mixed.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersTriangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Placement-OnLine",
+   "short": "III-Placement-OnLine",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Placement/OnLine.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/common/HelpersTriangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Placement-Strict",
+   "short": "III-Placement-Strict",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Placement/Strict.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Placement-Unique",
+   "short": "III-Placement-Unique",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Placement/Unique.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Squares",
+   "short": "III-Squares",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Squares.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.12",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/book-III/common/Touching",
+   "short": "III-Touching",
+   "parent": "release/edition/book-III/common",
+   "kind": "common",
+   "charter": {
+    "owns": [
+     "Elements/BookIII/Touching.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.25",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/MixedAngles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/foundations",
+   "short": "foundations",
+   "parent": "release/edition",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/foundations/core",
+   "short": "core",
+   "parent": "release/edition/foundations",
+   "kind": "foundations",
+   "charter": {
+    "owns": [
+     "Elements/Foundations/**"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/foundations/figure",
+   "short": "figure",
+   "parent": "release/edition/foundations",
+   "kind": "foundations",
+   "charter": {
+    "owns": [
+     "!Elements/Figure/Convex/Diagonals.lean",
+     "Elements/Figure/**"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/foundations/core",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/foundations/figure-diagonals",
+   "short": "figure-diagonals",
+   "parent": "release/edition/foundations",
+   "kind": "foundations",
+   "charter": {
+    "owns": [
+     "Elements/Figure/Convex/Diagonals.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/foundations/package",
+   "short": "package",
+   "parent": "release/edition/foundations",
+   "kind": "foundations",
+   "charter": {
+    "owns": [
+     "Elements.lean",
+     "Elements/Companions.lean",
+     "Elements/Deprecated.lean",
+     "lakefile.toml",
+     "lake-manifest.json",
+     "lean-toolchain"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.12",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.14",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.15",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.18",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.21",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.22",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.25",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.26",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.27",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.33",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.35",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.36",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.37",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.38",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.39",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.40",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.41",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.42",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.43",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.44",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.45",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.46",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.47",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.48",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.9",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Helpers",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersParallels",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/HelpersTriangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.12",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.14",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/II.9",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-II/common/Rectangles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.1",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.10",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.11",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.12",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.14",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.15",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.16",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.17",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.18",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.19",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.20",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.21",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.22",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.23",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.24",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.25",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.26",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.27",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.28",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.29",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.3",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.30",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.31",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.32",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.33",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.34",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.35",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.36",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.37",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.5",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.6",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.9",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Arcs",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/CentreAngles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Circumferences",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Cutting",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Feet",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/MixedAngles",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement-Exists",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement-Mixed",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement-OnLine",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement-Strict",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Placement-Unique",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Squares",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Touching",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/core",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure-diagonals",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/foundations/certificate",
+   "short": "certificate",
+   "parent": "release/edition/foundations",
+   "kind": "foundations",
+   "charter": {
+    "owns": [
+     "Certificate/*"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/foundations/package",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/foundations/model",
+   "short": "model",
+   "parent": "release/edition/foundations",
+   "kind": "foundations",
+   "charter": {
+    "owns": [
+     "model/**"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/III.2",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/core",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/edition/foundations/numeric-model",
+   "short": "numeric-model",
+   "parent": "release/edition/foundations",
+   "kind": "foundations",
+   "charter": {
+    "owns": [
+     "tests/model/**"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/front",
+   "short": "front",
+   "parent": "release/edition",
+   "kind": "front",
+   "charter": {
+    "owns": [
+     "README.md",
+     "AXIOMS.md",
+     "LICENSE",
+     "LICENSE-PROSE.md",
+     "NOTICE",
+     "CITATION.cff",
+     "assets/*",
+     "heath/*/front.md",
+     "mishnah/intro/*.md",
+     "docs/FORMALIZATION.md",
+     "docs/examples.md",
+     "docs/lincoln.md",
+     "docs/reading.md",
+     "docs/references.bib",
+     "figures/I/SOURCES.tsv"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/edition/views",
+   "short": "views",
+   "parent": "release/edition",
+   "kind": "views",
+   "charter": {
+    "owns": [
+     "book/**",
+     "CERTIFICATE.md",
+     "GRAPH.md",
+     "facts.json",
+     "docs/reports/acceptance-books-I-III.md"
+    ],
+    "generated": true,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/line",
+   "short": "line",
+   "parent": "release",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/line/ci",
+   "short": "ci",
+   "parent": "release/line",
+   "kind": "line",
+   "charter": {
+    "owns": [
+     "!.github/workflows/verify.yml",
+     "!.github/workflows/whole.yml",
+     ".github/**"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/line/landing",
+   "short": "landing",
+   "parent": "release/line",
+   "kind": "line",
+   "charter": {
+    "owns": [
+     "scripts/safe_push.py",
+     "scripts/test_safe_push.py",
+     "scripts/test_safe_push_times.json",
+     "scripts/requirements-test_safe_push.txt",
+     "scripts/safe_push_allow.toml",
+     "scripts/hooks/*",
+     "scripts/install_hooks.sh",
+     "scripts/auto_revert.py",
+     ".gitignore"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/line/runner",
+   "short": "runner",
+   "parent": "release/line",
+   "kind": "line",
+   "charter": {
+    "owns": [
+     "scripts/risk.py",
+     "scripts/registry.py",
+     "scripts/run_checks.py"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/line/checks",
+   "short": "checks",
+   "parent": "release/line",
+   "kind": "line",
+   "charter": {
+    "owns": [
+     "checks/*",
+     "scripts/check_*.py",
+     "scripts/sweep_citations.py",
+     "scripts/copy_acceptance_checks.sh",
+     "scripts/audit/*",
+     "scripts/install_lean.sh"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/line/negative",
+   "short": "negative",
+   "parent": "release/line",
+   "kind": "line",
+   "charter": {
+    "owns": [
+     "scripts/negative/*",
+     "scripts/negative_tests.py"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/line/generator",
+   "short": "generator",
+   "parent": "release/line",
+   "kind": "line",
+   "charter": {
+    "owns": [
+     "scripts/render.py",
+     "scripts/heath.py",
+     "scripts/generated_counts.py",
+     "scripts/review_stamp.py",
+     "scripts/scaffold_book.py"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/line/audit",
+   "short": "audit",
+   "parent": "release/line",
+   "kind": "line",
+   "charter": {
+    "owns": [
+     "Audit/**",
+     "Audit.lean"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/book-I/I.13",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.4",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.7",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-I/I.8",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/book-III/common/Cutting",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/figure",
+      "how": "import"
+     },
+     {
+      "unit": "release/edition/foundations/package",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/line/tests",
+   "short": "tests",
+   "parent": "release/line",
+   "kind": "line",
+   "charter": {
+    "owns": [
+     "tests/*",
+     "tests/fixtures/*"
+    ],
+    "generated": false,
+    "uses": [
+     {
+      "unit": "release/edition/foundations/core",
+      "how": "import"
+     }
+    ]
+   }
+  },
+  {
+   "id": "release/line/schema",
+   "short": "schema",
+   "parent": "release/line",
+   "kind": "line",
+   "charter": {
+    "owns": [
+     "review/SCHEMA.md",
+     "review/terms.toml"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/line/rules",
+   "short": "rules",
+   "parent": "release/line",
+   "kind": "line",
+   "charter": {
+    "owns": [
+     "docs/ACCEPTANCE.md",
+     "docs/WORKFLOW.md",
+     "docs/STYLE.md",
+     "docs/RUBRIC.md",
+     "docs/rulesets/*",
+     "docs/templates/*",
+     "AGENTS.md",
+     "CLAUDE.md",
+     "CONTRIBUTING.md"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/engine",
+   "short": "engine",
+   "parent": "release",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/engine/decisions",
+   "short": "decisions",
+   "parent": "release/engine",
+   "kind": "engine",
+   "charter": {
+    "owns": [
+     "docs/decisions/*"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/engine/program",
+   "short": "program",
+   "parent": "release/engine",
+   "kind": "engine",
+   "charter": {
+    "owns": [
+     "docs/PROGRAM.md",
+     "docs/program.toml"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/engine/reports",
+   "short": "reports",
+   "parent": "release/engine",
+   "kind": "engine",
+   "charter": {
+    "owns": [
+     "!docs/reports/acceptance-books-I-III.md",
+     "docs/reports/**"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/engine/briefs",
+   "short": "briefs",
+   "parent": "release/engine",
+   "kind": "engine",
+   "charter": {
+    "owns": [
+     "docs/briefs/*"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/next",
+   "short": "next",
+   "parent": "release",
+   "kind": "group",
+   "charter": {
+    "owns": [],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/next/code",
+   "short": "next-code",
+   "parent": "release/next",
+   "kind": "next",
+   "charter": {
+    "owns": [
+     "engine/**"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/next/graph",
+   "short": "next-graph",
+   "parent": "release/next",
+   "kind": "next",
+   "charter": {
+    "owns": [
+     "units/units.json"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/next/records",
+   "short": "records",
+   "parent": "release/next",
+   "kind": "next",
+   "charter": {
+    "owns": [
+     "units/contracts/**",
+     "proofs/**",
+     "events/**",
+     "board/**"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  },
+  {
+   "id": "release/next/ci",
+   "short": "next-ci",
+   "parent": "release/next",
+   "kind": "next",
+   "charter": {
+    "owns": [
+     ".github/workflows/verify.yml",
+     ".github/workflows/whole.yml",
+     "test.sh"
+    ],
+    "generated": false,
+    "uses": []
+   }
+  }
+ ]
+}

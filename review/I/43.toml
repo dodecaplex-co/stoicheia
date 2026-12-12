@@ -1,29 +1,56 @@
 # review/I/43.toml
-# Full: Euclid's parallelograms about the diameter meet at a point of it, and Heath
-# reads his words as putting the complements about the diameter too (vol. 1, p. 341).
-# Proclus's cases, with the parallelograms apart or overlapping, are told in the
-# commentary.
+# Full, by the main theorem, as review/SCHEMA.md reads scope. `Prop43` states three cases: first
+# the figure Euclid sets out, the two parallelograms about the diameter meeting at one point K of
+# AC, which the edition infers from Heath's note 4 (vol. 1, p. 341); then Proclus's two further
+# cases, the parallelograms apart and overlapping, which Heath reports on the same page, the
+# second with his correction of what the complements are. Its proof carries Euclid's argument for
+# his figure and takes the other two cases from the companions `Prop43.apart` and
+# `Prop43.overlap`; the companion `Prop43.special` keeps Euclid's figure alone.
 [statement]
 scope = "full"
-note = "The parallelograms about the diameter meet at a point K of AC, as Heath reads Euclid's words; Proclus' cases, apart or overlapping, are left to the commentary."
-fingerprint = "sha256:9f1a9c51a2f67858"
+note = "`Prop43` proves Euclid's figure and Proclus's cases; `Prop43.special` the first, `Prop43.apart` and `Prop43.overlap` the parallelograms apart and overlapping."
+companions = ["I.43 apart", "I.43 overlap", "I.43 special"]
+fingerprint = "sha256:615243736b460f36"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument, for the figure he sets out. For Proclus's two further cases, which his proof does not reach, the Lean's companions take his steps with cuts of the figure that he does not make, in two departures: (1) `Prop43.apart`, for the parallelograms about the diameter apart; (2) `Prop43.overlap`, for them overlapping."
+
+[[passage]]
+at = "Let ABCD be a parallelogram, and AC its diameter"
+kind = "given"
+note = "Heath's note 4 (vol. 1, p. 341) says: \"Euclid's phraseology here and in the next proposition implies that the complements as well as the other parallelograms are 'about' the diagonal.\" The edition infers from this that EH and FG meet at one point K of AC, a step the note does not itself state; the hypotheses of the statement's first case say it, and the complements BK and KD are the parallelograms that remain. Euclid's argument in the Lean proves that case, which `Prop43.special` keeps alone. Proclus's cases, with the parallelograms apart or overlapping, are the statement's other two, proved beside it (`Prop43.apart`, `Prop43.overlap`)."
+
+[[passage]]
+at = "I say that the complement BK is equal to the complement KD"
+kind = "case"
+note = "Euclid's figure is one of three. Proclus lets the parallelograms about the diameter stand apart, when \"the complements are five-sided figures\", or overlap, when, Heath says, they are \"(1) the parallelogram FG *minus* the triangle LMN, and (2) the parallelogram EH *minus* the triangle KMN\" (vol. 1, p. 341). `Prop43.apart` and `Prop43.overlap` prove both by Euclid's steps: I.34 for the three diameters, Common Notion 2 for the halves, and Common Notion 3, with `Triangle.area_cut_complement`, which cuts each half into three pieces, and one cut more on each side (`area_cut`) in the first, three in the second, to find what remains. The second states Heath's two differences with each triangle added to the other side, since he allows them to be negative."
 
 [[passage]]
 at = "therefore the complement BK which remains"
 kind = "helper"
-helper = "Prop43.cut"
-note = "Euclid takes for granted that the triangle ABC is made up of AEK, the complement BK and KGC; the Lean proves it from the order of the points. Inside `Prop43.cut`, `OppositeSides.exists_between` finds where EG crosses BK and `Between.of_inside` puts the crossing between B and K, so `quadArea_rotate_of_cross` lets the cut use either diameter; the Lean cuts ADC as well before subtracting the equal parts."
+helper = "Triangle.area_cut_complement"
+note = "Euclid takes for granted that the triangle ABC is made up of AEK, the complement BK and KGC; the Lean proves it from the order of the points. Inside `Triangle.area_cut_complement`, `crossbar` finds where the straight line from B through K crosses EG, since K lies within the angle EBG, and the order of the points puts the crossing between B and K, so `quadArea_rotate_of_cross` lets the cut use either diameter; the Lean cuts ADC as well before subtracting the equal parts."
+
+[figure]
+case = "the parallelograms about the diameter meeting at one point K of AC, as in Heath's figure"
 
 [review]
 stage = "full"
-commit = "387a590f"
-reviewer = "Claude Opus 5.5, independent reader"
-lean = "sha256:06cb87f7d11f0746"
-run = "card 220, cross-family sign-off: proof combines OpenAI Codex's voyage proof at fcd05a9c with the Claude first mate's T43 area reckoning in scratch-04/T36.lean (54a08e61), whose five-rewrite area-cut chain from w₁ within Prop43.cut, three I.34 steps and Common Notion 3 step remain; Claude-authored portions read by GPT-6 Astra (Codex) at b62518e5, final proof read by Claude Opus 5.5; ship XS, reader XS-r-I40-I43, independent re-read at 78fb461d; read-through 02 (#34): re-read whole after the read-through's mends, by Claude Opus 5.5, a reader of the family that did not write the original proof (#220), independent re-read at 387a590f (reader RT-c2)"
-text = "sha256:125d38058ba8fb8d"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:04e82dd25fb1c784"
+gate = "claude 98 CLEAR (cut at 6b955ead); astra 98 CLEAR (cut at 6b955ead)"
+reviewer = "claude-opus-5-5, independent gate reader"
+author = "OpenAI Codex"
+lean = "sha256:04e82dd25fb1c784"
+run = "Read whole by both families in the unit reads of 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 98 CLEAR; astra 98 CLEAR."
+text = "sha256:1f4b5789bd025244"
+page = "sha256:846abdb8318e44cc"
+lemmas = "sha256:8ec5c5bfb265f6a2"
+unread = []
+verdict = "sha256:405e840e90007917"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

@@ -53,10 +53,12 @@ here in their own words.
   why he added the second case of III.21, and why he restored the cases of III.35.
 - <a id="demorgan1849remarks"></a>Augustus De Morgan, ["Short Supplementary Remarks on the First Six Books of Euclid's Elements"](https://archive.org/details/sim_british-almanac-companion_1849),
   in *The Companion to the Almanac; or, Year-Book of General Information for 1849*
-  (Charles Knight, 1849), 5–20. **Free.** Sixteen brisk pages of advice to teachers, from
-  which Heath draws his reports of De Morgan: the gaps in III.7 and III.8, the "state of
+  (Charles Knight, 1849), 5–20. **Free.** Sixteen brisk pages of advice to teachers, which
+  Heath quotes at the head of his Preface (vol. 1). They hold the remarks of De Morgan
+  that Heath reports on Book III: the gaps in III.7 and III.8, the "state of
   confusion" of touching circles, and the request that III.26 to III.29 be read as one
-  statement and III.35 with III.36 as another.
+  statement and III.35 with III.36 as another. (For Book V Heath draws on De Morgan's
+  articles in the *Penny Cyclopaedia*: vol. 2, p. 116.)
 - <a id="todhunter1872elements"></a>Isaac Todhunter, [*The Elements of Euclid for the Use of Schools and Colleges*](https://archive.org/details/todhuntereuclid00todhrich),
   new edition (Macmillan, 1872; first edition 1862). **Free.** Simson's text revised, with
   notes. The seven short, kindly pages on Book III (pp. 271–277) give in Todhunter's own
@@ -562,7 +564,7 @@ are friendly ways in, followed by a few glimpses of what machines have done with
 - <a id="chou1994machine"></a>Shang-Ching Chou, Xiao-Shan Gao and Jing-Zhong Zhang, [*Machine Proofs in Geometry: Automated Production of Readable Proofs for Geometry Theorems*](https://doi.org/10.1142/2196)
   (World Scientific, 1994). How a computer can write short, readable geometry proofs by
   keeping track of the areas of triangles, a method with a strong family likeness to
-  Euclid's own arguments in I.35–I.41.
+  the arguments of I.35–I.41.
 
 ---
 

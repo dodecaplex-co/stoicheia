@@ -5,7 +5,8 @@ note = "Proved wherever the point A lies; when A is B itself, BC already serves.
 fingerprint = "sha256:0a510131298d7313"
 
 [route]
-kind = "euclid"
+kind = "modified"
+note = "Euclid's argument for A apart from B, the case his figure and his \"let the straight line AB be joined\" treat. His enunciation also covers A at B itself, which his construction does not reach, and the Lean takes C as the other end of the line there, since BC already serves, before the setting-out. For A apart from B the rest is Euclid's."
 
 [[passage]]
 at = "Let A be the given point"
@@ -13,26 +14,28 @@ kind = "case"
 note = "Euclid's construction takes A apart from B. Before the setting-out, the Lean also settles A at B itself, taking C as the other end of the required straight line."
 
 [[passage]]
-at = "From the point A to the point B let the straight line AB be joined"
-kind = "given"
-note = "The finite straight line AB is named by its two ends. The Lean passes A and B directly to `Prop1`, so no separate straight line is drawn here."
+at = "and on it let the equilateral triangle DAB be constructed"
+kind = "helper"
+helper = "Triangle.off_line"
+note = "Beneath the sentence before, the Lean joins AB by Postulate 1, as Euclid does; here D is off this line because I.1 gives a triangle (`Triangle.off_line`), so D differs from B; the triangle also gives D distinct from A. Postulate 2 needs both, to produce DB and DA under the next sentence."
 
 [[passage]]
 at = "Let the straight lines AE, BF be produced in a straight line with DA, DB"
-kind = "given"
-note = "Our straight lines DA and DB are whole lines already, so nothing is produced and Postulate 2 is not used: G and L are where they meet the circles beyond B and A (System E, Intersections 5)."
+kind = "helper"
+helper = "Triangle.side_line"
+note = "Under this sentence `Triangle.side_line` names the sides DB and DA of the equilateral triangle DAB, and Postulate 2 produces them beyond A to E and beyond B to F, as Euclid produces them. The produced points E and F let `Tacit.line_leaves_circle` take each line out of its circle; the point where it leaves is G, or L, when it lies on the circle, and otherwise Intersections 4 gives G and L beyond B and A."
 
 [[passage]]
 at = "with centre B and distance BC let the circle CGH be described"
 kind = "helper"
-helper = "Tacit.line_circle_beyond"
-note = "Euclid leaves the meeting point G to the figure. After Postulate 3 draws CGH, the Lean takes G beyond B by `Tacit.line_circle_beyond`, a rule we assume (System E, Intersections 5), since B, the centre, lies inside the circle."
+helper = "line_circle_beyond_of_between"
+note = "Euclid leaves the meeting point G to the figure. After Postulate 3 draws CGH, the Lean finds G by `line_circle_beyond_of_between`, using F from Postulate 2 and B inside the circle: it takes the line beyond B out of CGH by `Tacit.line_leaves_circle`. If that endpoint lies on the circle it is G; otherwise `Tacit.line_circle_between` (Intersections 4) gives G, with the order of points on a straight line (`RuleProofs.Beyond.order_step`; the page lists each rule beneath it, under what the proof rests on) to put the crossing beyond B."
 
 [[passage]]
 at = "and again, with centre D and distance DG let the circle GKL be described"
 kind = "helper"
-helper = "Tacit.line_circle_beyond"
-note = "Euclid takes L where DA produced meets GKL; the Lean first draws GKL by Postulate 3 and proves DA = DB < DG by Common Notion 5. It puts A inside by `Tacit.inside_of_len_lt` (System E, Diagram-segment 4), now proved in `Elements/Figure/Incidence.lean` from Definition I.15, circle crossings and length addition, then takes L beyond A by `Tacit.line_circle_beyond` (Intersections 5), which remains an axiom."
+helper = "line_circle_beyond_of_between"
+note = "Euclid takes L where DA produced meets GKL; the Lean first draws GKL by Postulate 3 and proves DA = DB < DG by Common Notion 5. It puts A inside by `Tacit.inside_of_len_lt` (System E, Diagram-segment 4), which Book Zero proves in `Elements/Figure/Incidence.lean` from Definition I.15 and the rules the page lists under what the proof rests on, then uses E from Postulate 2 to take the line out of GKL and find L beyond A by `line_circle_beyond_of_between`, as at the first circle."
 
 [[passage]]
 at = "And in these DA is equal to DB"
@@ -45,11 +48,20 @@ case = "A apart from B, as in Heath's figure"
 
 [review]
 stage = "full"
-commit = "20d14b0a3"
-reviewer = "GPT-6 Astra (Codex), independent reader"
-lean = "sha256:51c22d0c078729c6"
-run = "brief 0005 stage 5, ship F2 wave-two re-read; card 478, ship XS, from git and record evidence, added without a restamp: Claude's proof (2480e78a4, by README's account of the crew); cross-family readings: Aw2-reader-e, an independent Codex reader, read the record in full at 251129b (0b1357054, 19 October 2026), with the Lean and every sentence as they now stand and an [overlap] block since removed (f5bccaa4c); GPT-6 Astra (Codex), ship S3's independent reader, read it in full at bd86a7b6 (bb895f532, stamped again at ee8f4e21c, 20 October 2026), with the Lean as it now stands, before the note at 'and again, with centre D' took the wording of 812af95a5 (written by Codex sailor Aw2-prose-2); the record as merged at f564f82da was read whole only by Claude Opus 5.5, reader F2-w2stampA, at b58079e0; card 478, ship AU: main Prop2 proof by Claude (2480e78a4, by README's account of the crew); record's passages and figure case drafted by Codex (2e8aa679d), over a statement note, route and AE, BF passage (83d96f0aa, af30f18e3, 2c83342e5) in commits naming no writer beyond their Claude Opus 5.5 co-author line, its second-circle note in the words of Codex sailor Aw2-prose-2 (812af95a5); later Lean edits (8d3780c22, ff7054aa5), lettering (2dee939bf), reading prose (fe30d3f3c) and provenance (5cd675432) in commits naming no writer beyond their Claude Opus 5.5 co-author line; read in full by GPT-6 Astra (Codex), a reader of the other family from the main proof's writer, reader AU-r478-I2, independent re-read at 20d14b0a3"
-text = "sha256:cb2679dd1b46ee25"
+commit = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read = "6b955eadd423caeac0fc96bec04ba47eb4c0e89d"
+read_lean = "sha256:bc2980a180a1cc96"
+gate = "claude 99 CLEAR (cut at 6b955ead); astra 99 CLEAR (cut at 6b955ead)"
+reviewer = "gpt-6-astra, independent gate reader"
+author = "Claude (Anthropic)"
+lean = "sha256:bc2980a180a1cc96"
+run = "Read whole by both families in the unit reads of 7 December 2026 and 6 December 2026, at the cut of commit 6b955ead, whose proof file, page inputs and lemma files are byte for byte the tree's, with the verdicts claude 99 CLEAR; astra 99 CLEAR."
+text = "sha256:97aa6deffe29f14f"
+page = "sha256:a63e3cbf66306e03"
+lemmas = "sha256:e704a66dd26b211a"
+unread = []
+verdict = "sha256:6feca70c989addad"
+restamp = "2026-12-07, the owner's sign-off: yes (pre-authorised for a green records trial that changes only review records: sign the round 5 records for commit 6b955ead and tree 80d44d00) (tree sha256:80d44d00b4f68a1b)"
 
 [review.items]
 statement = "pass"

@@ -22,7 +22,8 @@ open Tacit
 it also cuts it at right angles; and if it cut it at right angles, it also bisects it. -/
 theorem Prop3 {A B E F : Point} {ABC : Circle} (hE : Centre E ABC) (hA : OnCircle A ABC)
     (hB : OnCircle B ABC) (hAFB : Between A F B) (hE_AB : ¬ Collinear A B E) :
-    (‖A F‖ = ‖F B‖ → ∠ A F E = ∟ ∧ ∠ B F E = ∟) ∧ (∠ A F E = ∟ → ‖A F‖ = ‖F B‖) := by
+    (‖A F‖ = ‖F B‖ → ∠ A F E = ∟ ∧ ∠ B F E = ∟) ∧
+      (∠ A F E = ∟ ∧ ∠ B F E = ∟ → ‖A F‖ = ‖F B‖) := by
   -- Let ABC be a circle, and in it let a straight line CD through the centre bisect a straight
   -- line AB not through the centre at the point F;
   obtain ⟨L, hA_L, hB_L⟩ := Postulate1 A B (ne_of_between_ends hAFB)
@@ -56,7 +57,7 @@ theorem Prop3 {A B E F : Point} {ABC : Circle} (hE : Centre E ABC) (hA : OnCircl
     exact ⟨hAFE, h8 ▸ hAFE⟩
   -- Again, let CD cut AB at right angles;
   -- I say that it also bisects it, that is, that AF is equal to FB.
-  · /- The converse: if the angle AFE is right, AF is equal to FB. -/
+  · /- The converse: if the angles AFE and BFE are right, AF is equal to FB. -/
     -- For, with the same construction,
     -- since EA is equal to EB,
     have hEA : ‖E A‖ = ‖E B‖ := Definition15 hE hA hB
@@ -68,9 +69,9 @@ theorem Prop3 {A B E F : Point} {ABC : Circle} (hE : Centre E ABC) (hA : OnCircl
         angle_onRay_right (OnRay.of_between (between_symm hAFB)) hFBE.ne₂₃.symm]
       exact h5
     -- But the right angle AFE is equal to the right angle BFE,
-    have hadj : ∠ A F E = ∠ E F B := adjacent_eq_of_right hA_L hB_L hAFB hE_L hAFE
     have hEFA : ∠ E F A = ∠ E F B :=
-      (angle_symm hFAE.ne₁₃.symm hFAE.ne₁₂.symm).trans hadj
+      (angle_symm hFAE.ne₁₃.symm hFAE.ne₁₂.symm).trans
+        (hAFE.1.trans (hAFE.2.symm.trans (angle_symm hFBE.ne₁₂.symm hFBE.ne₁₃.symm)))
     -- therefore EAF, EBF are two triangles having two angles equal to two angles and one side
     -- equal to one side, namely EF, which is common to them, and subtends one of the equal
     -- angles;

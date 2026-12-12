@@ -10,8 +10,8 @@ lengths one is the greater. These are those silent assumptions.
 
 They say that each kind of magnitude behaves like the non-negative part of an
 ordered sum of quantities: System E, §3.5, the "magnitude axioms" (Avigad,
-Dean and Mumma, 2009). From them, all five of Euclid's Common Notions follow
-as theorems (see `Foundations/CommonNotions.lean`).
+Dean and Mumma, 2009). From them follow Euclid's third and fifth Common Notions;
+the first, second and fourth follow from equality (see `Foundations/CommonNotions.lean`).
 -/
 
 namespace Elements.Tacit

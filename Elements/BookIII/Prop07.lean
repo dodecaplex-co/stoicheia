@@ -28,10 +28,11 @@ F is taken strictly within the diameter, between the centre E and the end D: Euc
 of the diameter would make the least straight line nothing. The order E, F, D only names the
 ends: the end beyond F from the centre is D.
 
-`Prop7.partner` is the step the companion needs: a straight line from F and its equal
-partner on the other side of the diameter are equally inclined to FA. Euclid's I.4 step,
-which makes FH equal to FG, makes the angles at F equal too; Heath reads the comparison
-across the diameter from it (vol. 2, p. 17).
+The last clause carries, beside the equal straight line FH on the other side of the
+diameter, the equal angle that Euclid's same step gives: his I.4, which makes FH equal to FG,
+makes the angles at F equal too, so that FH and FG are "equally inclined" to the diameter, in
+Heath's words, who reads the comparison across the diameter from it (vol. 2, p. 17). The
+companion reads that angle off the last clause to carry a comparison across the diameter.
 -/
 
 namespace Elements.BookIII
@@ -50,7 +51,7 @@ theorem Prop7 {A D E F : Point} {ABCD : Circle} (hE : Centre E ABCD) (hA : OnCir
     (∀ B C : Point, OnCircle B ABCD → OnCircle C ABCD → SameSideOf B C A D →
       ∠ A F B < ∠ A F C → ‖F C‖ < ‖F B‖) ∧
     (∀ G : Point, OnCircle G ABCD → ¬ Collinear A D G → ∃ H : Point, OnCircle H ABCD ∧
-      OppositeSidesOf H G A D ∧ ‖F H‖ = ‖F G‖ ∧
+      OppositeSidesOf H G A D ∧ ‖F H‖ = ‖F G‖ ∧ ∠ A F H = ∠ A F G ∧
       ∀ K : Point, OnCircle K ABCD → ‖F K‖ = ‖F G‖ → K = G ∨ K = H) := by
   -- Let ABCD be a circle, and let AD be a diameter of it;
   have hAD : A ≠ D := ne_of_between_ends hAED
@@ -195,11 +196,17 @@ theorem Prop7 {A D E F : Point} {ABCD : Circle} (hE : Centre E ABCD) (hA : OnCir
   have hGEF_HEF : ∠ G E F = ∠ H E F := by
     rw [← hFEH, angle_symm hEF.symm hEHF.ne₁₂.symm]
   -- therefore the base FG is equal to the base FH. [I. 4]
-  have hFG_FH : ‖G F‖ = ‖H F‖ := (BookI.Prop4 hEFG.acb hEHF hEH.symm hEF_common hGEF_HEF).1
-  have hFH : ‖F H‖ = ‖F G‖ := by rw [len_symm F H, len_symm F G]; exact hFG_FH.symm
+  have h4 := BookI.Prop4 hEFG.acb hEHF hEH.symm hEF_common hGEF_HEF
+  have hFH : ‖F H‖ = ‖F G‖ := by rw [len_symm F H, len_symm F G]; exact h4.1.symm
+  /- The same step of I.4 makes the angles EFG and EFH equal: FH and FG are equally
+     inclined to FA, on either side of it (Heath, vol. 2, p. 17). -/
+  have hAFH : ∠ A F H = ∠ A F G := by
+    have hEray : OnRay E F A := OnRay.of_between (between_symm hAEF)
+    rw [← angle_onRay_left hEray hEHF.ne₂₃, ← angle_onRay_left hEray hEFG.ne₂₃.symm]
+    exact h4.2.2.2.symm
   -- I say again that another straight line equal to FG will not fall on the circle from the
   -- point F.
-  refine ⟨H, hH, hHG, hFH, ?_⟩
+  refine ⟨H, hH, hHG, hFH, hAFH, ?_⟩
   -- For, if possible, let FK so fall.
   intro K hK hFK
   -- Then, since FK is equal to FG, and FH to FG,
@@ -241,74 +248,6 @@ theorem Prop7 {A D E F : Point} {ABCD : Circle} (hE : Centre E ABCD) (hA : OnCir
   -- Therefore etc.
   -- Q. E. D.
 
-/-- **III.7, the partner equally inclined** (a step of III.7 general). F is on the diameter
-AD of the circle ABCD with centre E, between E and D; if G and H are points of the circle on
-opposite sides of AD, and FH is equal to FG, then the angles AFH and AFG are equal, so the
-partner of a straight line from F makes the same angle with the ray FA. Euclid's
-construction of H, the angle FEH made equal to GEF (I.23), gives the equal angles at F by
-I.4, and his last step shows that no other point is H. -/
-theorem Prop7.partner {A D E F G H : Point} {ABCD : Circle} (hE : Centre E ABCD)
-    (hA : OnCircle A ABCD) (hD : OnCircle D ABCD) (hAED : Between A E D) (hEFD : Between E F D)
-    (hG : OnCircle G ABCD) (hH : OnCircle H ABCD) (hHG : OppositeSidesOf H G A D)
-    (hFH : ‖F H‖ = ‖F G‖) :
-    ∠ A F H = ∠ A F G := by
-  have hAD : A ≠ D := ne_of_between_ends hAED
-  obtain ⟨L, hA_L, hD_L⟩ := Postulate1 A D hAD
-  have hE_L : OnLine E L := on_line_of_between_ends hAED hA_L hD_L
-  have hF_L : OnLine F L := on_line_of_between_ends hEFD hE_L hD_L
-  have hEF : E ≠ F := ne_of_between hEFD
-  have hG_L : ¬ OnLine G L := (hHG.oppositeSides hA_L hD_L).2.1
-  have hEFG : Triangle E F G := Triangle.of_line hE_L hF_L hEF hG_L
-  /- On EF at E make the angle FEH' equal to GEF, on the other side from G. -/
-  obtain ⟨P, hPG, -⟩ := exists_point_opposite_side hG_L []
-  have hP_EF : ¬ Collinear E F P := Triangle.of_line hE_L hF_L hEF hPG.1
-  obtain ⟨X, F', hF', hX, hang⟩ := BookI.Prop23 hEF hEFG.cab hP_EF
-  /- H' is where the straight line EX meets the circle on the side of E where X is
-     (System E, Intersections 5, with XE produced to a point Q). -/
-  obtain ⟨N, hE_N, hX_N⟩ := Postulate1 E X hX.triangle.ne₁₃
-  obtain ⟨Q, hXEQ⟩ := produce hX.triangle.ne₁₃.symm
-  have hQ_N : OnLine Q N := on_line_of_between hXEQ hX_N hE_N
-  obtain ⟨H', hH', -, hH'EQ⟩ :=
-    line_circle_beyond (centre_inside hE) hE_N hQ_N
-      (ne_of_between (between_symm hXEQ))
-  have hH'_ray : OnRay H' E X :=
-    OnRay.of_between_between (between_symm hXEQ) (between_symm hH'EQ)
-  /- H' is on the other side of AD from G. -/
-  have hH'G_EF : OppositeSidesOf H' G E F :=
-    (SameSideOf.of_onRay hH'_ray hX).trans_opposite
-      (OppositeSidesOf.of_line hEF hE_L hF_L hPG)
-  have hH'G : OppositeSidesOf H' G A D :=
-    OppositeSidesOf.of_line hAD hA_L hD_L (hH'G_EF.oppositeSides hE_L hF_L)
-  have hFEH' : ∠ F E H' = ∠ G E F :=
-    (angle_eq_of_onRay hF'.symm hH'_ray).trans
-      ((angle_symm hF'.2.1 hX.triangle.ne₁₃.symm).trans hang)
-  have hEH'F : Triangle E H' F := hH'G_EF.triangle.acb
-  have hGEF : ∠ G E F = ∠ H' E F :=
-    hFEH'.symm.trans (angle_symm hEF.symm hEH'F.ne₁₂.symm)
-  /- I.4 gives both the equal bases and the equal angles at F. -/
-  have h4 := BookI.Prop4 hEFG.acb hEH'F (Definition15 hE hG hH') rfl hGEF
-  have hFH' : ‖F H'‖ = ‖F G‖ := by
-    rw [len_symm F H', len_symm F G]
-    exact h4.1.symm
-  have hEray : OnRay E F A := OnRay.of_between (between_symm (between_cut hAED hEFD))
-  have hangle : ∠ A F H' = ∠ A F G := by
-    rw [← angle_onRay_left hEray hEH'F.ne₂₃,
-      ← angle_onRay_left hEray hEFG.ne₂₃.symm]
-    exact h4.2.2.2.symm
-  /- H and H' are both the unique partner of G on the other side of AD. -/
-  obtain ⟨J, -, -, -, hunique⟩ := (Prop7 hE hA hD hAED hEFD).2.2.2 G hG hHG.symm.triangle
-  have hHG_ne : H ≠ G := by
-    intro e
-    have hs := hHG.oppositeSides hA_L hD_L
-    exact hs.2.2 (e ▸ same_side_refl hs.1)
-  have hH'G_ne : H' ≠ G := by
-    intro e
-    have hs := hH'G.oppositeSides hA_L hD_L
-    exact hs.2.2 (e ▸ same_side_refl hs.1)
-  have hHJ : H = J := (hunique H hH hFH).resolve_left hHG_ne
-  have hH'J : H' = J := (hunique H' hH' hFH').resolve_left hH'G_ne
-  exact (hHJ.trans hH'J.symm) ▸ hangle
-
 /-- **III.7, general** (companion of III.7). F is on the diameter AD of the circle ABCD with
 centre E, strictly between E and D, so not the centre. Of the straight lines from F to the
 circle, FA, the one through the centre, is greater than every other; FD, the rest of the
@@ -316,7 +255,8 @@ diameter, is less than every other. Of any two straight lines FB, FC whose ends 
 the diameter, on one side of it or on opposite sides, the one making the less angle with the
 ray FA at F is the greater: if the angle AFB is less than the angle AFC, then FC is less than
 FB. Each point G of the circle off the diameter has one partner H on the other side with FH
-equal to FG, and no third point of the circle is as far from F. -/
+equal to FG and the angles AFH, AFG equal, and no third point of the circle is as far from
+F. -/
 theorem Prop7.general {A D E F : Point} {ABCD : Circle} (hE : Centre E ABCD)
     (hA : OnCircle A ABCD) (hD : OnCircle D ABCD) (hAED : Between A E D) (hEFD : Between E F D) :
     (∀ B : Point, OnCircle B ABCD → B ≠ A → ‖F B‖ < ‖F A‖) ∧
@@ -324,7 +264,7 @@ theorem Prop7.general {A D E F : Point} {ABCD : Circle} (hE : Centre E ABCD)
     (∀ B C : Point, OnCircle B ABCD → OnCircle C ABCD → ¬ Collinear A D B →
       ¬ Collinear A D C → ∠ A F B < ∠ A F C → ‖F C‖ < ‖F B‖) ∧
     (∀ G : Point, OnCircle G ABCD → ¬ Collinear A D G → ∃ H : Point, OnCircle H ABCD ∧
-      OppositeSidesOf H G A D ∧ ‖F H‖ = ‖F G‖ ∧
+      OppositeSidesOf H G A D ∧ ‖F H‖ = ‖F G‖ ∧ ∠ A F H = ∠ A F G ∧
       ∀ K : Point, OnCircle K ABCD → ‖F K‖ = ‖F G‖ → K = G ∨ K = H) := by
   obtain ⟨hgreatest, hleast, hnearer, hpartner⟩ := Prop7 hE hA hD hAED hEFD
   refine ⟨hgreatest, hleast, ?_, hpartner⟩
@@ -339,9 +279,10 @@ theorem Prop7.general {A D E F : Point} {ABCD : Circle} (hE : Centre E ABCD)
       ⟨fun h => hB_AD ⟨L, hA_L, hD_L, h⟩,
         fun h => hC_AD ⟨L, hA_L, hD_L, h⟩,
         fun hs => hBC (SameSideOf.of_line hAD hA_L hD_L hs)⟩
-  obtain ⟨H, hH, hHC, hFH, -⟩ := hpartner C hC hC_AD
+  /- Its partner is as far from F and, by Euclid's own step, as near FA (Heath, vol. 2,
+     p. 17). -/
+  obtain ⟨H, hH, hHC, hFH, hang, -⟩ := hpartner C hC hC_AD
   have hBH : SameSideOf B H A D := OppositeSidesOf.sameSideOf hBC'.symm hHC.symm
-  have hang : ∠ A F H = ∠ A F C := Prop7.partner hE hA hD hAED hEFD hC hH hHC hFH
   have hlt' : ∠ A F B < ∠ A F H := by rw [hang]; exact hlt
   have hless := hnearer B H hB hH hBH hlt'
   rwa [hFH] at hless
